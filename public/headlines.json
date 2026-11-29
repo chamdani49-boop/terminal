@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-11-29T17:00:57+00:00",
+"generated_at": "2026-11-29T17:15:45+00:00",
 "count": 300,
 "items": [
 {
@@ -18,7 +18,7 @@
 "title": "Ujian Pamungkas Pasar Saham RI",
 "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPQ0xqNUV2WnNTVm5ieUlWeGw3STZkUHBGQmlqSzRLaDBpeDNTWVlwU0VNSlhGRVFueUZwWlpVaUJNSmNsa3haLTJuUTRFeUxROFlqOUNfNTREdDVWcS1lZFkzdVhnb2NCQU5vMzAxOXJUZWw4czhTQ0xsWGdPMlFvS0FwamRUWTZMM3M0?oc=5",
 "source": "Bisnis.com",
-"ts": 1795966247
+"ts": 1795969090
 },
 {
 "title": "Sarana Multigriya (SMF) Pede Lanjutkan Pertumbuhan Bisnis pada 2027",
@@ -37,6 +37,12 @@
 "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNUXgxNWpPSnluclM1YTVUd1Q2VzBmWGgxUlAtQ2Y1bF9fd3c2djMxWklNWExqRUtORngyQ29pOHJYcjhwOGM5YV9fU3lYUDRzZ1dJLTktSndlbXdqNVNMVkdNbzBkUmVpeGlwT2xYQnkyRXRKclF2QmF2TEpjQTdnczdHbEZWN19mUHZ0RU5XTi1pRnphV0ZxaUU1VkdVeW53VVhBN1F4QUh0ZWRVWTNXVEhESFFEelMwUGN4NDRlRlFlcEJCdXBfUQ?oc=5",
 "source": "Bisnis.com",
 "ts": 1795961423
+},
+{
+"title": "Harga Brent Cetak Kenaikan Mingguan Pertama Sepanjang November 2026, Ini Pemicunya",
+"link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNSU1wR3FTdVQwYjkxNVRxU2RubEtSTVg3cnR6R0EyVHlXZGE5eVB3RVdGdzRXMXJHTFhaWHFFSjZCeDJobzA4R3pFek1GYXhuTUhEdGoxQWVpM05vY1ZfMDJpSXBrQXU0UTNzdlJUbmtMcUI3NjhKcUZnR1JZY0t5bWU1cndFVUZVcjkzM1FIYXBVemJacDVsTVBTcVN1WTQyS1VtbzZqamJvTkxfaEtOanF1M3BLYklFdTVEalFJVlFiZw?oc=5",
+"source": "Kabar Bursa",
+"ts": 1795961040
 },
 {
 "title": "Mertua Kapolri Lepas Jabatan Komisaris Bayan Resources (BYAN), ini Alasannya",
@@ -79,12 +85,6 @@
 "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQTmdRaXl2czl2NUFrUDlmMnhNR1otNi0wRWx4THVZczhYSzBDOE9ZZXcxMDduUm5PNUxsd1E4WVFhTXU2bXlZc2Q3Q0tSV09NT1lCdEFFUkV6aEk3QTAzeXdBVF9hTTRXRG1fLXFXZlNsZm5xR1g5MVF5SEppSFZpWUR0NVk3MXFEblp6Rm1HXzEwOWpxTzNRRjRhZGMzeThnZnfSAacBQVVfeXFMTTRuUnUzVXNLMURrUVVBSmdtdmhQZWp1dDRXUkotX3NrRmNHeTh5OVlhdEw4SzRCbEJRUDZyMEY0OGhFc2NZY0Q1d29vQW9IUGdWNlJKSVpZT1JjSFlaOHhmMWNfMlJlaWlwdno1OWFPZi1qdTU1WXMyWkZsMUtrWDRTTU1PNTktZDZ4bUlpLXNCNlpvV0hiaWRjb0ZpRDV1aVdHejhnc3c?oc=5",
 "source": "IDX Channel",
 "ts": 1795951920
-},
-{
-"title": "Harga Brent Cetak Kenaikan Mingguan Pertama Sepanjang November 2026, Ini Pemicunya",
-"link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNSU1wR3FTdVQwYjkxNVRxU2RubEtSTVg3cnR6R0EyVHlXZGE5eVB3RVdGdzRXMXJHTFhaWHFFSjZCeDJobzA4R3pFek1GYXhuTUhEdGoxQWVpM05vY1ZfMDJpSXBrQXU0UTNzdlJUbmtMcUI3NjhKcUZnR1JZY0t5bWU1cndFVUZVcjkzM1FIYXBVemJacDVsTVBTcVN1WTQyS1VtbzZqamJvTkxfaEtOanF1M3BLYklFdTVEalFJVlFiZw?oc=5",
-"source": "Kabar Bursa",
-"ts": 1795950170
 },
 {
 "title": "Rugi Bersih WICO Menyusut Drastis 90,45%, Tapi Pendapatan Anjlok",
@@ -211,6 +211,12 @@
 "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1xenNoaEVtTVVFQlVEelRaam9ZRVJvcmdHMXVwZ3AwUmpzN3hiQ2dXVkU3djhaZTk1a2ZuY2h3Ri1pNW9DYUpyZlgxVlplSFpORVdDYldRZUR3SzhzMWFaVmktZ29YdzZIWHc?oc=5",
 "source": "EmitenNews",
 "ts": 1795939872
+},
+{
+"title": "Jaksa Agung Terbitkan Instruksi Kolaborasi Percepatan Kampung Nelayan Merah Putih",
+"link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOc05XLW0tbFVXd080bmI1dTB5OGZIRTZpWUVaWEVLMWl5RjVjS1M2cnZ1b0k2dlVPbXZ3bVplaVpfd3Y5a3VRZTVFZVQzcUtrS0dMRVhFM2huV2x6ejlONGpPMEc2MklYcFFaU2tLSUt0OFdJR3FXdU1EZTZRX3IwaFQyR29Nc1lmczQ1OWh2YnZ2SFJGZENMQ1hlSlhQdHp6X3doWG5MTTFibnpiRWJkUVEtbnpBd0c0SUp5cWhQa1M2Z1F0N1hLd1JqLTdzdw?oc=5",
+"source": "Bisnis.com",
+"ts": 1795939722
 },
 {
 "title": "Bhutan - Berita",
@@ -349,6 +355,12 @@
 "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTlFMMEsteW1RWkt5WXduU2ZBUnFScmd2OXRCNWkzZ1RiU0hpQkdMb0tqTUowTmFVTTREcFIzTl9FQXlJZElzc2d4MzZCMVh6TzdXcGRfN2ZiTExIck1aejRZQ2ZPdkpBWmNRRk1XNERZblh5bkdjTkIzaDdxMHBUUVI5aDdvQzl3Vm0tYjNjX2dFcno3NlZhV3lZZjAwTGFnV2dyNUMyNWQwY01pVmxMajhhVQ?oc=5",
 "source": "Bisnis.com",
 "ts": 1795929044
+},
+{
+"title": "Video: Bikin Investasi Merata ke Luar Jawa, BKPM Dorong 4 Langkah",
+"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOQWVnWm5uLWd5ZjBIT0toelhURlpfVlowM3pKRE9oZXNrb18yT2kzZmFuQXdVdlhrdDBKYnhFdU9pMENLTzR2YWo4bkhJZkRRTjAxWDlERjE0dkpYMjZPZFA5eFoxTEhPOHp4X2ZsdmRlU3ZDTm1TT3ZiMURiYW5UdVMwZ19fdXYydG1FazN4eFpYWEpIbFAzLUtSOUh6N2RJdHBIU3duU01SVXlULW9mdjBqQnl3N05tdlhpZHc0RQ?oc=5",
+"source": "CNBC Indonesia",
+"ts": 1795928401
 },
 {
 "title": "Bos BI ungkap 5 ancaman global 2027 ke Presiden Prabowo",
@@ -1671,6 +1683,12 @@
 "ts": 1795825020
 },
 {
+"title": "Empat Industri di KEK JIIPE Catat Ekspor Rp 16,48 Triliun hingga November 2026",
+"link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNMnFyak1wMG9YYW5RZWowVDAxNGszZFdEQmZWWWxKTjNfbWotVmhmYlhPUkNWSTdSQTFYUnRHMHdJM0tkRHZKYVYwaS1yQXM5ZVJ0QVRjTUJfX1VqMnpkbGtXSzN6cWZEN1ZPcDlPdFA3LXJWUl9CVFpzYS1aMWhyZWhhTFNBbmNBY1I5dEtkemtpYnhhcXU4UFhPTDNyU0VHWHd2U1VEb0JSZDF1TDNvMnFB0gGrAUFVX3lxTE9nUVJOaHRXSmRxdmZ6Ylo1S0tmekJpQmVnaFRHTFpjYWpjVGRTeldvY2RyMmhsR2RWN1hROU1ZRXhEVXRzWlh6ZEtMUnNES1psZjQwbnFXSzZkT1dPMDRraTRBeHA3b08wanlRRmhseVB0VkEwOS1ycFV6NEh4Vi15R2FEVTRzV09jbkdWbVptWVA1dTVfWnE2NUxYaGlWVkw0NUZHWnctY2xIdw?oc=5",
+"source": "Kontan",
+"ts": 1795824659
+},
+{
 "title": "Bursa Asia Reli: Saham China dan Korea Selatan Melonjak 4%, Indeks Semikonduktor Cetak Rekor",
 "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNbjVEaGZidU42M3FfYl9aakRteTIybXpEc0NIMnJDTjRlX3pXZDlhVllmMkdWNkRRTTNuT25CNC10VjR3XzV0Y1lUdGtUTThkYUFtUURlTW5vQ1ktRXRkQkJZZnFfd1hqOVNSUzZqb0cwYnljR1MxZFFZRUY4WkR6ejd0UTRQQmhPTXpCMlowRlpuMnRIY2hTaGdYWXV4SGlnQ2ZjSlN0WDlSU291bnVfOHVB?oc=5",
 "source": "Stockwatch",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5Ub3FFRGJtVmtDMzBJMVdZaEstWkVJTFVJX3ZPLVJLbEF1czFsSVJJa1B5M3BQRGh3WlZXSndndlNNempyVXRtdFhLck1tMU0zM3lhcnNiTQ?oc=5",
 "source": "EmitenNews",
 "ts": 1795815151
-},
-{
-"title": "Berita dengan Tags \"Piutang Usaha BUMI\"",
-"link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5xT1JKdjJkN28zeW9OYUpaWmFycHZtTVFGUFpscUlodnNDSzJQdmtHNF85TUV3Rm92ek40clVnRk1MZ3NvMjRWRWhJVkdBTDNreG1nS1pHOC1fdkFQelE?oc=5",
-"source": "EmitenNews",
-"ts": 1795815150
-},
-{
-"title": "Berita dengan Tags \"PT Danantara Asset Management\"",
-"link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE00dEktTVpRenFZRWpPTEIzQXlLN3llRERvME1PWnZjNXJ0VzdWYmVuRGQwVDZPVlI0Y0lsVmlDb2t3U3lYbklRbEZZdll4c3VMTnZmdG1rVExicG9rYlJucG1vYzNhVm5jRTdWUQ?oc=5",
-"source": "EmitenNews",
-"ts": 1795815145
-},
-{
-"title": "Berita dengan Tags \"Laba Danantara 2025\"",
-"link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBmVXgtUXptRmJnSWdZeTFFcU5YWE93bVVUMmlKclVSV19DWmc1YzJIelZvdm1oNmdxZ051VENwMFh6U2pSSFlBZVFQd3g1LXptTWhfNzdTaU1BQTd0b0tV?oc=5",
-"source": "EmitenNews",
-"ts": 1795815144
 }
 ]
 }
