@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-11-30T18:15:47+00:00",
+"generated_at": "2026-11-30T18:31:01+00:00",
 "count": 300,
 "items": [
 {
@@ -13,6 +13,12 @@
 "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxQeG4zZnB2cHVGUFVmMUlmUHRFMlFnMWxvejFZVV9sdFJOMnpmN3l0bDhpZFY4N2xLQlVCdElRS3pza0ZTMEFwZUVLaFZ2ZHNDLUVGU1NYTG9KRHJ2THA1anRrblg4eGtZaTNneWp6NldXMWtxbWZzYzBPRFZzS0dmc1lDVHRPSE9RWTg3dlI4M3FXRFBNM3JpcWloTXpyLVZqQW13VEZfMV9mOWpuY0drQXlqTk9IajBLX1VIczNkSWlCNG5tT3VMQmR5ZFdka2U0OGFjMU5QcklzQUI2VUdIOEw5VERISnBnSDlrTTQxQ3A1dnN1YVRDcHNMbjh6dW5yR1R3TjdZRTY?oc=5",
 "source": "Katadata",
 "ts": 1796059649
+},
+{
+"title": "KRAS - Duyurular",
+"link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNODY2YnhHNlpULWZFdzl4WjZuUHBGYjJTbWlBRnFDa1dGdFFuX1U0aEV4SUNLVjA5YldobjZoY0x3NFVBQjlSam9iRFBXQ3RpWjZ0MnFiS1FOeDNZU25XVW1NcmNpU0RTTnhsWUtmYTg5V3VaNTB2dlA0dlBHekI3LWlneGp5VG8?oc=5",
+"source": "IDN Financials",
+"ts": 1796058740
 },
 {
 "title": "ISAT - Duyurular",
@@ -43,6 +49,12 @@
 "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1OamM3MmpwUUlzMS1XLWFIX3VDbTVDbWEtdXdDRTZGVXVCZlNqV1dsWTJUOUVhY3k4MDJZendreWRJd1RtbnVhT1l2VHdwRWhzaEhZOUoyRUthSUV3VzFUb2psdFdEaEVTX1BhdEZrRThmSnltYlV3d0JJcWs?oc=5",
 "source": "IDN Financials",
 "ts": 1796057122
+},
+{
+"title": "PKPK - Duyurular",
+"link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNbUVJQms0Vk84RUp1OURXZUZlbl9aZmQyYlR1UTRaVEV0TWJ2X0tHOW1kRmE2aXZvNzVqem9JX0hBZkgwaVhBcENPWURfM3JiYUphSUZQa0J2UFY3dTBWcjZITGJKdHFld2xNaFVxamg1M2dqUFJQaE9NZjhRMEVHZG4tMjFwZw?oc=5",
+"source": "IDN Financials",
+"ts": 1796057111
 },
 {
 "title": "Arthakencana Rayatama borong lagi 950 ribu saham AKRA",
@@ -333,10 +345,22 @@
 "ts": 1796036531
 },
 {
+"title": "LPS Pastikan Gejolak Global Belum Ganggu Ketahanan Perbankan RI",
+"link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOSTRLVDIxY3V5amlvZUFEQUUyYkk5cERGZTRZVUUtODM1R3ItRWRadm1obFQwbTI0UHNDWDdvcklLdEx1bzFZbld0MHhxWV9YeVh3OHJfSDJ3aEEwM0JTYXNybkdmZTN5b1RqWGY5SG9sWHA3b2JKODRZRVM0aWIweGxRNDVobGRRYXNyMzR2cnloZDJnWUNZcWxXM19xbHlVc3dIYzNpX25KWUcxVGRQNnhRVDNxQjDSAbwBQVVfeXFMTU9JQV9NUWVNNlhaQzZzQlk5TFh0dXNQSUU1QllHUjZjSzRZZnI1WHNsNEp2Nk5iWlpoQjdhVVMtbk82NGlzLUhCZnRFa3ZjT2ZJVUV3MGR6Qnh1dHFBVjJ5UHhBeVdYWS1yVUFBVFVSR2ZLdVBSMkIzemh6ZWNDX3ZiMmhTWmloRmxLRmpaMmVodGJuQUltM21oVTBPcHlyLVUzXzgxYkItT3lxYUJlaF8yVDRDaDB1ejR0OVc?oc=5",
+"source": "Katadata",
+"ts": 1796036460
+},
+{
 "title": "Industri Mainan RI Raup Ekspor US$ 664,6 Juta, Sinyal Peluang Usaha yang Menjanjikan",
 "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQNmtRT05lbE96RlR4dlhVQTNIcVFzRS1IampmbXIzN1JLdVBLTFEzc1dwVUVwekFlZGhqamFUNWM2eXVxUVkxWFBuSXl5RXZRUUUta0w0VGpablJ5d0Fqc1JlbG5yUFBSdDR0RnBOXzhrM3ZVTHRUYmM4a2JZVnJ3ZkhYeEJtc0JJd0ZsX1FrbFg2NkxORVhLZTJ5emdlUWpYZFZCTXRhZkdwUEdBXzVYbTRGZDg3dmJOSWJPOXBnYXo?oc=5",
 "source": "InvestorTrust",
 "ts": 1796036280
+},
+{
+"title": "Jelang Akuisisi, Bos KAI Kejar Mitra Asing Benahi Lini Produksi PT INKA",
+"link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPUkVtbWZwWWk0V3lFQXZfNTlnVVpMUEZJZlFMWjl1VDNKcEdrNW1kdTl2QklqdVNWV1pFa041ZmtLUzRVcGMxUmVuTVYzSThNVHpmQ20yRTNCYXBPRy02X19Mc1A2d2RGYzY4NzJtTXRCS2dsYXRyY3VzUUl4bkx3SFhGTkxBdlRLX1paWmlXNWNMTnRicUZLSDhTTjNIOUlnR3IyZk56RDZVbnRTZTJlaUJjTjBwbV8tYzB6cGpONXTSAcYBQVVfeXFMTTU1cmRlMVRVRnN1a0stYzFYZDluekRCOFp2X3k3MDZ3S3hSeHlHY2pYQ1JfTjE5c3lWbnZ6Z1J3cFV0Qk13TlBJcVZXME44WFRsSHNqZUdVVEU5Z3V5V3pwaEl3dzRtQWhUUzBwUWlHbDgxTXluLUlGcmhESmhKNTY4OUd1cjJSRk5yeDhadVBSSU5rOG1jVnFqaGVfNU12VGRBVUYyQjJoenpQSnBRcmdjcVY5ZjBaU1BLb3h2OHNveGxQV0dB?oc=5",
+"source": "Katadata",
+"ts": 1796036160
 },
 {
 "title": "ADHI - Duyurular",
@@ -361,6 +385,12 @@
 "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPeWVWakR5Z0lYeWYxOGN5LW8xRUZaaXJOOEllSXdONWdzQnJkZWJwYVN0T2xpSzBZNWtMc0NNSmo4aDkzaVB5amU5LTE2dWpCSUNQN01sN3BUMTRZT29WQkV3WnpnYVVJLVJ0aldrYTdVVW16bkFLaFM0Tk11M1llYmxmejZyVkVnbnFQRVFyM3UyMmM1NXRN?oc=5",
 "source": "Stockwatch",
 "ts": 1796035399
+},
+{
+"title": "LPS: Tabungan Kelas Menengah Bawah Membaik Jelang Akhir Tahun",
+"link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNRHp1SnJDVTk3ODNxZVR0MzVlOVpBeGIwYTktNGY3TnlZbXdQejBjWnZfaXFjWUp6REozbV90QWZlNWxYS1IzRlVaNXlCQ0tkU3h3Z1dtTzQ0WFZ4ZWhZczBraTZJV3N0Y19vSmp6ZTMxSUZudGpHTEowV3F2dzdOamxpS19PSmFIM3A0NHVKcVMxN0VNcks5YnpTamtNTnpnNnc5N05MbElqSWJXcjctemI5NHo3NknSAbwBQVVfeXFMUDRLQTAzZ2ZNdWZNc2hMazlnSXNsTGh3TDRNRnI4cWludW9OWGdXbTR5UzdicU1lbXJlbHRrSmdZVUxpQUJ6SkJRSGc2a0dVOXBCZmpqSE8yeTc2NnUwZk5ZaFZ0R3hHeUEwcGpSQy1VVWVQeEw0OURXWm0tZ1ZWRjg1RXZsQU5XTm85RFltZnBEUHpROWtCR3d3NzhLZXd6QVpONFBRQXgydlFNc18xc2JFeGhrRnRxanRIcUw?oc=5",
+"source": "Katadata",
+"ts": 1796035380
 },
 {
 "title": "Komdigi Pertimbangkan Atur Lokasi Data Center Berdasarkan Kapasitas",
@@ -957,6 +987,12 @@
 "ts": 1796023036
 },
 {
+"title": "Begini Penampakan Eks Tenaga Profesional Bakom Ulta Levenia saat Ditangkap Polda Metro",
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPTXJpX2ZBXy1jUGJkQ2stdXZTQlZZQVZ2c0ZhS0ZlV2o3Y1I3OGZrTGROaHpxMzBLYnFJT0VDZVNVR3lsLWhVaVZtR0QzREk2VkUxSlpsT1V2QmhfM0p3czA2YVVlR1A2bkZZU283cDhhUTQ2R0lPbDVRNEdfYVFTVUhHak15WmdCWE0wZlN3V3Q4OXQ3aW9ZTm00eTRIaWtyakF0dWVUNEFHZUtmcFJLT1ZJWjlGN1FPMXfSAb8BQVVfeXFMTko3dEVvbjJWVkdVemdvbE1SeUM4VGt3a3drdFdSeXhWM3d4SEVrTzJqYlFPN0tDOWdaSkx0M1RYWU1lTHNabTJHc0ktcnpGajNvc0pGSklGbW9DNFVSZ2ttMU8tVUQ5N0ZwRG5fYU90cWlyWjl4a2pNclZaTy1BNmladW1jcmlkLVkyWDJNMFktdWp3ZWFkRTNBV1JtRldhR3ljNjJKUzlUX0dCbnM2LU5QY3VuR244eWpIa1lwNFk?oc=5",
+"source": "IDX Channel",
+"ts": 1796023020
+},
+{
 "title": "Kejar Swasembada, Pemerintah Akan Perluas Lahan Kedelai",
 "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQWmhsdUtxdnd5M0VRdDFsVkxBbzVENzAzTFNqODU0MHdCcjRqTmM5UzhwZl9paWhhYVFwYTA0OFB1YXZSVzVoLXI1blhmUlphcDJzVWF5ZkIxSU5WVEVFcGQtOWJhdEZSTWZrVjkzanRvMkJKVzZDa1l0UWdOSldzaG52UW13aXZDNHJOYU45T3hORW_SAYwBQVVfeXFMUDU3VkpCLXMtVHV5Ti1paEZucFE5ZmVMTmZaLXl0cm5CUW9hWkNIX0ZmWV9rUjBma0xYLVNDRzdOdGEzOTR6d0xMUENnejl5QzdMTjdocElEalZEQU1WZUFERmhfRHp2STcwNEYzSGNfQmRGU2JyRWpaTHFRREhYMkdPbUg1MERoR3AxRnA?oc=5",
 "source": "Kontan",
@@ -1027,6 +1063,18 @@
 "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPMmhYREtoenp4V3FKek5nNEN5Yi10WkpzNG1kNGpRdWptMEo2SjFGcm9nWTI0OGQxTmdrVTh0TVB5NnF3dUdEaTdhclE1cWhQcEdPT0NpWXlNcEk4TGF4S2NGMnZXQVpBQkRVYnZWNVE0OWtzYmNwQkxNSG5pYi1uZjNsWU5LaWE3ZUs0bTdjN1pJM3lRd3FoQ2hkeENRekVrQVhZ?oc=5",
 "source": "EmitenNews",
 "ts": 1796020200
+},
+{
+"title": "Unilever (UNVR) Lepas Bisnis Makanan Rp 20,5 T, Bagaimana Arah Bisnis ke Depan?",
+"link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNNzk0T0xURDFjb1g4dm5FZEV5aHRabUNxSDVqd3FPa0VkZk8zU3o1WGpURjFIaVlJM3c3MXotT0d6TXIyZnVzakdmRlFyYVB3Q3pUOXp3eTNnWi01QjZubTRsdjZ5ZzgyNUtCcHJRM2hlU0l5cTk4SnI3MzJJNGpCUFBIbFc3aURQTmxNZC1nbzdCY2wyRUZPcDNQVGs4ZE9SWTduNXYybWpkSjNSb2hMR2dhdF9rNS1yNXl2TFhURlhVOS1iV1pUNXo1TmvSAcwBQVVfeXFMTTc5NE9MVEQxY29YOHZuRWRFeWh0Wm1DcUg1andxT2tFZGZPM1N6NVhqVEYxSGlZSTN3NzF6LU9Hek1yMmZ1c2pHZkZRcmFQd0N6VDl6d3kzZ1otNUI2bm00bHY2eWc4MjVLQnByUTNoZVNJeXE5OEpyNzMySTRqQlBQSGxXN2lEUE5sTWQtZ283QmNsMkVGT3AzUFRrOGRPUlk3bjV2Mm1qZEozUm9oTEdnYXRfazUtcjV5dkxYVEZYVTktYldaVDV6NU5r?oc=5",
+"source": "Katadata",
+"ts": 1796020080
+},
+{
+"title": "Unilever (UNVR) Lepas Lini Makanan Rp 20,5 T, Bagaimana Arah Bisnis ke Depan?",
+"link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNZEJyTlNvX2Z3SGNiRzhnUjl3R0tQSVMxM1Z3Uno2RTNZN1RPVHFBX1RndlFvRklfdHk3X0p0VXZwN2ctNjVCNk15U2gyaXRpWk5nQllzdVpxeDkxaE1UR3FnU0ljQTc5Rmp6dkQwZjhDODFWVVlSSFd4YzlpR0QzVlRHQU9WbGVkLUplV0NLWUI0Ukd2VUU2SGFHelE4ek1GOFZ0Rlc1MDZrMmVqYVZ4bi1ZVlBXWFlrdGF1RWpHcjE4VVlF0gHKAUFVX3lxTFBpX3c0ek51aVhBdFYxdTFkaU9kQ0d4UHJKV0laSmpBV20wZFYyQU13ZlV4bmhQeEZOcm9OVHFQX0FxWkxnVjM2d25fdThkeXFzN1pWek13VHJlMGxBaDZLN1NQSzN6MC1VYnVoUDh6MDNIUG1VRVRfd2xuUVBuZk9iYVBWZG9DaTlPenBJRnkyNDdtejBjWVFQQjFoUmRjYXFiUmxpNkw4NGNGM2VPbkNtM3BheDFJNUZuSnVUNmR3blhBYVY5dXh5Ync?oc=5",
+"source": "Katadata",
+"ts": 1796020080
 },
 {
 "title": "Kemenhut Sudah Terbitkan Izin Garuda Adidaya Kelola Lahan Sitaan RAPP",
@@ -1219,6 +1267,12 @@
 "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQbjhNcFJJQ29zaHJaMkpfaFRkX194elFNNXNWQTZUNVdRTXJuYXJFdThOTXRXaDhnZmdSQ1dUTVQ4WnJRanZmSGV4Zkppdm1RSC0yMU9VM0lSYVR5Z3ozVy1ncld4Zl95ZXpFNi1pSm5sRmEtWUZpcXNDUHpHbHZQcU85Qmg3Ml9GbVphcG4yb21GelZaRHVFT3dIZTdlcXpsNmxKNENHa1QzOXBU?oc=5",
 "source": "InvestorTrust",
 "ts": 1796015280
+},
+{
+"title": "Rebalancing MSCI hingga NFP AS, Ini Jadwal Agenda Pasar yang Dinanti Pekan Ini",
+"link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPXzlURDlKQS1xMUF0OUZiQ1BGVjZ3WHEwR3dERW5XZV9RamtUQWFHY2Y4eFpHUFV2Tml3WHo2S3JMbjRxVVJrb3BIdHdwdmZaVi1rT2lRTGV0UGtFSkFqZGFQYmY2LUJncjJjekd6cmI3bzY4YjdPZFFpVkREX254M19NOWU1elVoYUZ1cDZCV1hxR2JvVFdoQTI5bFI4VmxzRnlVRmhWS0VReExqQ09xdHNHQUVLZDl0TVpCN09FblZIcklFRFZQUHRR0gHPAUFVX3lxTE9PQzBnSnZnTEg4QkJpaTFGU1Qwc3VVWDhkaExMdzRnOTRrTzZTcXZERWhlNGk5aGU5S1E0bDgxS2o0bEh2c1dTaDE4SFpjOG9JSXhEUlltRGJoMzZHNWc1OUpvNHluWFBiUGtTSF9pWXBsam5IRDN2VUhmWHdyV3dpaGFVSGpUcXVtZkZZM2ZjYUVnX0FIRm1oLTBxQTFGalh6WlhvMTRwY2VXT1J1VXZOdnE3d1NWQVpNZ0g3aTZCckJyZFZhOVVmTzdyUHpwdw?oc=5",
+"source": "Katadata",
+"ts": 1796014500
 },
 {
 "title": "TMMIN Gandeng 760 Pemasok Lokal untuk Perkuat Ekspor Komponen Otomotif - Bisnis.com",
@@ -1747,60 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPUzFXRXpMa1hUWHJPTnd3dG9wUmhGYzlWUGlGS0M5eXNHSld6c0h4U2pFZzE4Y2k1NTZqNm1HdnZHa21tZW5JOHEwTVJqMW5wRXB4d0R6ZzNMeGx0cXhXd0JPU3JhSHpVeUN2WDV6NFVGdkIwSDBTeGpPWHF5Y3ItaXVYeUg4Tm0zeUVaZ1dVYW1ObTl5Nmk3RU1oT2NSM3c2NGxlSGJxQV9PaFVTR1o3VjQwaw?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1796005001
-},
-{
-"title": "IHSG Dibuka Menguat Kala Investor Cermati Rebalancing MSCI - Market",
-"link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNOS1nSVJqZzFXTm5iZ2F0NDJIZXE5WXFOWmhfaFVudlBMTFNhSllMTmNtaF8weHBNYUdDdGQydnFOTXhhLU5waDY4cGZYWTh4S0NFZnZ2UExSLWlvbDI0cDZ1MHItVkxRMTIydlE1SkRyMGNGTThlNjMzQ0JtdG1NSDhQdjJQMGJnNXZ6RW5ub3d2ajFqVVB2bnRjS1FfZ25CcDdjVUcwQnhaRmpHamt3?oc=5",
-"source": "Bloomberg Technoz",
-"ts": 1796004966
-},
-{
-"title": "Wahana Interfood (COCO) Bubarkan 3 Anak Usaha, Ini Alasan dan Dampaknya",
-"link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcDlKLXBGemV4XzZoT0xOYmhrVTlhbkNhTTIxenQ4Y2piMVEzZ2Z5UEZOVFNYN2lzWjlRSmdGSFRGV2N4eHlUX1Uza1N0Z1FIa0hqVmRXeDhQZ2lYdUJCdWxTM3plc054OWVLaFlzQ0hueTN2TFZWMlRMTlVTNEFyMUszNHI0MS0xVnpuSW9VRXJtd3k4S3c?oc=5",
-"source": "Stockwatch",
-"ts": 1796004921
-},
-{
-"title": "Harga Emas Perhiasan Hari Ini di Toko Gadjah 30 November 2026, Termurah Kadar 6K",
-"link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPcXFaQXBDY0lMbDlQMm5BeHZXMEU1VzFyZGdJeVZHbzExUXZ6Y0loRzNXdy1GSHZPTDQyOGNiLWVjS2ZaOVF3dTdDZjFmRFkxQk5IS2Fxd0RyN0llcHVFMFpUR1FWNWVXV05NMlk2bjY3WkRTUW4tdS1oMmpCUkZCSXZYS25PN3hkRm5IQ01Dek5QTE5RQVotSFpqM3RYQTJzeVNGUzBpMW9xa2NNTjhXbzludTI4Z9IBrgFBVV95cUxOc1EwSm9yQXU4SS01T2IzdFd6c2FEdm5IVGpiLXRTdjBZMGJNZ1JPMS1BRW9LckJ4NkhseXpVbXpsOW9ybXkwem1LQnFUX01SNEpDR1ViNE0zQ1dmR1had2tCc0E1aVhpcmpqZjJLTjNfcWtpcHFuX1RxLTg0c3EtZF9RRkRLU0ZNZ2VJZU9Ba3VPX2VDem8zbURrMzVqc2FrLTVvVk90aDdkTURjRkE?oc=5",
-"source": "Kontan",
-"ts": 1796004895
-},
-{
-"title": "Harga Buyback Emas Antam Hari Ini 30 November 2026 Makin Tinggi, Naik Rp17.000",
-"link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQXzFsQU42TUVjcFRBYlpDenM3RnBRMEhkU01Uekh5UmhhaWs5ckF1TFhaQ05UT3RLRjh0d202TEswOFpibEJPUFNKTE1mVWdSOEw1QmhhNTlZTHVBdXo0b1F0RWpRSVZPRmhVTlc3QVlBd0E4OU5PajNjU25jZFJ3ZTZCdXdibFVOWGZPNEtEM0dfZHZIWHpqQVdRM0Yxa3pxSHprMVlXUUpPa0JxQXBqN1Zn?oc=5",
-"source": "Kontan",
-"ts": 1796004880
-},
-{
-"title": "Harga emas naik, investor nantikan laporan tenaga kerja AS",
-"link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNZ3k0OXR3WGthQ09tWUFmREZ5WFZBU1Y1UEZzWmtwVHpYaGVWMUZXajZVZGtQY2Jkcjl1bmRONEJ1bUNPaFQzN19jNXRIeWpTTlBSZktfVnFGRjdfUHI3U0ZGZlRjd1pzTjE3cXBybktZRHBWT0l1eTE0clpfdW1GbnpoVUVTSmFydU1YWExCTFczekoySU9wUjUyVk51VjVZLXJV?oc=5",
-"source": "IDN Financials",
-"ts": 1796004600
-},
-{
-"title": "Permintaan Pemanas Turun, Harga Gas Alam AS Terkoreksi",
-"link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQdUd1cDNINXhXejQwdVBwcW1qcm9KaDhqNnBmaDVDYldscEswd21tNnY2SVQzMEdIV01IZEI1bmNoRl93djZtbDZYcUIwV1RIbjJ3YWRFZC1oZ2FiYk5KZ1NzbHZYYnl0cEtwSXR2RWJzMDhOWHBVTF9Mb2s0bWxyRG5DNlJJWlFISmsybjNR?oc=5",
-"source": "EmitenNews",
-"ts": 1796004480
-},
-{
-"title": "Koreksi Harga TBS Sawit di Sumut Berlanjut",
-"link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOU1hxUHI1N0ZHN2N2dk11a1g2djBUWk0zQW9saUhrR3ZmRUsxN3JFcVg4RmYwbVZOTWgyMDg4ODNPUDJGWVRFSDVHQ0d4M2RWLWNoYzhhWEhqZGxLdXc0bzkwT3E2bFBCU2xiZ09FQ2FSbnFKaXV3NHdkaW5CcFZFNG9TVzZOWUlieVJ3NWlCZHJGbWZIUHVraGl3NA?oc=5",
-"source": "Bisnis.com",
-"ts": 1796004465
-},
-{
-"title": "Harga Emas Antam Hari Ini 30 November 2026 Kembali Naik, Ini Harga 1 Gram",
-"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNlBQb00xM056ZkU0LXBkQVFJREV0cm1td0lreGhfUmNXY29kWEZUVWRhMUh6eVJKdEx4dFBJODY1OVZJbmxrb0Z0Sm9UcjVZTi00aFN3WUVGc0dkZEN0SGNpMXB1R05tX20ySGd1OUR5enpCMU5EVjdMNnRZTWk2YnEzQTVHYy10S3NvY2NvQ194T3pQZ3FCQTZLVzd6Q04wVk9qSXotTzJwdGpr0gGkAUFVX3lxTE54ZGN5VU1CM2hSLXN4SjRCV0hOdmlJUWtGeExwWUJRUDlCOHl3VUp3T3NSTzB2Mk1reVhtNTdDT3o1czF1RWJIYW1XOFkzZHhJVTJNX1pOUkJ1a0tZWEdzNWFEOVRUWjkyU2RJVzJOSzdSbl8yT3M4cHBiRjNQRkpaUnJEM042R3NRVll0NllYWTNSckExck44YkVsZ3c0N0pYNzN4?oc=5",
-"source": "Kontan",
-"ts": 1796004210
-},
-{
-"title": "IHSG Diproyeksikan Menguat Hari Ini, Simak Saham Pilihan Analis",
-"link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPU1d4bE9kU1NxRlNRc0hwdlZpeERnejRBNXFiZktaZ1lXdm05V1drWDFmYXNaQkVEeGJDN00zZjJBRm5IUW1LTnlnTFdNQ0NtUm5yemJYRFpucTRtX3l1a1NUeEtOcnVQMFhOV0lOOTBaak1iWk0zYTYzUldJTlF5RlNPTlByNzR2X1poNzV0SXZMVDVTU0lsYjlCcEZMcl9hYnlHUmlIYXE?oc=5",
-"source": "Kabar Bursa",
-"ts": 1796004180
 }
 ]
 }
