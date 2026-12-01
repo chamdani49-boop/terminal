@@ -9,7 +9,8 @@ name: Bangun indeks Smart Money (Insider, Broker, Screener)
 # Sekarang otomatis tiap hari bursa + bisa dijalankan manual (Run workflow).
 #
 # Secret: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (sama dengan
-# refresh-valuation.yml). Token R2 butuh izin Object Read & Write.
+# refresh-valuation.yml). Unggah butuh izin tulis: token R2 Object Read & Write,
+# atau CLOUDFLARE_API_TOKEN yang punya izin R2 Edit (dipakai otomatis bila token R2 hanya-baca).
 # Tidak meng-commit apa pun ke repo (data tetap privat di R2).
 # ═══════════════════════════════════════════════════════════════════════
 
@@ -50,6 +51,9 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          # cadangan bila token R2 hanya-baca: unggah lewat wrangler
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1b2515ab92c6d6c1c776a9ab160f1dec
         run: |
           pip install --quiet boto3
           python scripts/sync-smartmoney-index.py

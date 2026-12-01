@@ -69,17 +69,40 @@ def main():
             out += [('brokers/' + f, os.path.join(bdir, f)) for f in sorted(os.listdir(bdir)) if f.endswith('.json')]
         out.append(('people.json', os.path.join(work, 'people.json')))
 
-        # people.json paling akhir: kalau token tidak punya izin tulis, gagal di file pertama (jelas).
+        # Jalur 1: token R2 (S3). Jalur 2 (bila token R2 hanya-baca): wrangler + CLOUDFLARE_API_TOKEN.
         def up(item):
             k, f = item
             s3.upload_file(f, bucket, k, ExtraArgs={'ContentType': 'application/json'})
-        up(out[0])
-        with ThreadPoolExecutor(max_workers=16) as ex:
-            list(ex.map(up, out[1:]))
+        def up_wrangler(item):
+            k, f = item
+            subprocess.run(['npx', '--yes', 'wrangler@4', 'r2', 'object', 'put', bucket + '/' + k, '--file', f,
+                            '--content-type', 'application/json', '--remote'], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            up(out[0])
+            with ThreadPoolExecutor(max_workers=16) as ex:
+                list(ex.map(up, out[1:]))
+            via = 'token R2'
+        except Exception as e:
+            if 'AccessDenied' not in str(e) and 'Access Denied' not in str(e):
+                raise
+            if not os.environ.get('CLOUDFLARE_API_TOKEN'):
+                print('::error::Token R2 hanya bisa membaca dan CLOUDFLARE_API_TOKEN tidak ada. Beri token R2 izin Object Read & Write.')
+                return 1
+            print('[sync-smartmoney] token R2 hanya-baca, unggah lewat wrangler (CLOUDFLARE_API_TOKEN)…')
+            try:
+                up_wrangler(out[0])
+            except subprocess.CalledProcessError as we:
+                print('::error::Unggah lewat wrangler juga gagal: ' + (we.stderr or b'').decode('utf-8', 'replace')[-800:])
+                print('::error::Perlu token dengan izin tulis R2 (lihat komentar di workflow).')
+                return 1
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                list(ex.map(up_wrangler, out[1:]))
+            via = 'wrangler'
 
         with open(os.path.join(work, 'people.json'), encoding='utf-8') as fh:
             n_people = len(json.load(fh).get('p') or {})
-        print('[sync-smartmoney] diunggah %d file ke R2 (%d nama di people.json)' % (len(out), n_people))
+        print('[sync-smartmoney] diunggah %d file ke R2 lewat %s (%d nama di people.json)' % (len(out), via, n_people))
         return 0
     finally:
         shutil.rmtree(work, ignore_errors=True)
