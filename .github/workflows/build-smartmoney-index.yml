@@ -1,0 +1,55 @@
+name: Bangun indeks Smart Money (Insider, Broker, Screener)
+
+# ═══════════════════════════════════════════════════════════════════════
+# Membangun indeks lintas saham Smart Money dari data per saham di R2:
+#   people.json            → popup nama di halaman Insider (cari nama di SEMUA saham)
+#   brokers/{BROKER}.json  → popup broker lintas saham
+#   screener/summary.json  → menu Screener
+# Dulu harus dijalankan manual dari laptop (build-smartmoney-screener.js --upload).
+# Sekarang otomatis tiap hari bursa + bisa dijalankan manual (Run workflow).
+#
+# Secret: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (sama dengan
+# refresh-valuation.yml). Token R2 butuh izin Object Read & Write.
+# Tidak meng-commit apa pun ke repo (data tetap privat di R2).
+# ═══════════════════════════════════════════════════════════════════════
+
+on:
+  schedule:
+    - cron: '30 11 * * 1-5'   # 11:30 UTC = 18:30 WIB, Senin–Jumat
+    - cron: '0 0 * * 2-6'     # 00:00 UTC = 07:00 WIB, Selasa–Sabtu (data malam)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-smartmoney-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Unduh, bangun, unggah indeks
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          pip install --quiet boto3
+          python scripts/sync-smartmoney-index.py

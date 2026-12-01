@@ -2656,7 +2656,7 @@
         '<button class="smm-datebtn" data-act="bpdate">📅 <span>' + esc(dateTxt) + '</span> ▾</button>' +
         (isPnl ? '' : '<div class="smm-seg" id="smmBpMode"><button data-act="bpmode" data-v="gross" class="' + (net ? '' : 'on') + '">Gross</button><button data-act="bpmode" data-v="net" class="' + (net ? 'on' : '') + '">Net</button></div>') + '</div>' +
       tabSeg +
-      (D.local ? '<div class="smm-cardnote">Indeks lintas saham belum dibuat, jadi baru dihitung dari <b>' + loadedCodes().length + ' saham yang sudah dibuka</b>. Jalankan <code>node scripts/build-smartmoney-screener.js --dir … --upload</code> untuk semua saham.</div>' : '') +
+      (D.local ? '<div class="smm-cardnote">Data broker di semua saham sedang diperbarui. Sementara ini dihitung dari <b>' + loadedCodes().length + ' saham yang sudah dibuka</b>. Coba lagi beberapa saat lagi.</div>' : '') +
       body +
       (more ? '<button class="smm-btn smm-more" data-act="bpall">' + (B.all ? 'Tampilkan 15 teratas' : 'Lihat semua') + '</button>' : '') +
       '<div class="smm-sh-foot">' + (G().hasBroker && G().brokers.some(function (b) { return b.code === B.code; }) ? '<button class="smm-btn" data-act="bpchip">+ Tambah ' + esc(B.code) + ' ke Broker Flow ' + esc(S.code) + '</button>' : '') +
@@ -2760,7 +2760,7 @@
       '<div class="smm-sh-bar"><div class="smm-sh-search"><input class="smm-input" id="smmPpQ" value="' + esc(P.q) + '" placeholder="Cari nama lain…" autocomplete="off" aria-label="Cari nama">' +
         (sugg.length ? '<div class="smm-pp-sugg">' + sugg.map(function (k) { return '<button data-act="ppname" data-v="' + esc(all[k]) + '">' + esc(all[k]) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
         '<button class="smm-datebtn" data-act="ppdate">📅 <span>' + esc(dateTxt) + '</span> ▾</button></div>' +
-      (loading ? '<div class="smm-cardnote">Memuat indeks nama semua saham…</div>' : !_people ? '<div class="smm-cardnote">Indeks nama semua saham belum dibuat, jadi baru dicari di <b>' + loadedCodes().length + ' saham yang sudah dibuka</b>. Jalankan <code>build-smartmoney-screener.js --upload</code> untuk semua saham.</div>' : '') +
+      (loading ? '<div class="smm-cardnote">Memuat indeks nama semua saham…</div>' : !_people ? '<div class="smm-cardnote">Data nama di semua saham sedang diperbarui. Sementara ini hasil diambil dari <b>' + loadedCodes().length + ' saham yang sudah dibuka</b>. Coba lagi beberapa saat lagi.</div>' : '') +
       '<div class="smm-bx-kpi"><div><span>Total beli</span><b class="smm-up">' + fmtVal(buy, true) + ' <small>' + nb + 'x</small></b></div><div><span>Total jual</span><b class="smm-dn">' + fmtVal(sell, true) + ' <small>' + ns + 'x</small></b></div>' +
         '<div><span>Net</span><b class="' + signCls(buy - sell) + '">' + fmtVal(buy - sell, true) + '</b></div><div><span>Terakhir</span><b>' + (tx[0] ? fmtDate(tx[0].d) + ' · ' + esc(tx[0].c) : '-') + '</b></div></div>' +
       '<div class="smm-seg smm-pp-tabs"><button data-act="pptab" data-v="stock" class="' + (P.tab === 'stock' ? 'on' : '') + '">Per saham (' + stocks.length + ')</button><button data-act="pptab" data-v="tx" class="' + (P.tab === 'tx' ? 'on' : '') + '">Transaksi (' + tx.length + ')</button></div>' +
