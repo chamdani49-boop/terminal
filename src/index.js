@@ -49,6 +49,35 @@ function assetFor(env, url, pathname, request) {
   return env.ASSETS.fetch(new Request(u.toString(), request));
 }
 
+// Ambil home.html dari Static Assets TANPA pernah meneruskan redirect ke browser.
+// Assets (html_handling default) bisa membalas 307 /home.html → /home; karena /home
+// dijalankan Worker lagi, itu jadi loop redirect. Di sini redirect diikuti secara
+// internal, dan beberapa bentuk path dicoba (/home, /home.html).
+async function serveHomeAsset(env, url, request) {
+  const headers = { 'Cache-Control': 'no-cache, must-revalidate' };
+  for (const start of ['/home', '/home.html']) {
+    let path = start;
+    for (let hop = 0; hop < 3; hop++) {
+      const res = await assetFor(env, url, path, new Request(url.toString(), { method: 'GET', headers: request.headers }));
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('Location');
+        if (!loc) break;
+        const next = new URL(loc, url).pathname;
+        if (next === path) break;
+        path = next;
+        continue;
+      }
+      if (res.status === 200) {
+        const out = new Response(res.body, res);
+        for (const [k, v] of Object.entries(headers)) out.headers.set(k, v);
+        return out;
+      }
+      break;
+    }
+  }
+  return new Response('Halaman Home tidak ditemukan.', { status: 404 });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -72,7 +101,7 @@ export default {
         const session = await getSession(request, env);
         if (!session) return redirect('/login', 302);
         if (!adminList(env).includes((session.email || '').toLowerCase())) return redirect('/dashboard', 302);
-        return assetFor(env, url, '/home.html', request);
+        return await serveHomeAsset(env, url, request);
       }
 
       // ──────── Gating + anti-abuse (opsional, default OFF) ────────
