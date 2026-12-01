@@ -601,7 +601,25 @@
     '.smm-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:6px}',
     '.smm-months div{height:26px;border-radius:5px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);cursor:default}',
     '.smm-months.lbl div{height:auto;background:none}',
-    '.smm-ins-mid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}',
+    '.smm-insx{margin-top:12px;padding:14px}',
+    '.smm-insx-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 0 14px;padding-bottom:2px}',
+    '.smm-insx-tabs::-webkit-scrollbar{display:none}',
+    '.smm-insx-tabs button{flex:0 0 auto;white-space:nowrap;padding:8px 14px;font-size:12px}',
+    '.smm-insx .smm-box{background:none;border:0;box-shadow:none;padding:0;border-radius:0}',
+    '.smm-insx-pane[hidden]{display:none}',
+    '.smm-insx-pane .smm-ins-foot{margin-top:14px}',
+    '.smm-rec-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}',
+    '.smm-rec-hero{padding:12px 14px;border-radius:12px;background:var(--bg2)}',
+    '.smm-rec-hero .smm-rec-big{font-size:40px;line-height:1.1}',
+    '.smm-insx-two{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}',
+    '.smm-insx-two>div{min-width:0}',
+    '@media (min-width:760px){',
+      '.smm-rec-wrap{grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:20px;align-items:center}',
+      '.smm-insx-two{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px}',
+      '.smm-insx-pane .smm-ana{grid-template-columns:1fr auto 1fr auto;gap:8px 18px}',
+      '.smm-insx-pane .smm-ana.smm-ins-foot{padding-top:12px}',
+      '.smm-insx-pane .smm-ins-note{max-width:760px}',
+    '}',
     '.smm-ins-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}',
     '.smm-ins-filter .grow{flex:1}',
     '.smm-ftag{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}',
@@ -754,18 +772,12 @@
     '.smm-hocols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}',
     '.smm-hocol{display:flex;flex-direction:column;gap:16px;min-width:0}',
     '.smm-fill{flex:1 1 auto}',
-    '.smm-ins-mid>.smm-box{display:flex;flex-direction:column}',
     '.smm-ins-foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--border2)}',
     '.smm-ins-row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}',
     '.smm-ins-sidewrap{position:relative;min-height:240px}',
     '.smm-ins-side2{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}',
     '.smm-ins-list{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}',
-    '.smm-ins-mid{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch}',
-    '#smmInsYear{grid-column:1/-1!important;order:4}',
-    '.smm-ins-mid .smm-desc,.smm-ins-mid .smm-note{margin-top:auto}',
     '.smm-ins-legend{font-size:12px}',
-    '.smm-ins-mid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}',
-    '#smmInsYear{grid-column:span 2}',
     '.smm-box{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-card);padding:14px}',
     '.smm-glossary summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--text);list-style:none}',
     '.smm-glossary summary::-webkit-details-marker{display:none}',
@@ -1021,7 +1033,6 @@
       '.smm-legend{font-size:10.5px;min-height:44px;padding:5px 8px}',
       '.smm-radar-cols{grid-template-columns:1fr}',
       '.smm-rrow,.smm-rhead{grid-template-columns:50px 1fr 78px 56px}',
-      '.smm-ins-mid{grid-template-columns:1fr!important}',
       '.smm-ins-row{grid-template-columns:1fr}.smm-ins-sidewrap{min-height:0}.smm-ins-side2{position:static;max-height:360px}',
       '.smm-ins-desk{display:none}.smm-icards{display:flex}',
       '.smm-tbl{font-size:11px}.smm-tbl td,.smm-tbl th{padding:6px 3px}',
@@ -1039,7 +1050,6 @@
       '.smm-hhead,.smm-hrow{grid-template-columns:minmax(0,1fr) 64px 64px}',
       '.smm-kv{grid-template-columns:110px 1fr}',
     '}',
-    '@media (min-width:641px) and (max-width:900px){.smm-ins-mid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#smmInsAna1{grid-column:1/-1}}',
     // ── Bilah lengket ringkas saat di-scroll (semua ukuran layar) ──
     '#smmBarSentry{height:0}',
     '.smm-bar,.smm-bar .smm-input,.smm-bar .smm-btn,.smm-subtabs,.smm-subtabs button{transition:padding .18s ease,font-size .18s ease,gap .18s ease,border-radius .18s ease}',
@@ -1402,7 +1412,7 @@
     cr: {},   // tanggal khusus per kartu: { flow|vxv|orbit|radar: { k, from, to } }. Kosong = ikut tanggal global.
     actEnd: 0, actStart: 0, actPreset: '7d', actMode: 'net', actSort: { side: 'b', key: 'val' }, actAll: false,
     skMetric: 'value', skFocus: null, bsView: 'sum', bsAll: false, obMetric: 'value', obFocus: null, obView: 'orbit', vxv: 'both',
-    insSrc: 'ALL', insAct: 'ALL', insName: null, insRange: '6M', insHl: null,
+    insSrc: 'ALL', insAct: 'ALL', insName: null, insRange: '6M', insHl: null, insTab: 'rec',
     cal: { grp: 'sm', ym: null, end: null },
     broker: null, person: null, personAll: false, hoMonth: null, hoSide: 'all', hoChart: 'lf'
   };
@@ -1554,12 +1564,18 @@
           '<div class="smm-ins-sidewrap"><div class="smm-box smm-ins-side2" id="smmInsHolders"></div></div>' +
         '</div>' +
 
-        '<div class="smm-ins-mid">' +
-          '<div class="smm-box" id="smmInsRecord"></div>' +
-          '<div class="smm-box" id="smmInsAna2"></div>' +
-          '<div class="smm-box" id="smmInsYear"></div>' +
-          '<div class="smm-box" id="smmInsAna1"></div>' +
-        '</div>' +
+        '<section class="smm-card smm-insx" id="smmInsX">' +
+          '<div class="smm-seg smm-insx-tabs" id="smmInsXTabs" role="tablist" aria-label="Ringkasan transaksi orang dalam">' +
+            '<button role="tab" data-act="instab" data-v="rec">Buy record</button>' +
+            '<button role="tab" data-act="instab" data-v="tim">Kualitas timing</button>' +
+            '<button role="tab" data-act="instab" data-v="ana">Analisis</button>' +
+            '<button role="tab" data-act="instab" data-v="act">Per bulan &amp; tahun</button>' +
+          '</div>' +
+          '<div class="smm-box smm-insx-pane" id="smmInsRecord" role="tabpanel" data-pane="rec"></div>' +
+          '<div class="smm-box smm-insx-pane" id="smmInsAna2" role="tabpanel" data-pane="tim" hidden></div>' +
+          '<div class="smm-box smm-insx-pane" id="smmInsAna1" role="tabpanel" data-pane="ana" hidden></div>' +
+          '<div class="smm-box smm-insx-pane" id="smmInsYear" role="tabpanel" data-pane="act" hidden></div>' +
+        '</section>' +
 
         '<section class="smm-card" id="smmInsListCard">' +
           '<div class="smm-h3">Daftar transaksi ' + tip('Semua laporan transaksi orang dalam, terbaru di atas. Filter sumber (IDX atau KSEI) dan aksi (beli atau jual). Sebelum → sesudah = porsi kepemilikan pelapor sebelum dan sesudah transaksi.') + '</div>' +
@@ -3417,11 +3433,11 @@
     var r3 = rec[2];
     document.getElementById('smmInsRecord').innerHTML =
       '<h5>Buy record <small>porsi pembelian yang kemudian naik</small> ' + tip('Dari semua pembelian orang dalam, berapa persen yang harganya lebih tinggi 1 minggu, 1, 3, 6, dan 12 bulan kemudian. Angka besar = hasil 3 bulan. Makin tinggi, makin bagus timing beli mereka.') + '</h5>' +
-      '<div class="smm-rec-big ' + (r3.pct == null ? '' : r3.pct >= 50 ? 'smm-up' : 'smm-dn') + '">' + (r3.pct == null ? '-' : nf(r3.pct) + '%') + '</div>' +
-      '<div style="font-size:11px;color:var(--text3)">naik 3 bulan kemudian · ' + r3.n + ' transaksi beli</div>' +
+      '<div class="smm-rec-wrap"><div class="smm-rec-hero"><div class="smm-rec-big ' + (r3.pct == null ? '' : r3.pct >= 50 ? 'smm-up' : 'smm-dn') + '">' + (r3.pct == null ? '-' : nf(r3.pct) + '%') + '</div>' +
+      '<div style="font-size:11px;color:var(--text3)">naik 3 bulan kemudian · ' + r3.n + ' transaksi beli</div></div><div>' +
       rec.map(function (x) {
         return '<div class="smm-rec-row"><span>' + x.label + '</span><span class="bar"><i style="width:' + (x.pct || 0).toFixed(0) + '%"></i></span><span>' + (x.n ? nf(x.pct) + '% dari ' + x.n : '-') + '</span></div>';
-      }).join('') + (function () {
+      }).join('') + '</div></div>' + (function () {
         var ok = rec.filter(function (x) { return x.n; }), bestH = ok.slice().sort(function (a2, b2) { return b2.pct - a2.pct; })[0];
         return '<div class="smm-ana smm-ins-foot"><span>Horizon terbaik</span><span>' + (bestH ? esc(bestH.label) + ' · ' + nf(bestH.pct) + '%' : '-') + '</span>' +
           '<span>Rata-rata semua horizon</span><span>' + (ok.length ? nf(ok.reduce(function (a2, x) { return a2 + x.pct; }, 0) / ok.length) + '%' : '-') + '</span></div>';
@@ -3438,7 +3454,7 @@
     var years = {};
     all.forEach(function (t) { var y = t.date.slice(0, 4); years[y] = years[y] || { b: 0, s: 0 }; years[y][t.action === 'BUY' ? 'b' : 's'] += t.value; });
     var maxY = Object.keys(years).reduce(function (a, y) { return Math.max(a, years[y].b, years[y].s); }, 1);
-    document.getElementById('smmInsYear').innerHTML =
+    document.getElementById('smmInsYear').innerHTML = '<div class="smm-insx-two"><div>' +
       '<h5>Per bulan <small>12 bulan terakhir</small> ' + tip('Tiap kotak = satu bulan. Hijau = orang dalam net membeli, merah = net menjual, makin pekat makin besar nilainya. Arahkan kursor ke kotak untuk melihat angkanya.') + '</h5>' +
       '<div class="smm-months lbl">' + months.map(function (k) { return '<div>' + MON[+k.slice(5) - 1].charAt(0) + '</div>'; }).join('') + '</div>' +
       '<div class="smm-months">' + months.map(function (k) {
@@ -3447,13 +3463,13 @@
         return '<div data-smm-tip="' + esc(MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + ': ' + (v ? (v > 0 ? 'net beli ' : 'net jual ') + fmtVal(Math.abs(v), true) : 'tidak ada transaksi')) + '"' + (bg ? ' style="background:' + bg + '"' : '') + '></div>';
       }).join('') + '</div>' +
       '<div style="display:flex;gap:12px;font-size:11px;color:var(--text3);margin:6px 0 10px"><span>🟩 Bulan net beli</span><span>🟥 Bulan net jual</span></div>' +
-      '<h5>Per tahun <small>nilai beli vs jual</small> ' + tip('Total nilai beli (hijau) dan jual (merah) orang dalam per tahun.') + '</h5>' +
+      '</div><div><h5>Per tahun <small>nilai beli vs jual</small> ' + tip('Total nilai beli (hijau) dan jual (merah) orang dalam per tahun.') + '</h5>' +
       Object.keys(years).sort().reverse().map(function (y) {
         var o = years[y];
         return '<div style="display:grid;grid-template-columns:38px 1fr;gap:6px;align-items:center;font-size:11px;margin-top:4px"><b>' + y + '</b><div>' +
           '<div style="display:flex;align-items:center;gap:6px"><span style="height:10px;border-radius:3px;background:#10b981;width:' + Math.max(1, o.b / maxY * 70).toFixed(0) + '%"></span><span class="mono-n">' + (o.b ? fmtVal(o.b, true) : '-') + '</span></div>' +
           '<div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span style="height:10px;border-radius:3px;background:#ef4444;width:' + Math.max(1, o.s / maxY * 70).toFixed(0) + '%"></span><span class="mono-n">' + (o.s ? fmtVal(o.s, true) : '-') + '</span></div></div></div>';
-      }).join('');
+      }).join('') + '</div></div>';
 
     // Analisis
     var first = all[0], last = all[all.length - 1];
@@ -3501,7 +3517,7 @@
       '<span>Jual sebelum harga turun</span><span>' + (sFallPct == null ? '-' : nf(sFallPct) + '%') + '</span>' +
       '<span>Beli terbaik</span><span class="' + (best ? signCls(best.r) : '') + '">' + (best ? fmtDate(best.t.date) + ' · ' + fmtPct(best.r) : '-') + '</span>' +
       '<span>Beli terburuk (3 bln)</span><span class="' + (worst ? signCls(worst.r) : '') + '">' + (worst ? fmtDate(worst.t.date) + ' · ' + fmtPct(worst.r) : '-') + '</span>' +
-      '</div><div class="smm-ins-foot" style="font-size:11px;color:var(--text3);line-height:1.5">Return dihitung dari harga transaksi sampai harga penutupan 1 minggu / 1, 3, 6, 12 bulan kemudian. Setelah jual: negatif = harga turun (jual tepat waktu). Harga rata-rata beli dibanding harga terakhir.</div>';
+      '</div><div class="smm-ins-foot smm-ins-note" style="font-size:11px;color:var(--text3);line-height:1.5">Return dihitung dari harga transaksi sampai harga penutupan 1 minggu / 1, 3, 6, 12 bulan kemudian. Setelah jual: negatif = harga turun (jual tepat waktu). Harga rata-rata beli dibanding harga terakhir.</div>';
 
     // Pemegang (orang dalam)
     var y1 = g.nP - 252;
@@ -4184,9 +4200,15 @@
     var el = document.getElementById(id); if (!el) return;
     el.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === val); });
   }
+  function syncInsTabs() {
+    syncSeg('smmInsXTabs', S.insTab);
+    var tabs = document.getElementById('smmInsXTabs');
+    if (tabs) tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-v') === S.insTab ? 'true' : 'false'); });
+    root.querySelectorAll('.smm-insx-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== S.insTab; });
+  }
   function syncControls() {
     { var gd = document.getElementById('smmGDate'); if (gd) { var gg = G(), dd = actDays(gg), pr = PR(gg), pl = S.period !== 'custom' && S.period !== 'latest' ? dpLabel(S.period) : ''; var rt = dd.length ? (pr[0] === pr[1] ? fmtDate(dd[pr[1]]) : fmtDate(dd[pr[0]]) + ' – ' + fmtDate(dd[pr[1]])) : ''; gd.innerHTML = (pl ? '<b class="p">' + esc(pl) + '</b>' : '') + (rt ? '<span class="r">' + (pl ? ' · ' : '') + esc(rt) + '</span>' : ''); gd.classList.toggle('has-p', !!pl); } } syncCDates(); syncSeg('smmMetric', S.metric); syncSeg('smmFlowView', S.flowView); syncSeg('smmPriceMode', S.priceMode);
-    syncSeg('smmObMetric', S.obMetric); syncSeg('smmObView', S.obView); syncSeg('smmVxvMode', S.vxv); syncSeg('smmInsSrc', S.insSrc); syncSeg('smmInsRange', S.insRange);
+    syncSeg('smmObMetric', S.obMetric); syncSeg('smmObView', S.obView); syncSeg('smmVxvMode', S.vxv); syncSeg('smmInsSrc', S.insSrc); syncSeg('smmInsRange', S.insRange); syncInsTabs();
     root.querySelectorAll('.smm-subtabs button').forEach(function (b) { var on = b.getAttribute('data-v') === S.sub; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     document.getElementById('smmCode').value = S.code;
     document.getElementById('smmInv').value = S.inv;
@@ -4414,6 +4436,7 @@
       case 'obfocus': S.obFocus = v; renderOrbit(); break;
       case 'vxv': S.vxv = v; syncControls(); renderVxv(); break;
       case 'insrange': S.insRange = v; syncControls(); insRange(); break;
+      case 'instab': S.insTab = v; syncInsTabs(); break;
       case 'inssrc': S.insSrc = v; syncControls(); renderInsider(); break;
       case 'insname': e.stopPropagation(); S.insName = S.insName === v ? null : v; renderInsider(); break;
       case 'insall': S.insAll = !S.insAll; renderInsTable(); break;
