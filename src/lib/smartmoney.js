@@ -56,8 +56,9 @@ export async function handleSmartMoneyApi(request, env, url) {
   }
 
   // Popup broker: aktivitas 1 broker di semua saham. Popup nama: indeks semua nama.
-  if (p === '/broker' || p === '/people') {
-    let key = 'people.json';
+  // Transaksi insider terbaru lintas saham (untuk lonceng notifikasi di Home).
+  if (p === '/broker' || p === '/people' || p === '/insider-recent') {
+    let key = p === '/insider-recent' ? 'insider-recent.json' : 'people.json';
     if (p === '/broker') {
       const b = String(url.searchParams.get('b') || '').trim().toUpperCase();
       if (!/^[A-Z0-9]{2}$/.test(b)) return badRequest('Kode broker tidak valid');

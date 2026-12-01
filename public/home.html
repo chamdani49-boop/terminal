@@ -1117,7 +1117,7 @@ body.hub-lock{overflow:hidden}
   // Sumber: rilis stockpick (tracker-releases.json, jam submit), konsensus
   // sekuritas (data.json → consensus_slim, hanya tanggal), laporan keuangan
   // baru (valuation/index.json → fin_latest/fin_at, jam data diambil).
-  var NOTIF = { tracker: null, consensus: null, val: null };
+  var NOTIF = { tracker: null, consensus: null, val: null, insider: null };
   var NOTIF_DAYS = 14, NOTIF_MAX = 50, NOTIF_SEEN_KEY = 'es_notif_seen';
   function notifCutoff() { return Date.now() - NOTIF_DAYS * 86400000; }
   function wibDate(iso) { return new Date(iso + 'T00:00:00+07:00').getTime(); }
@@ -1152,6 +1152,22 @@ body.hub-lock{overflow:hidden}
         html: '<b>' + esc(s.code) + '</b> merilis laporan keuangan ' + esc(s.fin_latest) + ', <span class="notif-go">cek valuasinya</span>' };
     });
   }
+  function fmtRp(v) {
+    v = Math.abs(+v || 0);
+    if (v >= 1e12) return 'Rp ' + (v / 1e12).toFixed(2).replace('.', ',') + ' T';
+    if (v >= 1e9) return 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M';
+    if (v >= 1e6) return 'Rp ' + (v / 1e6).toFixed(1).replace('.', ',') + ' jt';
+    return 'Rp ' + Math.round(v).toLocaleString('id-ID');
+  }
+  // Insider: hanya tersedia bagi pengguna dengan akses Smart Money. Bila tidak (401/402), dilewati.
+  function notifFromInsider(d) {
+    return ((d && d.items) || []).filter(function (g) { return g && g.c && /^\d{4}-\d{2}-\d{2}$/.test(g.d || ''); }).map(function (g) {
+      var buy = g.a !== 'S', who = (g.n || []).join(', ') + (g.np > (g.n || []).length ? ' +' + (g.np - g.n.length) + ' lainnya' : '');
+      return { ts: wibDate(g.d), hasTime: false, ico: buy ? '🟢' : '🔴', url: '/dashboard#go=smartmoney',
+        html: 'Insider <b>' + esc(g.c) + '</b> ' + (buy ? 'membeli' : 'menjual') + (who ? ' (' + esc(who) + ')' : '') +
+          (g.v ? ' ' + esc(fmtRp(g.v)) : '') + ', <span class="notif-go">cek Smart Money</span>' };
+    });
+  }
   function fmtNotifTime(n) {
     var o = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' };
     if (n.hasTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
@@ -1160,14 +1176,14 @@ body.hub-lock{overflow:hidden}
   function notifSeen() { try { return +localStorage.getItem(NOTIF_SEEN_KEY) || 0; } catch (_) { return 0; } }
   function notifItems() {
     var cut = notifCutoff();
-    return [].concat(NOTIF.tracker || [], NOTIF.consensus || [], NOTIF.val || [])
+    return [].concat(NOTIF.tracker || [], NOTIF.consensus || [], NOTIF.val || [], NOTIF.insider || [])
       .filter(function (n) { return isFinite(n.ts) && n.ts >= cut; })
       .sort(function (a, b) { return b.ts - a.ts; })
       .slice(0, NOTIF_MAX);
   }
   function renderNotif() {
     var items = notifItems(), seen = notifSeen();
-    var loading = NOTIF.tracker === null || NOTIF.consensus === null || NOTIF.val === null;
+    var loading = NOTIF.tracker === null || NOTIF.consensus === null || NOTIF.val === null || NOTIF.insider === null;
     var unread = items.filter(function (n) { return n.ts > seen; }).length;
     var b = $('notifBadge');
     b.hidden = !unread;
@@ -1195,6 +1211,8 @@ body.hub-lock{overflow:hidden}
   })();
   get('/tracker-releases.json').then(function (t) { NOTIF.tracker = notifFromTracker(t); })
     .catch(function () { NOTIF.tracker = []; }).then(renderNotif);
+  get('/api/smartmoney/insider-recent').then(function (d) { NOTIF.insider = notifFromInsider(d); })
+    .catch(function () { NOTIF.insider = []; }).then(renderNotif);
 
   get('/data.json').then(function (d) {
     DATA = d;

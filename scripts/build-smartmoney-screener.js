@@ -210,6 +210,31 @@ function buildIndexes(dir, codes) {
   return { days, brokers, people };
 }
 
+// Transaksi insider terbaru lintas saham (30 hari) untuk lonceng notifikasi di Home.
+// Digabung per saham + tanggal + arah (beli/jual). Tanggal saja (sumber tanpa jam).
+function buildInsiderRecent(dir, codes, days = 30, max = 200) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const groups = {};
+  codes.forEach(code => {
+    const I = readJson(path.join(dir, 'insider', code + '.json'));
+    ((I && I.trades) || []).forEach(r => {
+      const d = isoOf(r.date); if (!d || d < cutoff) return;
+      const act = /^S|JUAL/i.test(String(r.action || '')) ? 'S' : 'B';
+      const sh = Math.abs(num(r.shares)), v = num(r.value) || sh * num(r.price);
+      const k = code + '|' + d + '|' + act;
+      const g = groups[k] = groups[k] || { c: code, d, a: act, n: [], sh: 0, v: 0 };
+      const nm = String(r.name || '').trim();
+      if (nm && nm !== '-' && !g.n.includes(nm)) g.n.push(nm);
+      g.sh += sh; g.v += v;
+    });
+  });
+  const items = Object.values(groups)
+    .sort((x, y) => (y.d.localeCompare(x.d)) || (y.v - x.v))
+    .slice(0, max)
+    .map(g => ({ c: g.c, d: g.d, a: g.a, n: g.n.slice(0, 3), np: g.n.length, sh: g.sh, v: Math.round(g.v) }));
+  return { v: 1, updated: new Date().toISOString(), items };
+}
+
 function main() {
   const dir = arg('dir');
   if (!dir || dir === true) { console.error('Pakai: node scripts/build-smartmoney-screener.js --dir <folder smartmoney> [--out file] [--upload]'); process.exit(1); }
@@ -258,6 +283,11 @@ function main() {
   const pf = path.join(dir, 'people.json');
   fs.writeFileSync(pf, JSON.stringify({ v: 1, updated: now, p: ix.people }));
   files.push(['people.json', pf]);
+  const irf = path.join(dir, 'insider-recent.json');
+  const ir = buildInsiderRecent(dir, codes);
+  fs.writeFileSync(irf, JSON.stringify(ir));
+  files.push(['insider-recent.json', irf]);
+  console.log(`OK insider-recent: ${ir.items.length} grup transaksi → ${irf}`);
   console.log(`OK indeks: ${Object.keys(ix.brokers).length} broker, ${Object.keys(ix.people).length} nama → ${bkDir}, ${pf}`);
 
   if (arg('upload')) {
@@ -271,4 +301,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildStock, buildIndexes };
+module.exports = { buildStock, buildIndexes, buildInsiderRecent };

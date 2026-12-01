@@ -68,6 +68,7 @@ def main():
         if os.path.isdir(bdir):
             out += [('brokers/' + f, os.path.join(bdir, f)) for f in sorted(os.listdir(bdir)) if f.endswith('.json')]
         out.append(('people.json', os.path.join(work, 'people.json')))
+        out.append(('insider-recent.json', os.path.join(work, 'insider-recent.json')))   # lonceng notifikasi Home
 
         # Jalur 1: token R2 (S3). Jalur 2 (bila token R2 hanya-baca): wrangler + CLOUDFLARE_API_TOKEN.
         def up(item):
