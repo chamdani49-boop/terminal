@@ -151,6 +151,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* ── Bottom nav (sama dengan .bottom-nav terminal) ── */
 .bottom-nav{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:9999;background:var(--card);border-top:1px solid var(--border);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.12)}
+/* ── Bilah menu geser dari kiri (dibuka lewat tombol 👤 di header) ── */
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--card);border-right:1px solid var(--border);box-shadow:var(--shadow-card-lg);z-index:10001;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .25s ease,visibility .25s;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer-bg{position:fixed;inset:0;background:rgba(10,5,33,.45);z-index:10000;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 12px;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text)}
+.drawer-list{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.drawer-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--text)}
+.drawer-item:hover,.drawer-item:focus-visible{background:var(--bg2);color:var(--accent);outline:0}
+.di-ico{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+
 .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;transition:color .15s}
 .bottom-nav-item .bn-icon{font-size:18px;line-height:1}
 .bottom-nav-item.active{color:var(--accent)}
@@ -185,11 +196,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="bg-live" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><canvas id="bgCanvas"></canvas></div>
 <div class="wrap">
   <header class="top-bar">
-    <div class="logo">Economstock Terminal<small id="today">Pasar hari ini</small></div>
+    <button class="tbtn" id="acctOpen" type="button" aria-label="Buka menu akun" aria-controls="drawer" aria-expanded="false" title="Akun &amp; menu">👤</button>
+    <div class="logo">Economstock Terminal</div>
     <button class="tbtn" id="reload" type="button" aria-label="Muat ulang data" title="Muat ulang">↻</button>
     <button class="tbtn" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema"><span id="themeIcon">☀</span></button>
     <a class="tbtn" href="/admin" aria-label="Buka Admin" title="Admin">⚙</a>
   </header>
+
+  <div class="drawer-bg" id="drawerBg" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+    <div class="drawer-head"><span>Menu</span><button class="tbtn" id="drawerClose" type="button" aria-label="Tutup menu">✕</button></div>
+    <nav class="drawer-list" id="drawerList"></nav>
+  </aside>
 
   <main class="content">
     <div class="search">
@@ -538,6 +556,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   document.addEventListener('click', function (e) { if (!e.target.closest('.search')) $('drop').classList.remove('open'); });
   $('reload').addEventListener('click', function () { location.reload(); });
 
+  // ───────────── Bilah menu (tombol akun di header) ─────────────
+  var drawer = $('drawer'), drawerBg = $('drawerBg'), acctBtn = $('acctOpen');
+  $('drawerList').innerHTML = MENU.map(function (m) {
+    return '<a class="drawer-item" href="' + esc(href(m.go)) + '"><span class="di-ico" aria-hidden="true">' + m.ico + '</span>' + esc(m.label) + '</a>';
+  }).join('');
+  function setDrawer(open) {
+    drawer.classList.toggle('open', open);
+    drawerBg.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    acctBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  acctBtn.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
+  $('drawerClose').addEventListener('click', function () { setDrawer(false); });
+  drawerBg.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+
   // Tanda "datang dari Home" supaya splash loading di dashboard dilewati (lihat index.html).
   function markFromHome() { try { sessionStorage.setItem('es_from_home', String(Date.now())); } catch (e) {} }
   document.addEventListener('click', function (e) {
@@ -560,7 +594,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   }
 
   setThemeIcon();
-  $('today').textContent = 'Pasar hari ini · ' + fmtDate(new Date().toISOString().slice(0, 10));
   renderQuick();
 
   var ihsgReq = get('/ihsg-ohlc.json').catch(function () { return null; });
