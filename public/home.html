@@ -905,7 +905,7 @@ body.hub-lock{overflow:hidden}
           '</td><td class="w' + (r.winrate >= 55 ? ' good' : '') + '">' + r.winrate + '%</td></tr>';
       }).join('');
       $('rec').innerHTML =
-        '<div class="rk-src"><span class="tag">Tracker Stockpick</span><span>Rekomendasi dari ' + (s.firms || 0) + ' sekuritas · ' + (s.recs || 0).toLocaleString('id-ID') + ' rekomendasi</span></div>' +
+        '<div class="rk-src"><span class="tag">Tracker Stockpick</span><span>Stockpick dari beberapa sekuritas setiap pagi</span></div>' +
         '<div class="rk-h">Kualitas saham paling banyak direkom · 30 hari terakhir</div>' +
         '<div class="rk-wrap"><table class="rk-t"><thead><tr><th>Urutan</th><th>Hari naik</th><th>Hari turun</th><th>Hari flat</th><th>Winrate</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
         '<p class="rk-note">Data dari menu Tracker (stockpick beberapa sekuritas). Urutan = saham dengan rekomendasi terbanyak pada hari itu. ' +
