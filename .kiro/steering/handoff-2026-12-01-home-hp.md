@@ -20,8 +20,7 @@ menu terminal sendiri, langsung di `main`, sementara hanya admin yang bisa melih
 ## Data (semua asli, tanpa dummy)
 - IHSG: `data.json` `live.IHSG` + `stats.IHSG` (`change_pct_live` = fraksi, ×100 untuk tampil).
 - Perubahan per rentang (label di bawah grafik): 1H live, 1B `mom`, 3B dari `price_history` bulanan, 1T `yoy`, 5T dari `price_history`.
-- Grafik: widget TradingView `mini-symbol-overview` (IDX:COMPOSITE), dimuat ulang per rentang.
-  Tidak ada data IHSG harian di repo, jadi tidak digambar sendiri.
+- Grafik: lihat Revisi 2 (Yahoo, SVG sendiri). TradingView sudah dihapus dari Home.
 - Lencana Akses cepat: watchlist, Consensus, "naik >5%" (dari `live`), Valuasi upside (>20% dari `valuation/index.json`).
 - Berita: 4 terbaru dari `headlines.json`.
 
@@ -41,3 +40,14 @@ Hapus cek admin di blok `/home` pada `src/index.js` dan syarat `__ES_IS_ADMIN` d
 - Ikon emoji sama dengan menu terminal: 📡 Pasar, 📊 Dashboard, 🧮 Valuasi, 🔍 Consensus, 📈 Tracker,
   💰 Smart Money, 🎯 Screening, 💼 Simulasi. Kartu `.card`/`.card-title`, pencarian, dan `.bottom-nav` meniru gaya terminal.
 - Kalau token tema di index.html berubah, salin ulang ke home.html (tidak ada CSS bersama).
+
+## Revisi 2: grafik IHSG dari Yahoo (TradingView dihapus)
+- `scripts/build-ihsg-ohlc.js` (baru): Yahoo `^JKSE`, `range=5y interval=1d` → `public/ihsg-ohlc.json`
+  `{generated_at, source:'yahoo', symbol, candles:[[unixDaySec,o,h,l,c],...]}`. Gagal → file lama dipertahankan, exit 0.
+  Tanggal dinormalisasi dengan `meta.gmtoffset` (WIB) supaya hari bursa tidak mundur sehari.
+- `.github/workflows/refresh-ohlc.yml`: step "Build ihsg-ohlc.json" (continue-on-error) setelah build-ohlc.js;
+  commit step ikut menambahkan file ini. File terpisah dari `ohlc.json`, jadi konsumen ohlc.json tidak berubah.
+- Gating: `/ihsg-ohlc.json` masuk `PROTECTED_PREFIXES` (src/index.js) dan `run_worker_first` (wrangler.toml).
+- `home.html`: grafik area SVG sendiri (warna token tema), rentang 1B/3B/6B/1T/5T, tooltip sentuh/kursor,
+  titik terakhir = harga live hari ini dari `data.json` bila lebih baru dari candle terakhir.
+  Bila `ihsg-ohlc.json` belum ada/404 → cadangan `price_history` bulanan, label sumber berubah.
