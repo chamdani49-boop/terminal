@@ -210,8 +210,72 @@
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // ── Tautan dalam dari halaman Home (public/home.html) ──
+  // Format: /dashboard#go=<halaman>[/<label sub-menu>][&stock=<KODE>]
+  // Contoh: #go=pasar/Screening · #go=tracker · #go=dashboard&stock=BBCA
+  // Memakai go() di atas (klik menu yang sudah ada), jadi efek samping halaman tetap jalan.
+  function deepLink() {
+    var m = /^#go=([^&]*)(?:&stock=([^&]*))?/.exec(location.hash || '');
+    if (!m) return;
+    var target, stock = null;
+    try { target = decodeURIComponent(m[1]); stock = m[2] ? decodeURIComponent(m[2]) : null; } catch (_) { return; }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
+    var parts = target.split('/');
+    var page = parts[0], subLabel = parts.slice(1).join('/');
+    var tries = 0;
+    (function wait() {
+      var tab = navTabFor(page);
+      var appReady = typeof window.showPage === 'function' && !!tab;
+      var dataReady = true;
+      if (stock) {
+        try { dataReady = typeof window.selectStock === 'function' && typeof DATA !== 'undefined' && !!DATA && !!DATA.stock_info; }
+        catch (_) { dataReady = false; }
+      }
+      if (!(appReady && dataReady)) {
+        if (tries++ < 75) setTimeout(wait, 200);   // maks ±15 dtk (menu Smart Money disuntik setelah /api/me)
+        return;
+      }
+      if (stock) { try { window.selectStock(stock.toUpperCase()); } catch (_) {} return; }
+      var gi = -1, si = null, i;
+      for (i = 0; i < MENU.length; i++) if (MENU[i].page === page) { gi = i; break; }
+      if (gi >= 0) {
+        if (subLabel) {
+          for (i = 0; i < MENU[gi].subs.length; i++) if (MENU[gi].subs[i].label === subLabel) { si = i; break; }
+        }
+        go(gi, si);
+      } else {
+        tab.click();   // halaman tanpa grup menu (mis. Smart Money)
+      }
+    })();
+  }
+
+  // Tautan "Home (beta)" di menu avatar — HANYA admin (window.__ES_IS_ADMIN diisi dari /api/me).
+  // Akses sebenarnya dijaga di server (src/index.js), ini hanya soal tampilan.
+  function addHomeLink() {
+    var tries = 0;
+    (function wait() {
+      if (window.__ES_IS_ADMIN === true) {
+        var box = document.getElementById('acctNav');
+        if (!box || box.querySelector('[data-es-home]')) return;
+        var d = document.createElement('div');
+        d.setAttribute('data-es-home', '1');
+        d.innerHTML = '<button type="button" class="acct-nav-page" style="margin-bottom:6px">' +
+          '<span class="acct-nav-ico" aria-hidden="true">🏠</span>Home (beta)</button>';
+        d.firstChild.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          location.href = '/home';
+        });
+        var title = box.querySelector('.acct-nav-title');
+        if (title && title.nextSibling) box.insertBefore(d, title.nextSibling); else box.appendChild(d);
+        return;
+      }
+      if (tries++ < 50) setTimeout(wait, 300);   // maks ±15 dtk
+    })();
+  }
+
+  function boot() { init(); deepLink(); addHomeLink(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
   // Tombol Refresh di top bar (modul terpisah, public/refresh-btn.js). Dimuat dari sini
   // supaya index.html (area terkunci) tidak perlu diubah.

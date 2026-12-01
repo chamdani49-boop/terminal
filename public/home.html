@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0A1F">
+<title>Home · Economstock Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+ * Halaman Home (tampilan HP) — HANYA ADMIN (dijaga di src/index.js).
+ * Berdiri sendiri: tidak menyentuh index.html / menu inti. Menu di sini
+ * membuka halaman yang sudah ada lewat /dashboard#go=<halaman> (dibaca
+ * oleh public/acct-nav.js).
+ * ══════════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#07061a}
+body{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+a{color:inherit;text-decoration:none}
+.p{width:100%;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom));background:#0B0A1F;color:#EEEBFF;font-family:"Space Grotesk",system-ui,sans-serif;position:relative;overflow:hidden;background-image:radial-gradient(circle at 85% -5%,#4B34C8 0,transparent 45%)}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+.mu{color:#A9A4D0}.up{color:#3DDC97}.dn{color:#FF7A8A}
+.cd{background:linear-gradient(160deg,#1D1850,#13103A);border:1px solid #2F2A6B;border-radius:20px;padding:16px;margin:12px 16px 0}
+.lb{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9A4D0}
+.ib{width:44px;height:44px;border-radius:50%;background:#15123A;border:1px solid #3B3478;display:flex;align-items:center;justify-content:center;flex:none}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;font-size:17px}
+.sh .more{margin-left:auto;font-size:12px;color:#B7A8FF;font-weight:500}
+.ico{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#2C2470,#1A1650);border:1px solid #3B3478;display:flex;align-items:center;justify-content:center}
+.ico.sm{width:34px;height:34px;border-radius:10px}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;line-height:1.25;min-width:0}
+.it.on .ico{background:linear-gradient(135deg,#B7A8FF,#8FB4FF);border-color:#B7A8FF}
+.it .nm{min-height:28px;display:flex;align-items:center}
+.bd{font-size:10px;border-radius:99px;padding:2px 7px;background:#15123A;border:1px solid #3B3478;color:#CFC8FF;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bd.ph{visibility:hidden}
+.chip{font-size:12px;border-radius:8px;padding:4px 8px;background:#12382F;color:#3DDC97}
+.chip.neg{background:#3A1822;color:#FF7A8A}
+.rg{display:flex;background:#0B0A1F;border:1px solid #2F2A6B;border-radius:12px;padding:3px}
+.rg button{color:#A9A4D0;font-size:12px;padding:10px 10px;border-radius:9px;min-width:42px}
+.rg .on{background:linear-gradient(135deg,#B7A8FF,#8FB4FF);color:#0B0A1F;font-weight:700}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.top h1{margin:0;font-weight:700;font-size:18px}
+.top .acts{margin-left:auto;display:flex;gap:8px}
+.sbox{position:relative;display:flex;gap:10px;margin:8px 16px 0}
+.sin{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#15123A;border:1px solid #3B3478;color:#A9A4D0}
+.sin input{flex:1;min-width:0;background:none;border:0;outline:0;color:#EEEBFF;font:inherit;font-size:14px}
+.sin input::placeholder{color:#A9A4D0}
+.drop{position:absolute;left:0;right:58px;top:54px;z-index:20;background:#15123A;border:1px solid #3B3478;border-radius:14px;max-height:320px;overflow:auto;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.drop.open{display:block}
+.drop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;font-size:13px;border-bottom:1px solid #2A2560}
+.drop button:last-child{border-bottom:0}
+.drop button:hover,.drop button:focus{background:#1D1850;outline:0}
+.drop .tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#B7A8FF;margin-left:auto;flex:none}
+.drop .empty{padding:14px;font-size:13px;color:#A9A4D0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price .big{font-size:34px;font-weight:700}
+.chips{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.tv{height:200px;border-radius:14px;overflow:hidden;position:relative;background:#13103A}
+.tv .tradingview-widget-container,.tv .tradingview-widget-container__widget,.tv iframe{height:100%!important;width:100%!important}
+.tv .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#A9A4D0;font-size:12px;padding:16px;text-align:center}
+.rowb{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:8px}
+.hero{display:block;position:relative;height:150px;border-radius:14px;background:linear-gradient(160deg,#241E66,#0F0C32);border:1px solid #2F2A6B;overflow:hidden}
+.hero svg{position:absolute;inset:0;opacity:.55}
+.hero .tx{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(11,10,31,.92));font-size:14px;font-weight:700;line-height:1.3}
+.hero .src{display:block;font-size:10px;font-weight:400;color:#B7A8FF;margin-bottom:4px}
+.nw{display:block;padding:11px 0;border-bottom:1px solid #2A2560;font-size:13px;line-height:1.35}
+.nw:last-child{border-bottom:0;padding-bottom:0}
+.nw .src{font-size:10px;color:#A9A4D0;margin-top:4px;display:block}
+.nav{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;display:flex;background:#100D2E;border-top:1px solid #2A2560;padding:8px 4px calc(10px + env(safe-area-inset-bottom));font-size:10px;text-align:center;color:#A9A4D0;z-index:30}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav .on{color:#CFC2FF;font-weight:700}
+.pl{padding:5px 18px;border-radius:99px;display:flex}
+.nav .on .pl{background:#2C2470}
+.err{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:#3A1822;color:#FF7A8A;font-size:12px;display:none}
+.note{margin:16px 16px 0;font-size:10px;color:#6F6A9A;text-align:center}
+@media (min-width:481px){html{background:#07061a}.p{box-shadow:0 0 0 1px #2A2560}}
+</style>
+</head>
+<body>
+<div class="p">
+  <header class="top">
+    <div>
+      <h1>Economstock Terminal</h1>
+      <div class="lb" id="today">Pasar hari ini</div>
+    </div>
+    <div class="acts">
+      <a class="ib" href="/dashboard" aria-label="Buka Dashboard" title="Dashboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <a class="ib" href="/admin" aria-label="Buka Admin" title="Admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></a>
+    </div>
+  </header>
+
+  <div class="sbox">
+    <label class="sin">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+      <input id="q" type="search" placeholder="Cari fitur atau kode saham…" autocomplete="off" enterkeyhint="search" aria-label="Cari fitur atau saham">
+    </label>
+    <button class="ib" id="reload" style="border-radius:14px;height:48px" aria-label="Muat ulang data" title="Muat ulang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/></svg></button>
+    <div class="drop" id="drop" role="listbox"></div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <section class="cd" aria-labelledby="h-quick">
+    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span id="h-quick">Akses cepat</span></div>
+    <div class="grid" id="quick"></div>
+  </section>
+
+  <section class="cd" aria-labelledby="h-ihsg">
+    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></span><span id="h-ihsg">IHSG</span><span class="mu m" id="ihsgAsof" style="font-size:10px;font-weight:400;margin-left:auto"></span></div>
+    <div class="price"><span class="m big" id="ihsgPx">–</span><span class="m" id="ihsgPct" style="font-weight:700"></span><span class="m" id="ihsgChg" style="font-size:12px"></span></div>
+    <div class="chips" id="ihsgChips"></div>
+    <div class="tv" id="tv"><div class="fb">Memuat grafik…</div></div>
+    <div class="rowb">
+      <div><div class="m" id="rangeLbl" style="font-weight:700"></div><div class="mu" style="font-size:10px;margin-top:2px">Grafik: TradingView</div></div>
+      <div class="rg" id="rg" role="group" aria-label="Rentang grafik">
+        <button data-r="1D" data-l="1H">1H</button>
+        <button data-r="1M" data-l="1B">1B</button>
+        <button data-r="3M" data-l="3B" class="on">3B</button>
+        <button data-r="12M" data-l="1T">1T</button>
+        <button data-r="60M" data-l="5T">5T</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cd" aria-labelledby="h-news">
+    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span><span id="h-news">Berita hot</span><a class="more" href="/dashboard#go=pasar/Headlines">Lihat semua</a></div>
+    <div id="news"><div class="mu" style="font-size:12px">Memuat berita…</div></div>
+  </section>
+
+  <p class="note">Home (beta) · hanya terlihat oleh admin</p>
+
+  <nav class="nav" aria-label="Navigasi utama">
+    <a class="on" href="/home" aria-current="page"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg></span>Home</a>
+    <a href="/dashboard#go=pasar"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></span>Pasar</a>
+    <a href="/dashboard#go=dashboard"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Dashboard</a>
+    <a href="/dashboard#go=valuasi"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg></span>Valuasi</a>
+    <a href="/dashboard#go=tracker"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Tracker</a>
+  </nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────── Menu (mengikuti menu terminal sendiri) ─────────────
+  // go = nilai hash untuk /dashboard#go=… (dibaca acct-nav.js)
+  var ICON = {
+    pasar:   '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M9 12v-2M11 12V8M13 12v-3"/>',
+    dash:    '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    val:     '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>',
+    cons:    '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    track:   '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',
+    smart:   '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/>',
+    screen:  '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+    sim:     '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>'
+  };
+  var MENU = [
+    { id: 'pasar',     label: 'Pasar Live',  ico: 'pasar',  go: 'pasar' },
+    { id: 'dashboard', label: 'Dashboard',   ico: 'dash',   go: 'dashboard' },
+    { id: 'valuasi',   label: 'Valuasi',     ico: 'val',    go: 'valuasi' },
+    { id: 'consensus', label: 'Consensus',   ico: 'cons',   go: 'consensus' },
+    { id: 'tracker',   label: 'Tracker',     ico: 'track',  go: 'tracker' },
+    { id: 'smart',     label: 'Smart Money', ico: 'smart',  go: 'smartmoney' },
+    { id: 'screening', label: 'Screening',   ico: 'screen', go: 'pasar/Screening' },
+    { id: 'sim',       label: 'Simulasi',    ico: 'sim',    go: 'dashboard/Simulasi Investasi' }
+  ];
+  // Sub-menu tambahan hanya untuk pencarian.
+  var SUBS = [
+    ['Market Chart', 'pasar/Market Chart'], ['Heatmap Sektor', 'pasar/Heatmap Sektor'],
+    ['Seasonality', 'pasar/Seasonality'], ['Headlines', 'pasar/Headlines'],
+    ['Statistik Deskriptif', 'dashboard/Statistik Deskriptif'], ['Watchlist', 'dashboard/Watchlist'],
+    ['Price Target', 'dashboard/Price Target'], ['Consensus Analyst', 'dashboard/Consensus Analyst'],
+    ['Dividen', 'valuasi/Dividen'], ['Fundamental', 'valuasi/Fundamental'],
+    ['Consensus per Saham', 'consensus/Per Saham'], ['Consensus per Firm', 'consensus/Per Firm'],
+    ['Tracker Live', 'tracker/Live'], ['Tracker Analisis', 'tracker/Analisis'], ['Tracker Performa', 'tracker/Performa']
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function svg(path, color, size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  function href(go) { return '/dashboard#go=' + encodeURIComponent(go).replace(/%2F/g, '/'); }
+  function fmt(n, d) { return Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function pct(f, d) { var v = f * 100; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d == null ? 2 : d) + '%'; }
+  function cls(v) { return v > 0 ? 'up' : v < 0 ? 'dn' : 'mu'; }
+
+  var DATA = null, VAL = null, NEWS = null, stocks = [];
+  var badges = {};
+
+  // ───────────── Akses cepat ─────────────
+  function renderQuick() {
+    $('quick').innerHTML = MENU.map(function (m, i) {
+      var b = badges[m.id];
+      return '<a class="it' + (i === 0 ? ' on' : '') + '" href="' + esc(href(m.go)) + '">' +
+        '<div class="ico">' + svg(ICON[m.ico], i === 0 ? '#0B0A1F' : '#CFC2FF', 22) + '</div>' +
+        '<div class="nm">' + esc(m.label) + '</div>' +
+        (b ? '<span class="bd m">' + esc(b) + '</span>' : '<span class="bd m ph">·</span>') + '</a>';
+    }).join('');
+  }
+
+  // ───────────── IHSG ─────────────
+  function renderIhsg() {
+    var live = DATA.live && DATA.live.IHSG;
+    var st = DATA.stats && DATA.stats.IHSG;
+    if (!live) return;
+    var f = (st && isFinite(st.change_pct_live)) ? +st.change_pct_live : +live.change_pct;   // fraksi (0.0082 = 0,82%)
+    var px = +live.price;
+    var prev = px / (1 + f);
+    var chg = px - prev;
+    $('ihsgPx').textContent = fmt(px, 1);
+    var arrow = f > 0 ? '▲ ' : f < 0 ? '▼ ' : '';
+    var p = $('ihsgPct'); p.textContent = arrow + pct(f); p.className = 'm ' + cls(f);
+    var c = $('ihsgChg'); c.textContent = '(' + (chg > 0 ? '+' : chg < 0 ? '−' : '') + fmt(Math.abs(chg), 2) + ')'; c.className = 'm ' + cls(f);
+    $('ihsgAsof').textContent = live.intraday_date ? fmtDate(live.intraday_date) : '';
+
+    var chips = [];
+    if (st && isFinite(st.mom)) chips.push(['1 bln ', st.mom]);
+    if (st && isFinite(st.ytd)) chips.push(['YTD ', st.ytd]);
+    if (st && isFinite(st.yoy)) chips.push(['1 thn ', st.yoy]);
+    $('ihsgChips').innerHTML = chips.map(function (x) {
+      return '<span class="chip m' + (x[1] < 0 ? ' neg' : '') + '">' + x[0] + pct(x[1]) + '</span>';
+    }).join('');
+    setRangeLabel(currentRange);
+  }
+
+  var currentRange = '3M';
+  // Perubahan per rentang dari data yang ada (price_history bulanan + live).
+  function rangeChange(r) {
+    var st = DATA && DATA.stats && DATA.stats.IHSG, live = DATA && DATA.live && DATA.live.IHSG;
+    var ph = (DATA && DATA.price_history) || [];
+    if (r === '1D') return live ? { l: '1 hari', v: +((st && isFinite(st.change_pct_live)) ? st.change_pct_live : live.change_pct) } : null;
+    if (r === '1M') return st && isFinite(st.mom) ? { l: '1 bulan', v: st.mom } : null;
+    if (r === '12M') return st && isFinite(st.yoy) ? { l: '1 tahun', v: st.yoy } : null;
+    if (r === '3M' && ph.length > 3) {
+      var a = ph[ph.length - 4].IHSG, b = ph[ph.length - 1].IHSG;
+      if (a && b) return { l: '3 bulan', v: b / a - 1 };
+    }
+    if (r === '60M' && ph.length > 60) {
+      var a5 = ph[ph.length - 61].IHSG, b5 = ph[ph.length - 1].IHSG;
+      if (a5 && b5) return { l: '5 tahun', v: b5 / a5 - 1 };
+    }
+    return null;
+  }
+  function setRangeLabel(r) {
+    var x = rangeChange(r), el = $('rangeLbl');
+    if (!x) { el.textContent = ''; return; }
+    el.textContent = x.l + ' ' + pct(x.v); el.className = 'm ' + cls(x.v);
+  }
+
+  // Grafik: widget TradingView (sama seperti Pasar Live), dimuat ulang per rentang.
+  function loadChart(range) {
+    var host = $('tv');
+    host.innerHTML = '<div class="fb">Memuat grafik…</div>';
+    var wrap = document.createElement('div');
+    wrap.className = 'tradingview-widget-container';
+    var inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    wrap.appendChild(inner);
+    var s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+    s.async = true;
+    s.text = JSON.stringify({
+      symbol: 'IDX:COMPOSITE', width: '100%', height: '100%', locale: 'id', dateRange: range,
+      colorTheme: 'dark', isTransparent: true, autosize: true, largeChartUrl: '', chartOnly: true,
+      noTimeScale: false, trendLineColor: '#B7A8FF', underLineColor: 'rgba(139,124,255,.35)', underLineBottomColor: 'rgba(139,124,255,0)'
+    });
+    s.onerror = function () { host.innerHTML = '<div class="fb">Grafik TradingView tidak bisa dimuat.</div>'; };
+    wrap.appendChild(s);
+    host.innerHTML = '';
+    host.appendChild(wrap);
+  }
+  $('rg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-r]');
+    if (!b) return;
+    [].forEach.call($('rg').children, function (x) { x.classList.toggle('on', x === b); });
+    currentRange = b.getAttribute('data-r');
+    setRangeLabel(currentRange);
+    loadChart(currentRange);
+  });
+
+  // ───────────── Berita ─────────────
+  function ago(ts) {
+    var s = Math.max(0, Date.now() / 1000 - ts);
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' mnt lalu';
+    if (s < 86400) return Math.round(s / 3600) + ' jam lalu';
+    return Math.round(s / 86400) + ' hari lalu';
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
+  var CANDLES = (function () {
+    var out = '', ys = [91, 81, 86, 68, 74, 56, 62, 44, 36, 46, 24, 16, 26, 6];
+    for (var i = 0; i < ys.length; i++) {
+      var x = 20 + i * 22, y = ys[i];
+      out += '<line x1="' + x + '" x2="' + x + '" y1="' + y + '" y2="' + (y + 36) + '"/><rect x="' + (x - 5) + '" y="' + (y + 10) + '" width="10" height="18" rx="2"/>';
+    }
+    return out;
+  })();
+  function renderNews() {
+    var items = (NEWS && NEWS.items || []).slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
+    if (!items.length) { $('news').innerHTML = '<div class="mu" style="font-size:12px">Belum ada berita.</div>'; return; }
+    var h = items[0];
+    var html = '<a class="hero" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' +
+      '<svg width="100%" height="150" viewBox="0 0 326 130" preserveAspectRatio="xMidYMid slice" stroke="#3DDC97" fill="#3DDC97" aria-hidden="true">' + CANDLES + '</svg>' +
+      '<div class="tx"><span class="src m">' + esc(h.source || '') + ' · ' + ago(h.ts) + '</span>' + esc(h.title) + '</div></a>';
+    html += items.slice(1).map(function (n) {
+      return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) +
+        '<span class="src m">' + esc(n.source || '') + ' · ' + ago(n.ts) + '</span></a>';
+    }).join('');
+    $('news').innerHTML = html;
+  }
+
+  // ───────────── Pencarian ─────────────
+  function search(q) {
+    q = q.trim().toLowerCase();
+    var drop = $('drop');
+    if (!q) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
+    var res = [];
+    MENU.forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ t: m.label, tag: 'Menu', url: href(m.go) }); });
+    SUBS.forEach(function (s) { if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
+    var code = [], name = [];
+    for (var i = 0; i < stocks.length && code.length + name.length < 40; i++) {
+      var s = stocks[i], c = s.code.toLowerCase(), n = (s.name || '').toLowerCase();
+      if (c.indexOf(q) === 0) code.push(s); else if (c.indexOf(q) > 0 || n.indexOf(q) >= 0) name.push(s);
+    }
+    code.concat(name).slice(0, 8).forEach(function (s) {
+      res.push({ t: s.code + ' · ' + (s.name || ''), tag: 'Saham', url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(s.code) });
+    });
+    drop.innerHTML = res.length
+      ? res.slice(0, 12).map(function (r) { return '<button type="button" data-u="' + esc(r.url) + '"><span>' + esc(r.t) + '</span><span class="tag m">' + r.tag + '</span></button>'; }).join('')
+      : '<div class="empty">Tidak ada hasil.</div>';
+    drop.classList.add('open');
+  }
+  $('q').addEventListener('input', function () { search(this.value); });
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var b = $('drop').querySelector('button'); if (b) location.href = b.getAttribute('data-u'); }
+    if (e.key === 'Escape') { $('drop').classList.remove('open'); this.blur(); }
+  });
+  $('drop').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-u]');
+    if (b) location.href = b.getAttribute('data-u');
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.sbox')) $('drop').classList.remove('open'); });
+  $('reload').addEventListener('click', function () { location.reload(); });
+
+  // ───────────── Data ─────────────
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function fmtDate(iso) {
+    var p = String(iso).split('-');
+    return p.length === 3 ? (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0] : '';
+  }
+  function showErr(msg) { var e = $('err'); e.textContent = msg; e.style.display = 'block'; }
+  function get(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error(url + ' → ' + r.status);
+      return r.json();
+    });
+  }
+
+  $('today').textContent = 'Pasar hari ini · ' + fmtDate(new Date().toISOString().slice(0, 10));
+  renderQuick();
+  loadChart(currentRange);
+
+  get('/data.json').then(function (d) {
+    DATA = d;
+    stocks = d.stock_list || [];
+    var live = d.live || {}, up5 = 0;
+    Object.keys(live).forEach(function (k) { if (k !== 'IHSG' && live[k] && +live[k].change_pct > 0.05) up5++; });
+    var f = DATA.stats && DATA.stats.IHSG && isFinite(DATA.stats.IHSG.change_pct_live) ? DATA.stats.IHSG.change_pct_live : (live.IHSG && live.IHSG.change_pct);
+    if (f != null && isFinite(f)) badges.pasar = 'IHSG ' + pct(+f);
+    if (Array.isArray(d.watchlist) && d.watchlist.length) badges.dashboard = d.watchlist.length + ' watchlist';
+    if (d.consensus_summary) badges.consensus = Object.keys(d.consensus_summary).length + ' saham';
+    badges.screening = up5 + ' naik >5%';
+    renderIhsg();
+    renderQuick();
+  }).catch(function (e) { showErr('Data pasar gagal dimuat (' + e.message + ').'); });
+
+  get('/valuation/index.json').then(function (v) {
+    var list = v.stocks || v.list || [];
+    var n = list.filter(function (s) { return s.applicable && +s.potential_pct > 20; }).length;
+    if (n) { badges.valuasi = n + ' upside'; renderQuick(); }
+  }).catch(function () { /* lencana opsional */ });
+
+  get('/headlines.json').then(function (n) { NEWS = n; renderNews(); })
+    .catch(function () { $('news').innerHTML = '<div class="mu" style="font-size:12px">Berita gagal dimuat.</div>'; });
+})();
+</script>
+</body>
+</html>

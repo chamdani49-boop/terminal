@@ -66,6 +66,15 @@ export default {
       if (path === '/dashboard') return assetFor(env, url, '/index.html', request);
       if (path === '/admin') return assetFor(env, url, '/admin.html', request);
 
+      // Home (beta, tampilan HP) — sementara HANYA admin. Dicek di server supaya
+      // /home.html tidak bisa dibuka langsung oleh user biasa.
+      if (path === '/home' || path === '/home.html') {
+        const session = await getSession(request, env);
+        if (!session) return redirect('/login', 302);
+        if (!adminList(env).includes((session.email || '').toLowerCase())) return redirect('/dashboard', 302);
+        return assetFor(env, url, '/home.html', request);
+      }
+
       // ──────── Gating + anti-abuse (opsional, default OFF) ────────
       if (env.GATING_ENABLED === 'true' && isProtected(path)) {
         const blocked = await guardProtected(request, env, ctx, path);
