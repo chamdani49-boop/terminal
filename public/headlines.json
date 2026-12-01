@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-01T13:00:58+00:00",
+"generated_at": "2026-12-01T13:15:45+00:00",
 "count": 300,
 "items": [
 {
@@ -37,6 +37,12 @@
 "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNLXkyYkljM0pJZXdQaHIyWERxN2twM0dTRVQ1WWxOZnc1emhWaVVmLVJNaXVLaVZNSFBFUUFTbG4zV3hPaTJJUFIzbW9nVjhEYkRpUFkwQzBnX2pycnFNRnh3LUVGMk1YMDNUNzREVnVEa003TGpGZkpsRDdBWWUtOTlEQ0Q1Z1AtLUZYeXpaQnVPZXhoTTQwODBWbFBXd2JnSTJ3ZGJUVE9Sa03SAaQBQVVfeXFMUEJTX3lIWHFDbE1BTDFNcFpEdjhaZFUxZmY4Xzk1RUZoOXNrSFU0TFlNVTlYaVlQemVqdS1JOHByNVJyT2loUmg5d0Z5NjdkM0p6WmFsMlpDMEdFR1ZqZVdfc0ZNQnVDcFlQa0ZzQ0l1VXdieTVDcWhDSUlGWkVHa2pvNmtrbXZLSnVpWnhSZlBIOUd4T2o2NnMzU0ROb3c1eXFYWDI?oc=5",
 "source": "Kontan",
 "ts": 1796125278
+},
+{
+"title": "- IQPlus",
+"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOVDd4V0pLXzRFYVExV3BEUUU5bmQ3UThrQjd3UVR5VFJGOHA4bHd5Q0ZzemRnd1ZDc1psNkRiVTF4aVIwYVl0Rkk1NEhDbm4zcnNmaUFpdTZ3TElIQ1Brcl8wUjZnS0hvc2hxMlNiMFFGaFNpNVE4aEdqZERteGlBb29ud25VRG85VmRTYnRlak9yWU1YbEpxRGtMLVJPWXNfcmg5M193UVZWSHc?oc=5",
+"source": "IQPlus",
+"ts": 1796125141
 },
 {
 "title": "MPR Bakal Panggil Sugiono dan Amran Besok, Ini Agendanya",
@@ -109,12 +115,6 @@
 "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNRmU0U19nS2xDRmJ3X0xVVmxBVEdacFJBeWdacHo3cmNHV3Jfd0hyWi0td1k4UFB1QzBJMW81RVNXSG1ZVFZwdUYtaWlpYXI2bzRYNFI3MUVKcUFWMEgwVGlJcnFxNXAwQ3ZwUGZhQ0RSbjNBSXlRV1dmU3FaMVRqRXBabkk3SFUtc3hIVTViTGFCMVViZTdDZl9yY3dVTS0yejIydg?oc=5",
 "source": "IDN Financials",
 "ts": 1796119980
-},
-{
-"title": "- IQPlus",
-"link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOb3BhbFBWc1c2QlV0c2F1TDROcm5WSUx4Y2VfV0FkMnhGN3hfUlNNeklEbHRyWXdIaklJTUU4Uk92bGJER1hyQzUxYWJNWjN6N3JSRlVDaVc5S29QYUFZR3ZENXJTSDhHU25KS3A2QU5semhHRmFBZWV1bVREMU45WGZfN2F0TWI2QjZsd1ZsVGdSOFR6UUxuRlFjT0g?oc=5",
-"source": "IQPlus",
-"ts": 1796119951
 },
 {
 "title": "Rupiah Exchange Rate Strengthens to IDR 18,366.9 per US Dollar (Tuesday, 01 December 2026)",
@@ -781,6 +781,12 @@
 "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQQXRqd0sxRURiaVQwd2MwT0VKSnBxdFhoYUJma216WDFNejZpQkZZN25OOE8tVU9oWElNRUQzME1mSjBNaThDUEV6bjdyU05obG5KZkZBYlhIM0tGSkdiUGdWQmZiRTNVbGZ0UExqVHdaeTUzSndMNU5rV2FDZEtRTkVsQWZkNjdEV1ZtUkl0RWFzbDJONU9EeEQ5RU4?oc=5",
 "source": "Stockwatch",
 "ts": 1796090237
+},
+{
+"title": "Berita investasi bodong Terkini dan Terbaru Hari Ini",
+"link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE82VVpraW96OGhjMkhndHhkMDJKNktTdnRsRy1qT0lVcjM4c3hNQlIxalNGX2I2VGdBTVlvc1lRLWcyTnlONTVxTV9sQXpYalVrc09OQUNTU0FLSGl5Q0h3MlhmUEQwWldTbEE?oc=5",
+"source": "Bisnis.com",
+"ts": 1796090213
 },
 {
 "title": "Investor Asing Masih Net Sell 10 Saham Ini Biarpun IHSG Hijau",
@@ -1795,12 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOTXpsRE5PYXJXWHB0ZG9hTUFCamFxSy1wM0lrMmZSNzlTQ0tVekd0SVNja2RDV3Q5aFYtd1lDQUhLMWRaMkVIWnBDZVZ1MjR1emRpUl9yVWt4bnlXMU1lSnRITTZTLXI0XzBveEhkRGNRSFFyZEtfMkRPbEdUN3ZudQ?oc=5",
 "source": "IDN Financials",
 "ts": 1796039242
-},
-{
-"title": "Dipecat dari Polri, Listyo Sigit Tidak Bisa Ajukan Banding",
-"link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNTnpWV1ZPdUw0RjhaMl91MWtqM3M2TUNKMFVYYjhIRWFRTGFkNjJTTHhQTmtEOXdpek11NUFzdGxBeEFGSjNFT3dhQzR1VWMtczRJa0tGQ2xpeGVkN25PRVJsZEIwd3dRSi1ZU1RfOFdQOHc3c00zZkpvZFg2dEJoY05yN3pxSVZia090WDJiTXdReGvSAZgBQVVfeXFMTl83NFRLRkRyZ2FoSjIwdS1WLTNXbE5VY2lBTUU3bnVrTWl4elZPOW1pMWNzZlJLaE9yLVJtcllNYWo1X0lhanQtRzc5d1F3SVBmWWZnWlNfRHBucFY1Z0JxWFIxdDIxZ1paVHVQUlpUc1U0UUwzMGNOYzhscGNxemUzc2xScEJHVFFkemEzSGw1TEhxOGU3dy0?oc=5",
-"source": "IDX Channel",
-"ts": 1796038980
 }
 ]
 }
