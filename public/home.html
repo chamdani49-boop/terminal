@@ -301,8 +301,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       var b = badges[m.id];
       return '<a class="it' + (i === 0 ? ' on' : '') + '" href="' + esc(href(m.go)) + '">' +
         '<div class="ic" aria-hidden="true">' + m.ico + '</div>' +
-        '<div class="nm">' + esc(m.label) + '</div>' +
-        (b ? '<span class="bd mono ' + (b.c || '') + '">' + esc(b.t) + '</span>' : '<span class="bd ph">·</span>') + '</a>';
+        '<div class="nm">' + esc(m.label) + '</div></a>';
     }).join('');
   }
 
