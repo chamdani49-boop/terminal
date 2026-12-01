@@ -354,6 +354,16 @@ table.seas tr.avg td:first-child{color:var(--text)}
 .hub.max .hub-pane:not([hidden]){flex:1}
 .hub.max .hub-scroll{flex:1;max-height:none}
 body.hub-lock{overflow:hidden}
+
+/* Header HP: judul terpotong karena gradien teks (background-clip) hanya menutupi kotak .logo,
+ * sedangkan teksnya lebih lebar dari sisa ruang di antara 4 tombol. Perkecil tombol & jarak,
+ * lalu ukuran judul mengikuti lebar layar supaya selalu muat utuh. */
+.logo{padding-right:2px}
+@media (max-width:480px){
+  .top-bar{padding:10px;gap:6px}
+  .top-bar .tbtn,.top-bar .acct-btn{width:32px;height:32px;font-size:13px}
+  .logo{font-size:clamp(12px,4.4vw,20px);letter-spacing:.2px}
+}
 </style>
 </head>
 <body>
