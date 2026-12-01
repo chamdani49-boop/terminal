@@ -1577,7 +1577,7 @@
         '<div class="smm-card smm-empty">📭 <b>Belum ada data kepemilikan untuk saham ini.</b><br>Unggah lewat <code>upload_smartmoney.py</code> (folder <code>smartmoney/holder/</code>), atau pilih saham lain.</div>' +
         '<section class="smm-ins-sum" id="smmHoSum"></section>' +
         '<section class="smm-card" id="smmHoMoveCard">' +
-          '<div class="smm-h3">Pergerakan pemegang &gt; 1% <small id="smmHoMoveSub"></small>' + tip('Pemegang saham di atas 1% per akhir bulan (data KSEI). Pilih bulan di deretan atas. Bar paling atas = peta porsi semua pemegang (abu-abu = publik dan pemegang di bawah 1%). Tiap baris: porsi bulan ini, perubahan dibanding bulan sebelumnya dalam poin persen (pp), jumlah lembar dan nilainya, scripless dan scrip, serta tren 12 bulan. BARU = masuk daftar, keluar daftar = turun ke bawah 1%. Ketuk nama untuk melihat jejaknya di saham lain.') + '</div>' +
+          '<div class="smm-h3">Pergerakan pemegang &gt; 1% <small id="smmHoMoveSub"></small>' + tip('Pemegang saham di atas 1% per akhir bulan (data KSEI). Pilih bulan di deretan atas. Bar paling atas = peta porsi semua pemegang (abu-abu = publik dan pemegang di bawah 1%). Tiap baris: porsi bulan ini, perubahan porsi dibanding bulan sebelumnya (%), jumlah lembar dan nilainya, scripless dan scrip, serta tren 12 bulan. BARU = masuk daftar, keluar daftar = turun ke bawah 1%. Ketuk nama untuk melihat jejaknya di saham lain.') + '</div>' +
           '<div class="smm-scroll smm-seg smm-months-seg" id="smmHoMoveMonths"></div>' +
           '<div class="smm-hobar" id="smmHoBar"></div>' +
           '<div id="smmHoMoveTxt"></div>' +
@@ -1597,7 +1597,7 @@
          '</div>' +
          '<div class="smm-hocol">' +
           '<section class="smm-card" id="smmHoChartCard">' +
-            '<div class="smm-h3">Tren kepemilikan 12 bulan ' + tip('Porsi kepemilikan scripless 12 bulan terakhir per akhir bulan. Lokal vs Asing: garis porsi asing (skala diperbesar agar perubahan kecil terlihat) dan perubahannya tiap bulan dalam poin persen. Per kategori: tren tiap jenis investor, porsi sekarang, dan perubahan sejak awal periode.') + '</div>' +
+            '<div class="smm-h3">Tren kepemilikan 12 bulan ' + tip('Porsi kepemilikan scripless 12 bulan terakhir per akhir bulan. Lokal vs Asing: garis porsi asing (skala diperbesar agar perubahan kecil terlihat) dan perubahannya tiap bulan (%). Per kategori: tren tiap jenis investor, porsi sekarang, dan perubahan sejak awal periode.') + '</div>' +
             '<div class="smm-toolbar"><div class="smm-seg" id="smmHoChartMode"><button data-act="hochart" data-v="lf">Lokal vs Asing</button><button data-act="hochart" data-v="cat">Per kategori</button></div></div>' +
             '<div class="smm-hokpi" id="smmHoChartKpi"></div>' +
             '<div id="smmHoChart"></div>' +
@@ -1608,7 +1608,7 @@
         '</div>' +
         '<details class="smm-card smm-glossary"><summary>📘 Cara membaca halaman ini</summary><div class="smm-gloss">' +
           '<div><b>Scrip vs scripless</b>Scrip = saham warkat (kertas). Scripless = saham elektronik di KSEI. Data komposisi hanya mencakup scripless.</div>' +
-          '<div><b>pp (poin persen)</b>Selisih langsung dua persentase. Dari 2,31% ke 2,33% = naik 0,02 pp.</div>' +
+          '<div><b>Perubahan %</b>Selisih langsung dua persentase kepemilikan. Dari 2,31% ke 2,33% = naik 0,02%.</div>' +
           '<div><b>Jumlah pemegang turun</b>Saham terkumpul di lebih sedikit tangan. Sering menyertai akumulasi oleh pemain besar.</div>' +
           '<div><b>Jumlah pemegang naik</b>Saham menyebar ke banyak investor kecil. Waspada kalau terjadi bersamaan dengan distribusi bandar.</div>' +
           '<div><b>Pengendali & UBO</b>Pengendali = pemegang yang menguasai perusahaan. UBO = orang di balik perusahaan pengendali.</div>' +
@@ -3568,7 +3568,7 @@
   }
   function ppTxt(v, dec) {
     if (!isFinite(v) || Math.abs(v) < Math.pow(10, -(dec == null ? 2 : dec)) / 2) return '<span class="smm-mute">0</span>';
-    return '<span class="' + signCls(v) + '">' + (v > 0 ? '▲ ' : '▼ ') + nf(Math.abs(v), dec == null ? 2 : dec) + ' pp</span>';
+    return '<span class="' + signCls(v) + '">' + (v > 0 ? '▲ ' : '▼ ') + nf(Math.abs(v), dec == null ? 2 : dec) + '%</span>';
   }
   function pctTxt(v) { return v > 0 && v < 0.0001 ? '<0,0001%' : nf(v, v < 0.01 && v > 0 ? 4 : 2) + '%'; }
   function personBtn(name, extra) { return '<button class="smm-name" data-act="person" data-v="' + esc(name) + '">' + esc(name) + '</button>' + (extra || ''); }
@@ -3689,7 +3689,7 @@
     dec = dec == null ? 2 : dec;
     if (d == null || !isFinite(d)) return '<span class="smm-pill n">baru</span>';
     if (Math.abs(d) < Math.pow(10, -dec) / 2) return '<span class="smm-pill n">tetap</span>';
-    return '<span class="smm-pill ' + (d > 0 ? 'u' : 'd') + '">' + (d > 0 ? '▲ ' : '▼ ') + nf(Math.abs(d), dec) + (unit == null ? ' pp' : unit) + '</span>';
+    return '<span class="smm-pill ' + (d > 0 ? 'u' : 'd') + '">' + (d > 0 ? '▲ ' : '▼ ') + nf(Math.abs(d), dec) + (unit == null ? '%' : unit) + '</span>';
   }
   function initials(n) { var w = String(n || '').replace(/^(PT|BAPAK|IBU)\s+/i, '').split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase(); }
   function hoIsPublic(n) { return /^MASYARAKAT|^SAHAM TREASURY|^TREASURY/i.test(n); }
@@ -3831,8 +3831,8 @@
       var ds = stats.map(function (s, k) { return k ? s.fPct - stats[k - 1].fPct : 0; });
       box.innerHTML = '<div class="smm-hct"><b>Porsi asing</b> ' + hoPill(fD) + ' <small class="smm-mute">dalam ' + ms.length + ' bulan · skala diperbesar agar perubahan kecil terlihat</small></div>' +
         hoLine(pts, { color: '#ef4444', fmt: function (v) { return nf(v, 2) + '%'; }, h: 160 }) +
-        '<div class="smm-hct2">Perubahan asing per bulan (pp)</div>' +
-        hoDeltas(ds, ms.map(function (m, k) { return monthLabel(m, true) + ': ' + (ds[k] >= 0 ? '+' : '−') + nf(Math.abs(ds[k]), 3) + ' pp'; }), 46) +
+        '<div class="smm-hct2">Perubahan asing per bulan (%)</div>' +
+        hoDeltas(ds, ms.map(function (m, k) { return monthLabel(m, true) + ': ' + (ds[k] >= 0 ? '+' : '−') + nf(Math.abs(ds[k]), 3) + '%'; }), 46) +
         '<div class="smm-hmon">' + ms.map(function (m) { return '<span>' + monthLabel(m).split(' ')[0] + '</span>'; }).join('') + '</div>';
     } else {
       var rows = CATS.map(function (k) {
@@ -4181,7 +4181,7 @@
   }
   // ── Screener (sub-tab 4) dimuat dinamis supaya file ini tidak membengkak.
   // Naikkan SCR_V setiap kali smartmoney-screener.js diubah (cache-busting).
-  var SCR_V = '20261201a', _scrP = null;
+  var SCR_V = '20261201b', _scrP = null;
   function ensureScreener() {
     if (window.SmartMoneyScreener) return Promise.resolve();
     if (_scrP) return _scrP;

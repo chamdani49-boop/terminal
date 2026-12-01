@@ -1119,7 +1119,7 @@
       return cols2('MENAMBAH', 'perubahan', L, 'MENGURANGI', 'perubahan', R, function (x) {
         return '<button class="sx-brow" data-sx="open" data-v="' + esc(x.m.code) + '"><span class="a"><b class="c">' + esc(x.m.code) + '</b><small class="nm">' + esc(x.m.name) + '</small>' +
           '<small class="meta">' + ic('bank') + esc(x.e.name) + ' · ' + esc(dShort(U.axis[x.e.t])) + '</small></span>' +
-          '<span class="v mono"><b class="' + sc(x.d) + '">' + (x.d > 0 ? '+' : '') + nf(x.d, 2) + ' pp</b><small>' + nf(x.e.prev, 2) + '% → ' + nf(x.e.cur, 2) + '%</small></span></button>';
+          '<span class="v mono"><b class="' + sc(x.d) + '">' + (x.d > 0 ? '+' : '') + nf(x.d, 2) + '%</b><small>' + nf(x.e.prev, 2) + '% → ' + nf(x.e.cur, 2) + '%</small></span></button>';
       });
     }
     U.list.forEach(function (m) {
@@ -1685,7 +1685,7 @@
     o.raw = { L: L, up: up, dn: dn };
     o.lines = L.slice(0, 3).map(function (e) {
       var d = e.cur - e.prev;
-      return '<div class="sx-pick"><b class="' + sc(d) + '">' + (d > 0 ? '+' : '') + nf(d, 2) + ' pp</b><span class="mono">' + nf(e.prev, 2) + '% › ' + nf(e.cur, 2) + '%</span><small>' + esc(e.name) + '</small></div>';
+      return '<div class="sx-pick"><b class="' + sc(d) + '">' + (d > 0 ? '+' : '') + nf(d, 2) + '%</b><span class="mono">' + nf(e.prev, 2) + '% › ' + nf(e.cur, 2) + '%</span><small>' + esc(e.name) + '</small></div>';
     });
     return o;
   }
@@ -2076,7 +2076,7 @@
     var newsHtml = nw.raw && nw.raw.list.length ? '<ul class="sp-nl">' + nw.raw.list.slice(0, 4).map(function (it) {
       return '<li><a href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '</a><small>' + esc(it.source || '') + ' · ' + esc(timeAgo(it.ts)) + '</small></li>'; }).join('') + '</ul>' : leadHtml(nw);
     var holdHtml = hd.raw ? '<div class="sp-tl mono">' + hd.raw.L.slice(0, 4).map(function (e) { var d = e.cur - e.prev;
-      return '<div><b class="' + sc(d) + '">' + (d > 0 ? '+' : '') + nf(d, 2) + ' pp<br><small>' + esc(e.name) + ' · ' + nf(e.prev, 2) + '% › ' + nf(e.cur, 2) + '%</small></b><span>' + esc(dShort(U.axis[e.t])) + '</span></div>'; }).join('') + '</div>' : leadHtml(hd);
+      return '<div><b class="' + sc(d) + '">' + (d > 0 ? '+' : '') + nf(d, 2) + '%<br><small>' + esc(e.name) + ' · ' + nf(e.prev, 2) + '% › ' + nf(e.cur, 2) + '%</small></b><span>' + esc(dShort(U.axis[e.t])) + '</span></div>'; }).join('') + '</div>' : leadHtml(hd);
     out += '<section class="sp-sec" id="sps-s7"><div><h4>Berita &amp; kepemilikan</h4><span class="sp-tag ' + nw.v.c + '">' + esc(nw.v.t) + '</span><button class="sp-lk" data-sx="gopage" data-v="pasar">Buka Pasar Live</button></div>' +
       '<div><h5 class="sp-h5">Berita 7 hari</h5>' + newsHtml + '<h5 class="sp-h5">Pemegang saham &gt;5%</h5>' + holdHtml + '<button class="sp-lk" data-sx="open" data-v="' + esc(code) + '">Buka Kepemilikan</button></div></section>';
     var navs = [['s0', 'Ringkasan'], ['s1', 'Peta harga'], ['s2', 'Konsensus'], ['s3', 'Trade'], ['s4', 'Valuasi'], ['s5', 'Broker'], ['s6', 'Insider'], ['s7', 'Lainnya']];
