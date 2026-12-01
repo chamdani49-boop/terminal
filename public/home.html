@@ -334,6 +334,25 @@ a.acct-nav-page{text-decoration:none}
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px}
 .hm-tile{border-radius:8px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;min-height:46px;text-align:center;transition:transform .12s}
 .hm-tile:hover{transform:scale(1.06)}
+
+/* Top Rekom: kualitas saham paling banyak direkom (Tracker Stockpick) */
+.rk-src{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--text2);padding:9px 10px;margin-bottom:10px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius)}
+.rk-src .tag{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:var(--radius-pill);background:var(--grad);color:#fff}
+[data-theme="dark"] .rk-src .tag{color:#1a0f3c}
+.rk-h{font-size:13px;font-weight:800;margin:2px 0 8px}
+.rk-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+.rk-t{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}
+.rk-t th,.rk-t td{padding:11px 10px;text-align:left;border-right:1px solid var(--border2);border-bottom:1px solid var(--border2);white-space:nowrap}
+.rk-t th:last-child,.rk-t td:last-child{border-right:0}
+.rk-t tbody tr:last-child td{border-bottom:0}
+.rk-t th{background:var(--bg2);font-size:12px;font-weight:700;color:var(--text2)}
+.rk-t td{color:var(--text2);font-variant-numeric:tabular-nums}
+.rk-t tr.top td{color:var(--text)}
+.rk-t td.u{font-weight:800;color:var(--text)}
+.rk-t td.w{font-weight:800;color:var(--text)}
+.rk-t tr:not(.top) td.w{font-weight:600;color:var(--text2)}
+.rk-t td.w.good{color:var(--green,#059669)}
+.rk-note{font-size:11px;line-height:1.55;color:var(--text3);margin-top:10px}
 .hm-tile .tc{font-size:11.5px;font-weight:800;line-height:1}
 .hm-tile .tp{font-size:10.5px;font-weight:700;opacity:.95}
 
@@ -490,6 +509,7 @@ body.hub-lock{overflow:hidden}
         <button type="button" role="tab" data-t="news" class="on" aria-selected="true">📰 Berita</button>
         <button type="button" role="tab" data-t="heat" aria-selected="false">🔥 Heatmap Sektor</button>
         <button type="button" role="tab" data-t="seas" aria-selected="false">🗓 Seasonality</button>
+        <button type="button" role="tab" data-t="rec" aria-selected="false">🎯 Top Rekom</button>
       </div>
 
       <div class="hub-pane" data-p="news" role="tabpanel">
@@ -525,6 +545,10 @@ body.hub-lock{overflow:hidden}
           </div>
         </div>
         <div class="hub-scroll" id="seas"><div class="neu hub-empty">Memuat seasonality…</div></div>
+      </div>
+
+      <div class="hub-pane" data-p="rec" role="tabpanel" hidden>
+        <div class="hub-scroll" id="rec"><div class="neu hub-empty">Memuat data rekomendasi…</div></div>
       </div>
     </section>
   </main>
@@ -852,7 +876,7 @@ body.hub-lock{overflow:hidden}
   }
 
   // ───────────── Panel: tab, perbesar ─────────────
-  var HUB_TITLE = { news: ['🔥', 'Berita Hot'], heat: ['🔥', 'Heatmap Sektor'], seas: ['🗓', 'Seasonality'] };
+  var HUB_TITLE = { news: ['🔥', 'Berita Hot'], heat: ['🔥', 'Heatmap Sektor'], seas: ['🗓', 'Seasonality'], rec: ['🎯', 'Top Rekom'] };
   var hubTab = 'news';
   try { var _t = localStorage.getItem('home_hub_tab'); if (HUB_TITLE[_t]) hubTab = _t; } catch (e) {}
   function setHubTab(t) {
@@ -863,6 +887,32 @@ body.hub-lock{overflow:hidden}
     try { localStorage.setItem('home_hub_tab', t); } catch (e) {}
     if (t === 'heat') renderHeat();
     if (t === 'seas') renderSeas();
+    if (t === 'rec') renderRec();
+  }
+
+  // ───────────── Top Rekom: kualitas saham paling banyak direkom (Tracker Stockpick) ─────────────
+  // Sumber: /top-rec-stats.json (scripts/build-top-rec-stats.js). Naik/turun = close vs open di hari rekomendasi.
+  var recState = 0;   // 0 belum, 1 memuat, 2 selesai
+  function renderRec() {
+    if (recState) return;
+    recState = 1;
+    get('/top-rec-stats.json').then(function (s) {
+      var rows = (s && s.ranks) || [];
+      if (!rows.length || !s.window || !s.window.days) { $('rec').innerHTML = '<div class="neu hub-empty">Belum ada data.</div>'; recState = 2; return; }
+      var body = rows.map(function (r) {
+        var top = r.rank <= 3;
+        return '<tr' + (top ? ' class="top"' : '') + '><td class="u">' + r.rank + '</td><td>' + r.up + '</td><td>' + r.down + '</td><td>' + r.flat +
+          '</td><td class="w' + (r.winrate >= 55 ? ' good' : '') + '">' + r.winrate + '%</td></tr>';
+      }).join('');
+      $('rec').innerHTML =
+        '<div class="rk-src"><span class="tag">Tracker Stockpick</span><span>Rekomendasi dari ' + (s.firms || 0) + ' sekuritas · ' + (s.recs || 0).toLocaleString('id-ID') + ' rekomendasi</span></div>' +
+        '<div class="rk-h">Kualitas saham paling banyak direkom · 30 hari terakhir</div>' +
+        '<div class="rk-wrap"><table class="rk-t"><thead><tr><th>Urutan</th><th>Hari naik</th><th>Hari turun</th><th>Hari flat</th><th>Winrate</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<p class="rk-note">Data dari menu Tracker (stockpick beberapa sekuritas). Urutan = saham dengan rekomendasi terbanyak pada hari itu. ' +
+        'Naik / turun / flat = harga close dibanding open di hari rekomendasi itu saja. Winrate = hari naik ÷ ' + s.window.days + ' hari bursa (' +
+        fmtDate(s.window.from) + ' – ' + fmtDate(s.window.to) + ').</p>';
+      recState = 2;
+    }).catch(function () { $('rec').innerHTML = '<div class="neu hub-empty">Data rekomendasi gagal dimuat.</div>'; recState = 0; });
   }
   $('hubTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) setHubTab(b.getAttribute('data-t')); });
   function setHubMax(on) {

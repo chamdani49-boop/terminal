@@ -25,7 +25,7 @@ import { handleSmartMoneyApi } from './lib/smartmoney.js';
 
 // Path yang butuh langganan aktif saat gating menyala.
 // /tracker.json butuh scope IN ('tracker','full'), path lain butuh 'full'.
-const PROTECTED_PREFIXES = ['/data.json', '/valuation.json', '/valuation/', '/ohlc.json', '/macro.json', '/insights.json', '/headlines.json', '/dashboard', '/tracker.json', '/ihsg-ohlc.json'];
+const PROTECTED_PREFIXES = ['/data.json', '/valuation.json', '/valuation/', '/ohlc.json', '/macro.json', '/insights.json', '/headlines.json', '/dashboard', '/tracker.json', '/ihsg-ohlc.json', '/top-rec-stats.json'];
 
 // Path yang bisa diakses user scope='tracker'. Whitelist minimal supaya
 // halaman Tracker fungsional:
