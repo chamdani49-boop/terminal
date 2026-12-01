@@ -16068,9 +16068,68 @@ body.is-mobile-device.force-desktop .pl-col-main{
   }
   var _tovTickDateFilter = _tovInit30dFilter();  // default 30 hari terakhir
   var _tovTickCache = null;         // cache last data supaya bisa re-render tanpa fresh data
+
+  // ── Tooltip "Open → Close" per saham (hover bar) ───────────────────
+  // Hari acuan = tgl akhir filter kalender (atau hari ini bila "Semua").
+  // Sudah close  → (close − open) / open dari candle ohlc.json di hari itu.
+  // Belum close  → change% live hari ini (DATA.live / getLive).
+  var _tovOhlcAll = null;
+  function _tovEnsureOhlc(){
+    if(_tovOhlcAll || typeof window.__OHLC_loadAll !== 'function') return;
+    window.__OHLC_loadAll().then(function(all){
+      if(all && all.__ok) _tovOhlcAll = all;
+    }).catch(function(){});
+  }
+  function _tovFmtPct(v){
+    var r = Math.round(v * 10) / 10;
+    return (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1).replace('.', ',') + '%';
+  }
+  function _tovFmtDate(iso){
+    var m = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'], p = iso.split('-');
+    return p[2] + ' ' + m[+p[1]-1] + " '" + p[0].slice(-2);
+  }
+  // Return { kind:'close'|'live'|'loading'|'none', pct, date }
+  function _tovDayChange(ticker){
+    if(!_tovOhlcAll || !_tovOhlcAll.tickers) return { kind:'loading' };
+    var nowW  = new Date(Date.now() + 7 * 3600 * 1000);   // WIB
+    var today = nowW.toISOString().slice(0,10);
+    var dow = nowW.getUTCDay(), hr = nowW.getUTCHours();
+    var refDay = (_tovTickDateFilter && _tovTickDateFilter.end) || today;
+    if(refDay > today) refDay = today;
+
+    // Candle terakhir dengan tanggal <= refDay
+    var entry = _tovOhlcAll.tickers[ticker], cs = entry ? entry.candles : [], cd = null, cdate = null;
+    for(var i = cs.length - 1; i >= 0; i--){
+      var d = new Date(cs[i][0] * 1000).toISOString().slice(0,10);
+      if(d <= refDay){ cd = cs[i]; cdate = d; break; }
+    }
+
+    // Hari ini, sesi sudah jalan, dan belum ada candle final → pakai change% live.
+    var sessionToday = refDay === today && dow >= 1 && dow <= 5 && hr >= 9;
+    var closedToday  = hr >= 16 && cdate === today;
+    if(sessionToday && !closedToday){
+      var lv = null;
+      try { lv = (typeof DATA !== 'undefined' && DATA && DATA.live) ? DATA.live[ticker] : null; } catch(_){}
+      var liveFresh = lv && (!lv.intraday_date || lv.intraday_date === today);
+      var g = (liveFresh && typeof window.__TR_getLive === 'function') ? window.__TR_getLive(ticker) : null;
+      if(g && Number.isFinite(g.changePct)) return { kind:'live', pct:g.changePct, date:today };
+    }
+    if(cd && cd[1] > 0) return { kind:'close', pct:(cd[4] - cd[1]) / cd[1] * 100, date:cdate };
+    return { kind:'none' };
+  }
+  function _tovTooltipLine(ticker){
+    var r = _tovDayChange(ticker);
+    if(r.kind === 'loading') return 'Open \u2192 Close: memuat\u2026';
+    if(r.kind === 'none')    return 'Open \u2192 Close: \u2013';
+    var arrow = r.pct > 0 ? '\u25B2 ' : r.pct < 0 ? '\u25BC ' : '';
+    if(r.kind === 'live') return 'Change hari ini (belum close): ' + arrow + _tovFmtPct(r.pct);
+    return 'Open \u2192 Close (' + _tovFmtDate(r.date) + '): ' + arrow + _tovFmtPct(r.pct);
+  }
+
   function updateOvTopTickers(data){
     var canvas = $('trOvTopTickers'); if(!canvas || typeof Chart === 'undefined') return;
     if(data) _tovTickCache = data;
+    _tovEnsureOhlc();   // preload ohlc.json utk tooltip Open → Close
     var src = data || _tovTickCache; if(!src) return;
     // Sync button label dgn filter state (misal '30 hari terakhir' saat
     // load pertama kali dgn default filter).
@@ -16179,7 +16238,13 @@ body.is-mobile-device.force-desktop .pl-col-main{
           tooltip:{
             backgroundColor: card, titleColor: text2, bodyColor: text2,
             borderColor: border, borderWidth:1, padding:9, cornerRadius:8,
-            callbacks:{label:function(item){ return ' ' + item.raw + ' rekomendasi'; }}
+            callbacks:{
+              label:function(item){ return ' ' + item.raw + ' rekomendasi'; },
+              afterLabel:function(item){
+                var it = arr[item.dataIndex];
+                return it && it.ticker ? ' ' + _tovTooltipLine(it.ticker) : '';
+              }
+            }
           }
         },
         scales:{
