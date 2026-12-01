@@ -190,6 +190,87 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top-bar,.bottom-nav{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 .search .box{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .note{position:relative}
+/* ── Panel serbaguna di kartu Berita Hot: Berita · Heatmap Sektor · Seasonality ──
+ * Meniru panel Pasar Live (filter berita, tile heatmap, tabel/line seasonality),
+ * bisa di-scroll dan diperbesar layar penuh. */
+.hub .card-title{margin-bottom:10px}
+.hub-max{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:15px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;text-transform:none}
+.hub-max:hover{color:var(--accent);border-color:var(--accent)}
+.hub-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:3px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.hub-tabs::-webkit-scrollbar{display:none}
+.hub-tabs button{flex:1 0 auto;font-size:12px;font-weight:700;color:var(--text2);padding:7px 10px;border-radius:var(--radius-pill);white-space:nowrap}
+.hub-tabs button:hover{color:var(--accent)}
+.hub-tabs .on,.hub-tabs .on:hover{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.25)}
+[data-theme="dark"] .hub-tabs .on{color:#1a0f3c}
+.hub-pane[hidden]{display:none!important}
+.hub-pane{display:flex;flex-direction:column;min-height:0}
+.hub-bar{display:flex;flex-direction:column;gap:6px;padding:8px;margin-bottom:8px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius)}
+.hub-bar .row{display:flex;gap:6px}
+.hub-bar-row{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hub-in{width:100%;padding:7px 10px;font-size:12.5px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;outline:0}
+.hub-in:focus{border-color:var(--accent)}
+.hub-sel{flex:1;min-width:0;padding:6px 8px;font-size:12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;cursor:pointer}
+.hub-note{font-size:11px;font-weight:600;color:var(--text2)}
+.hub-scroll{max-height:440px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:var(--radius)}
+.hub-empty{padding:26px 12px;text-align:center;font-size:12.5px;font-weight:600}
+.hub .nw:first-child{padding-top:4px}
+.hub .hero{margin-bottom:2px}
+.nw .bdg{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 7px;border-radius:var(--radius-pill);background:#fef3c7;color:#d97706}
+
+/* Heatmap */
+.hm-legend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--text2)}
+.hm-legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.hm-sec{margin-bottom:14px}
+.hm-sec:last-child{margin-bottom:0}
+.hm-name{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.hm-name .cnt{font-size:10px;font-weight:600;background:var(--bg3);padding:2px 8px;border-radius:var(--radius-pill);color:var(--text3)}
+.hm-name .avg{margin-left:auto;font-family:'IBM Plex Mono',monospace;letter-spacing:0}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px}
+.hm-tile{border-radius:8px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;min-height:46px;text-align:center;transition:transform .12s}
+.hm-tile:hover{transform:scale(1.06)}
+.hm-tile .tc{font-size:11.5px;font-weight:800;line-height:1}
+.hm-tile .tp{font-size:10.5px;font-weight:700;opacity:.95}
+
+/* Seasonality */
+.seg{display:flex;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-pill);padding:3px}
+.seg button{font-size:12px;font-weight:700;color:var(--text2);padding:5px 12px;border-radius:var(--radius-pill)}
+.seg .on{background:var(--grad);color:#fff}
+[data-theme="dark"] .seg .on{color:#1a0f3c}
+.seas-pick{position:relative;flex:1;min-width:110px;max-width:170px}
+.seas-pick .hub-in{text-transform:uppercase;font-family:'IBM Plex Mono',monospace;font-weight:600}
+.seas-drop{position:absolute;right:0;top:calc(100% + 4px);width:240px;max-width:78vw;max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card-lg);z-index:50;display:none}
+.seas-drop.open{display:block}
+.seas-drop button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 12px;font-size:12px}
+.seas-drop button:hover,.seas-drop button:focus{background:var(--bg2);outline:0}
+.seas-drop b{font-family:'IBM Plex Mono',monospace;color:var(--accent);min-width:46px}
+.seas-drop span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text2)}
+.seas-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.seas{border-collapse:separate;border-spacing:2px;width:100%;font-size:11px;min-width:520px}
+table.seas th,table.seas td{padding:5px 3px;text-align:center;font-weight:700;white-space:nowrap}
+table.seas thead th{color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--card);z-index:1}
+table.seas tbody td:first-child,table.seas thead th:first-child{text-align:left;color:var(--text2);font-weight:800;position:sticky;left:0;background:var(--card);z-index:2}
+table.seas td.cell{color:#fff;border-radius:5px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+table.seas td.na{color:var(--text3)}
+table.seas tr.avg td{font-weight:800;border-top:2px solid var(--border)}
+table.seas tr.avg td:first-child{color:var(--text)}
+.seas-ttl{font-size:11.5px;font-weight:600;color:var(--text2);margin:0 2px 6px;line-height:1.45}
+.seas-ttl b{color:var(--text)}
+.seas-svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.seas-leg{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;padding:8px 2px 2px}
+.seas-key{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--text2);padding:3px 7px;border-radius:6px}
+.seas-key:hover{background:var(--bg3)}
+.seas-key.on{background:var(--accent);color:#fff}
+[data-theme="dark"] .seas-key.on{color:#1a0f3c}
+.seas-key i{width:13px;height:3px;border-radius:2px;display:inline-block}
+.seas-focus{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
+.seas-focus div{background:var(--bg2);border-radius:8px;padding:5px 2px;text-align:center;font-size:10px;font-weight:700;color:var(--text2)}
+.seas-focus b{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:1px}
+
+/* Mode perbesar: panel menutup layar */
+.hub.max{position:fixed;inset:0;z-index:10003;margin:0;border-radius:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));max-width:none;overflow:hidden;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hub.max .hub-pane:not([hidden]){flex:1}
+.hub.max .hub-scroll{flex:1;max-height:none}
+body.hub-lock{overflow:hidden}
 </style>
 </head>
 <body>
@@ -243,9 +324,49 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       </div>
     </section>
 
-    <section class="card" aria-labelledby="h-news">
-      <div class="card-title"><span class="em" aria-hidden="true">🔥</span><span id="h-news">Berita Hot</span><a class="side" href="/dashboard#go=pasar/Headlines">Lihat semua →</a></div>
-      <div id="news"><div class="neu" style="font-size:12px">Memuat berita…</div></div>
+    <section class="card hub" id="hub" aria-labelledby="h-news">
+      <div class="card-title"><span class="em" aria-hidden="true" id="hubEm">🔥</span><span id="h-news">Berita Hot</span>
+        <button class="hub-max" id="hubMax" type="button" aria-label="Perbesar panel" title="Perbesar / kecilkan">&#10530;</button></div>
+      <div class="hub-tabs" id="hubTabs" role="tablist" aria-label="Pilih panel">
+        <button type="button" role="tab" data-t="news" class="on" aria-selected="true">📰 Berita</button>
+        <button type="button" role="tab" data-t="heat" aria-selected="false">🔥 Heatmap Sektor</button>
+        <button type="button" role="tab" data-t="seas" aria-selected="false">🗓 Seasonality</button>
+      </div>
+
+      <div class="hub-pane" data-p="news" role="tabpanel">
+        <div class="hub-bar">
+          <input class="hub-in" id="newsQ" type="search" placeholder="🔍 Cari kode saham / kata kunci…" autocomplete="off" aria-label="Cari berita">
+          <div class="row">
+            <select class="hub-sel" id="newsSrc" aria-label="Sumber berita"><option value="all">Semua sumber</option></select>
+            <select class="hub-sel" id="newsPer" aria-label="Hari">
+              <option value="all">Semua hari</option><option value="today">Hari ini</option><option value="yest">Kemarin</option><option value="d2">2 hari lalu</option>
+            </select>
+          </div>
+          <select class="hub-sel" id="newsCat" aria-label="Kategori berita"></select>
+        </div>
+        <div class="hub-scroll" id="news"><div class="neu hub-empty">Memuat berita…</div></div>
+      </div>
+
+      <div class="hub-pane" data-p="heat" role="tabpanel" hidden>
+        <div class="hub-bar hub-bar-row">
+          <span class="hub-note">Perubahan harga hari ini per sektor · ketuk saham untuk membuka</span>
+          <span class="hm-legend" aria-hidden="true"><span>−</span><i style="background:#e11d48"></i><i style="background:#9ca3af"></i><i style="background:#059669"></i><span>+</span></span>
+        </div>
+        <div class="hub-scroll" id="heat"><div class="neu hub-empty">Memuat heatmap…</div></div>
+      </div>
+
+      <div class="hub-pane" data-p="seas" role="tabpanel" hidden>
+        <div class="hub-bar hub-bar-row">
+          <div class="seg" id="seasView" role="group" aria-label="Tampilan seasonality">
+            <button type="button" data-v="table" class="on">Tabel</button><button type="button" data-v="line">Line</button>
+          </div>
+          <div class="seas-pick">
+            <input class="hub-in" id="seasQ" type="search" value="BBRI" placeholder="Kode… (IHSG)" autocomplete="off" enterkeyhint="search" aria-label="Kode saham seasonality">
+            <div class="seas-drop" id="seasDrop" role="listbox"></div>
+          </div>
+        </div>
+        <div class="hub-scroll" id="seas"><div class="neu hub-empty">Memuat seasonality…</div></div>
+      </div>
     </section>
   </main>
 
@@ -507,18 +628,254 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     }
     return out;
   })();
-  function renderNews() {
-    var items = (NEWS && NEWS.items || []).slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
-    if (!items.length) { $('news').innerHTML = '<div class="neu" style="font-size:12px">Belum ada berita.</div>'; return; }
-    var h = items[0];
-    var html = '<a class="hero" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' +
-      '<div class="art"><svg viewBox="0 0 326 96" preserveAspectRatio="xMidYMid slice" style="stroke:var(--green);fill:var(--green)" aria-hidden="true">' + CANDLES + '</svg></div>' +
-      '<div class="tx">' + meta(h) + esc(h.title) + '</div></a>';
-    html += items.slice(1).map(function (n) {
-      return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + meta(n) + '</a>';
-    }).join('');
-    $('news').innerHTML = html;
+  // Filter berita: sama dengan panel Headlines di Pasar Live (kata kunci, sumber, hari, kategori).
+  var NEWS_CATS = [
+    { key: 'all',     label: 'Semua kategori',   kw: [] },
+    { key: 'insight', label: '💡 Insight',        kw: [], cat: 'insight' },
+    { key: 'dividen', label: '💰 Dividen',        kw: ['dividen'] },
+    { key: 'ipo',     label: '🚀 IPO / Listing',  kw: ['ipo', 'melantai', 'penawaran umum perdana', 'pencatatan perdana'] },
+    { key: 'rekom',   label: '🎯 Rekomendasi',    kw: ['rekomendasi', 'target harga', 'cek saham', 'saham pilihan', 'pantau saham', 'top gainer', 'top loser'] },
+    { key: 'rups',    label: '🏛 RUPS',           kw: ['rups'] },
+    { key: 'korp',    label: '🤝 Aksi Korporasi', kw: ['akuisisi', 'merger', 'right issue', 'rights issue', 'buyback', 'stock split', 'private placement', 'caplok', 'divestasi'] },
+    { key: 'kinerja', label: '📊 Kinerja/Laba',   kw: ['laba', 'rugi', 'pendapatan', 'kinerja', 'laporan keuangan', 'penjualan', 'omzet'] },
+    { key: 'ihsg',    label: '📈 IHSG/Indeks',    kw: ['ihsg', 'indeks', 'bursa', 'asing', 'net buy', 'net sell'] }
+  ];
+  var NF = { q: '', source: 'all', period: 'all', cat: 'all' };
+  function dayWIB(ts) { return Math.floor(((ts || 0) + 25200) / 86400); }
+  $('newsCat').innerHTML = NEWS_CATS.map(function (c) { return '<option value="' + c.key + '">' + esc(c.label) + '</option>'; }).join('');
+  var nqT;
+  $('newsQ').addEventListener('input', function () { var v = this.value; clearTimeout(nqT); nqT = setTimeout(function () { NF.q = v; renderNews(); }, 120); });
+  $('newsSrc').addEventListener('change', function () { NF.source = this.value; renderNews(); });
+  $('newsPer').addEventListener('change', function () { NF.period = this.value; renderNews(); });
+  $('newsCat').addEventListener('change', function () { NF.cat = this.value; renderNews(); });
+
+  function syncSources(items) {
+    var srcs = {}; items.forEach(function (n) { if (n.source) srcs[n.source] = 1; });
+    var list = Object.keys(srcs).sort();
+    $('newsSrc').innerHTML = '<option value="all">Semua sumber</option>' + list.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+    if (NF.source !== 'all' && !srcs[NF.source]) NF.source = 'all';
+    $('newsSrc').value = NF.source;
   }
+  function renderNews() {
+    var all = (NEWS && NEWS.items || []).slice().sort(function (a, b) { return b.ts - a.ts; });
+    if (!all.length) { $('news').innerHTML = '<div class="neu hub-empty">Belum ada berita.</div>'; return; }
+    var today = dayWIB(Math.floor(Date.now() / 1000));
+    var cat = NEWS_CATS.filter(function (c) { return c.key === NF.cat; })[0] || NEWS_CATS[0];
+    var q = (NF.q || '').trim().toLowerCase();
+    var items = all.filter(function (n) {
+      if (NF.source !== 'all' && n.source !== NF.source) return false;
+      var d = dayWIB(n.ts);
+      if (NF.period === 'today' && d !== today) return false;
+      if (NF.period === 'yest' && d !== today - 1) return false;
+      if (NF.period === 'd2' && d !== today - 2) return false;
+      var t = (n.title || '').toLowerCase();
+      if (cat.cat) { if (n.cat !== cat.cat) return false; }
+      else if (cat.kw.length && !cat.kw.some(function (k) { return t.indexOf(k) >= 0; })) return false;
+      if (q && t.indexOf(q) < 0 && (n.source || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (!items.length) { $('news').innerHTML = '<div class="neu hub-empty">Tidak ada berita yang cocok dengan filter ini.</div>'; return; }
+    var badge = function (n) { return n.cat === 'insight' ? '<span class="bdg">💡 Insight</span>' : ''; };
+    var plain = !q && NF.source === 'all' && NF.period === 'all' && NF.cat === 'all';
+    var html = '', rest = items;
+    if (plain) {   // tampilan awal: berita teratas dengan gambar seperti sebelumnya
+      var h = items[0]; rest = items.slice(1);
+      html = '<a class="hero" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' +
+        '<div class="art"><svg viewBox="0 0 326 96" preserveAspectRatio="xMidYMid slice" style="stroke:var(--green);fill:var(--green)" aria-hidden="true">' + CANDLES + '</svg></div>' +
+        '<div class="tx">' + meta(h) + esc(h.title) + badge(h) + '</div></a>';
+    }
+    html += rest.map(function (n) {
+      return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + badge(n) + meta(n) + '</a>';
+    }).join('');
+    var box = $('news'), keep = box.scrollTop;
+    box.innerHTML = html;
+    box.scrollTop = keep;
+  }
+
+  // ───────────── Panel: tab, perbesar ─────────────
+  var HUB_TITLE = { news: ['🔥', 'Berita Hot'], heat: ['🔥', 'Heatmap Sektor'], seas: ['🗓', 'Seasonality'] };
+  var hubTab = 'news';
+  try { var _t = localStorage.getItem('home_hub_tab'); if (HUB_TITLE[_t]) hubTab = _t; } catch (e) {}
+  function setHubTab(t) {
+    hubTab = t;
+    [].forEach.call($('hubTabs').children, function (b) { var on = b.getAttribute('data-t') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    [].forEach.call(document.querySelectorAll('#hub .hub-pane'), function (p) { p.hidden = p.getAttribute('data-p') !== t; });
+    $('hubEm').textContent = HUB_TITLE[t][0]; $('h-news').textContent = HUB_TITLE[t][1];
+    try { localStorage.setItem('home_hub_tab', t); } catch (e) {}
+    if (t === 'heat') renderHeat();
+    if (t === 'seas') renderSeas();
+  }
+  $('hubTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) setHubTab(b.getAttribute('data-t')); });
+  function setHubMax(on) {
+    var hub = $('hub'), btn = $('hubMax');
+    hub.classList.toggle('max', on);
+    document.body.classList.toggle('hub-lock', on);
+    btn.innerHTML = on ? '&#10532;' : '&#10530;';
+    btn.setAttribute('aria-label', on ? 'Kecilkan panel' : 'Perbesar panel');
+    btn.title = on ? 'Kecilkan' : 'Perbesar / kecilkan';
+    if (hubTab === 'seas' && SEAS.view === 'line') renderSeas();
+  }
+  $('hubMax').addEventListener('click', function () { setHubMax(!$('hub').classList.contains('max')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('hub').classList.contains('max')) setHubMax(false); });
+
+  // ───────────── Heatmap sektor (perubahan hari ini dari data.json live) ─────────────
+  function heatColor(chg) {
+    if (!isFinite(chg)) return 'var(--bg3)';
+    if (Math.abs(chg) < 0.05) return '#9ca3af';
+    var mag = Math.min(Math.abs(chg) / 3.5, 1), light = 46 - mag * 16;
+    return 'hsl(' + (chg > 0 ? 152 : 349) + ' ' + (chg > 0 ? 58 : 72) + '% ' + light + '%)';
+  }
+  var heatDone = false;
+  function renderHeat() {
+    if (!DATA || heatDone) return;
+    var live = DATA.live || {}, sec = {}, nameOf = {};
+    (DATA.stock_list || []).forEach(function (s) {
+      nameOf[s.code] = s.name;
+      var lv = live[s.code];
+      if (!lv || !isFinite(lv.change_pct)) return;
+      var k = s.sector || 'Lainnya';
+      (sec[k] = sec[k] || []).push({ code: s.code, chg: lv.change_pct * 100 });
+    });
+    var names = Object.keys(sec).sort();
+    if (!names.length) { $('heat').innerHTML = '<div class="neu hub-empty">Data harga hari ini belum tersedia.</div>'; return; }
+    $('heat').innerHTML = names.map(function (n) {
+      var arr = sec[n].sort(function (a, b) { return b.chg - a.chg; });
+      var avg = arr.reduce(function (t, x) { return t + x.chg; }, 0) / arr.length;
+      return '<div class="hm-sec"><div class="hm-name">' + esc(n) + '<span class="cnt">' + arr.length + '</span><span class="avg ' + cls(avg) + '">' + (avg >= 0 ? '+' : '') + avg.toFixed(2) + '%</span></div><div class="hm-grid">' +
+        arr.map(function (t) {
+          return '<a class="hm-tile" style="background:' + heatColor(t.chg) + '" href="/dashboard#go=dashboard&stock=' + encodeURIComponent(t.code) + '" title="' + esc(nameOf[t.code] || t.code) + '">' +
+            '<span class="tc">' + esc(t.code) + '</span><span class="tp">' + (t.chg >= 0 ? '+' : '') + t.chg.toFixed(2) + '%</span></a>';
+        }).join('') + '</div></div>';
+    }).join('');
+    heatDone = true;
+  }
+
+  // ───────────── Seasonality (return bulanan per tahun dari data.json price_history) ─────────────
+  var SEAS = { code: 'BBRI', view: 'table', hi: null, data: null };
+  try {
+    var _c = localStorage.getItem('home_seas_code'); if (_c && /^[A-Z0-9]{2,6}$/.test(_c)) SEAS.code = _c;
+    var _v = localStorage.getItem('home_seas_view'); if (_v === 'line' || _v === 'table') SEAS.view = _v;
+  } catch (e) {}
+  $('seasQ').value = SEAS.code;
+  [].forEach.call($('seasView').children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === SEAS.view); });
+  $('seasView').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    SEAS.view = b.getAttribute('data-v'); SEAS.hi = null;
+    [].forEach.call($('seasView').children, function (x) { x.classList.toggle('on', x === b); });
+    try { localStorage.setItem('home_seas_view', SEAS.view); } catch (e2) {}
+    renderSeas();
+  });
+  function seasCodes() { return [{ code: 'IHSG', name: 'Indeks Harga Saham Gabungan' }].concat(stocks); }
+  function seasSuggest(q) {
+    var drop = $('seasDrop'); q = (q || '').trim().toUpperCase();
+    if (!q) { drop.classList.remove('open'); return; }
+    var a = [], b = [];
+    seasCodes().forEach(function (s) {
+      if (a.length + b.length >= 30) return;
+      if (s.code.indexOf(q) === 0) a.push(s); else if ((s.name || '').toUpperCase().indexOf(q) >= 0) b.push(s);
+    });
+    var res = a.concat(b).slice(0, 10);
+    drop.innerHTML = res.length ? res.map(function (s) { return '<button type="button" data-c="' + esc(s.code) + '"><b>' + esc(s.code) + '</b><span>' + esc(s.name || '') + '</span></button>'; }).join('')
+      : '<div class="neu" style="padding:10px 12px;font-size:12px">Kode tidak ditemukan.</div>';
+    drop.classList.add('open');
+  }
+  function pickSeas(code) {
+    var ok = seasCodes().some(function (s) { return s.code === code; });
+    $('seasDrop').classList.remove('open');
+    if (!ok) { $('seasQ').value = SEAS.code; return; }
+    SEAS.code = code; SEAS.hi = null; $('seasQ').value = code; $('seasQ').blur();
+    try { localStorage.setItem('home_seas_code', code); } catch (e) {}
+    renderSeas();
+  }
+  $('seasQ').addEventListener('input', function () { seasSuggest(this.value); });
+  $('seasQ').addEventListener('focus', function () { this.select(); });
+  $('seasQ').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var q = this.value.trim().toUpperCase();
+      var exact = seasCodes().filter(function (s) { return s.code === q; })[0];
+      var first = $('seasDrop').querySelector('button[data-c]');
+      pickSeas(exact ? exact.code : first ? first.getAttribute('data-c') : '');
+    }
+    if (e.key === 'Escape') { $('seasDrop').classList.remove('open'); this.value = SEAS.code; this.blur(); }
+  });
+  $('seasDrop').addEventListener('click', function (e) { var b = e.target.closest('button[data-c]'); if (b) pickSeas(b.getAttribute('data-c')); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.seas-pick')) { $('seasDrop').classList.remove('open'); if (document.activeElement !== $('seasQ')) $('seasQ').value = SEAS.code; } });
+
+  function seasCompute(code) {
+    var ph = (DATA && DATA.price_history) || [];
+    var ser = ph.map(function (r) { return { d: r.date, p: r[code] }; })
+      .filter(function (x) { return x.d && isFinite(x.p) && x.p > 0; })
+      .sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    if (ser.length < 13) return null;
+    var byYear = {};
+    for (var i = 1; i < ser.length; i++) {
+      var y = +ser[i].d.slice(0, 4), m = +ser[i].d.slice(5, 7) - 1;
+      (byYear[y] = byYear[y] || [null, null, null, null, null, null, null, null, null, null, null, null])[m] = (ser[i].p / ser[i - 1].p - 1) * 100;
+    }
+    var years = Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; });
+    var sum = [0,0,0,0,0,0,0,0,0,0,0,0], cnt = [0,0,0,0,0,0,0,0,0,0,0,0];
+    years.forEach(function (y) { byYear[y].forEach(function (v, m) { if (v !== null && isFinite(v)) { sum[m] += v; cnt[m]++; } }); });
+    var avg = sum.map(function (s2, m) { return cnt[m] ? s2 / cnt[m] : null; });
+    return { byYear: byYear, years: years, avg: avg, code: code };
+  }
+  function f1(v) { return (v >= 0 ? '+' : '') + v.toFixed(1); }
+  function renderSeas() {
+    if (!DATA) return;
+    var d = seasCompute(SEAS.code);
+    SEAS.data = d;
+    if (!d) { $('seas').innerHTML = '<div class="neu hub-empty">Data historis untuk <b>' + esc(SEAS.code) + '</b> belum cukup untuk seasonality.</div>'; return; }
+    if (SEAS.view === 'line') { $('seas').innerHTML = seasLine(d); return; }
+    var cell = function (v) { return (v !== null && isFinite(v)) ? '<td class="cell" style="background:' + heatColor(v) + '">' + f1(v) + '</td>' : '<td class="na">·</td>'; };
+    var h = '<div class="seas-ttl">Return bulanan <b>' + esc(d.code) + '</b> per tahun (%). Baris terakhir = rata-rata.</div>' +
+      '<div class="seas-wrap"><table class="seas"><thead><tr><th>Tahun</th>' + MON.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+    d.years.slice().reverse().forEach(function (y) { h += '<tr><td>' + y + '</td>' + d.byYear[y].map(cell).join('') + '</tr>'; });
+    h += '<tr class="avg"><td>Rata²</td>' + d.avg.map(cell).join('') + '</tr></tbody></table></div>';
+    $('seas').innerHTML = h;
+  }
+  function seasLine(d) {
+    var hi = SEAS.hi, years = d.years;
+    var W = 360, H = $('hub').classList.contains('max') ? 300 : 230, padL = 32, padR = 8, padT = 10, padB = 22;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var X = function (m) { return padL + (m / 11) * iw; };
+    function cumul(arr) { var idx = 100, out = []; for (var m = 0; m < 12; m++) { var r = arr[m]; if (r !== null && isFinite(r)) { idx *= 1 + r / 100; out.push([m, idx]); } else out.push(null); } return out; }
+    var yc = years.map(function (y) { return { y: y, pts: cumul(d.byYear[y]) }; }), ac = cumul(d.avg);
+    var vals = [100];
+    yc.forEach(function (s2) { s2.pts.forEach(function (p) { if (p) vals.push(p[1]); }); });
+    ac.forEach(function (p) { if (p) vals.push(p[1]); });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), pv = (mx - mn) * 0.08 || 1; mn -= pv; mx += pv;
+    var Y = function (v) { return padT + (1 - (v - mn) / (mx - mn)) * ih; };
+    var dark = isDark(), grid = dark ? '#8b80b5' : '#9990bd', avgC = dark ? '#ffffff' : '#1a0f3c';
+    var col = function (i) { return 'hsl(' + Math.round((i / Math.max(1, years.length)) * 320) + ' 70% ' + (dark ? 62 : 48) + '%)'; };
+    var pts2 = function (pts) { return pts.filter(Boolean).map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' '); };
+    var pl = function (pts, c, w, op) { var s2 = pts2(pts); return s2 ? '<polyline points="' + s2 + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round" opacity="' + op + '"/>' : ''; };
+    var hit = function (pts, key) { var s2 = pts2(pts); return s2 ? '<polyline points="' + s2 + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" style="cursor:pointer" data-hi="' + key + '"/>' : ''; };
+    var lines = '', hits = '';
+    yc.forEach(function (s2, i) { var f = hi === s2.y, dim = hi !== null && !f; lines += pl(s2.pts, col(i), f ? 2.6 : 1.4, dim ? 0.12 : (f ? 1 : 0.75)); hits += hit(s2.pts, s2.y); });
+    lines += pl(ac, avgC, hi === null ? 2.8 : 1.3, hi === null ? 1 : 0.25); hits += hit(ac, 'avg');
+    var fi = years.indexOf(hi);
+    var fr = hi === null || fi < 0 ? d.avg : d.byYear[hi], fp = hi === null || fi < 0 ? ac : yc[fi].pts, fc = hi === null || fi < 0 ? avgC : col(fi);
+    var dots = fp.map(function (p) { return p ? '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="2.6" fill="' + fc + '" stroke="var(--card)" stroke-width="1"/>' : ''; }).join('');
+    var xl = MON.map(function (m, i) { return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="' + grid + '">' + m + '</text>'; }).join('');
+    var yl = function (v, t) { return '<text x="' + (padL - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="' + grid + '">' + t + '</text>'; };
+    var y100 = Y(100).toFixed(1);
+    var leg = years.slice().reverse().map(function (y) { return '<button type="button" class="seas-key' + (hi === y ? ' on' : '') + '" data-hi="' + y + '"><i style="background:' + col(years.indexOf(y)) + '"></i>' + y + '</button>'; }).join('') +
+      '<button type="button" class="seas-key' + (hi === null ? ' on' : '') + '" data-hi="avg"><i style="background:' + avgC + ';height:4px"></i>Rata²</button>';
+    var focus = '<div class="seas-focus">' + MON.map(function (m, i) { var v = fr[i], ok = v !== null && isFinite(v); return '<div>' + m + '<b class="' + (ok ? cls(v) : 'neu') + '">' + (ok ? f1(v) + '%' : '·') + '</b></div>'; }).join('') + '</div>';
+    return '<div class="seas-ttl">Pola musiman <b>' + esc(d.code) + '</b>: indeks kumulatif per tahun (basis 100 sebelum Jan). Garis tebal = rata-rata. Ketuk garis/tahun untuk fokus.</div>' +
+      '<svg class="seas-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Seasonality ' + esc(d.code) + '">' +
+      '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y100 + '" y2="' + y100 + '" stroke="' + grid + '" stroke-dasharray="4 4" opacity=".5"/>' +
+      yl(100, '100') + yl(mx, mx.toFixed(0)) + yl(mn, mn.toFixed(0)) + lines + hits + dots + xl + '</svg>' +
+      '<div class="seas-leg">' + leg + '</div>' +
+      '<div class="seas-ttl" style="margin-top:10px">Return bulanan · <b>' + (hi === null ? 'Rata-rata' : hi) + '</b></div>' + focus;
+  }
+  $('seas').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-hi]'); if (!t) return;
+    var k = t.getAttribute('data-hi'), y = k === 'avg' ? null : +k;
+    SEAS.hi = (SEAS.hi === y) ? null : y;
+    var box = $('seas'), keep = box.scrollTop;
+    renderSeas(); box.scrollTop = keep;
+  });
 
   // ───────────── Pencarian ─────────────
   function search(q) {
@@ -594,6 +951,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   }
 
   setThemeIcon();
+  setHubTab(hubTab);
   renderQuick();
 
   var ihsgReq = get('/ihsg-ohlc.json').catch(function () { return null; });
@@ -610,6 +968,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     badges.screening = { t: up5 + ' naik >5%', c: up5 ? 'up' : '' };
     renderIhsg();
     renderQuick();
+    heatDone = false;
+    if (hubTab === 'heat') renderHeat();
+    if (hubTab === 'seas') renderSeas();
     return ihsgReq.then(function (o) {
       if (o && Array.isArray(o.candles) && o.candles.length > 1) {
         SERIES = buildSeries(o.candles); SERIES_DAILY = true;
@@ -627,7 +988,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     if (n) { badges.valuasi = { t: n + ' upside' }; renderQuick(); }
   }).catch(function () { /* lencana opsional */ });
 
-  get('/headlines.json').then(function (n) { NEWS = n; renderNews(); })
+  get('/headlines.json').then(function (n) { NEWS = n; syncSources((n && n.items) || []); renderNews(); })
     .catch(function () { $('news').innerHTML = '<div class="neu" style="font-size:12px">Berita gagal dimuat.</div>'; });
 })();
 </script>
