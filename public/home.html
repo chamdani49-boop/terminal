@@ -172,8 +172,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
  * Lapisan tetap di belakang semua konten (pointer-events:none). Warna mengikuti
  * token tema (--accent, --accent2, --accent3, --green, --red), ikut ganti tema.
  * prefers-reduced-motion → gambar diam (tanpa animasi). */
-:root{--orb1:#a78bfa;--orb2:#60a5fa;--orb3:#f472b6;--orb-op:.18}
-[data-theme="dark"]{--orb1:#7c3aed;--orb2:#2563eb;--orb3:#c026d3;--orb-op:.22}
+:root{--orb1:#a78bfa;--orb2:#60a5fa;--orb3:#f472b6;--orb-op:.38}
+[data-theme="dark"]{--orb1:#7c3aed;--orb2:#2563eb;--orb3:#c026d3;--orb-op:.42}
 .bg-live{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 .bg-live .orb{position:absolute;border-radius:50%;opacity:var(--orb-op);filter:blur(50px);will-change:transform;transition:opacity .4s ease}
 .bg-live .o1{width:70vmax;height:70vmax;left:-28vmax;top:-26vmax;background:radial-gradient(circle,var(--orb1) 0%,transparent 62%);animation:bgOrb1 28s ease-in-out infinite alternate}
@@ -190,76 +190,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top-bar,.bottom-nav{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 .search .box{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .note{position:relative}
-/* ══ Minimalis: ruang lega, garis tipis, warna seperlunya ══════════════════
- * Menimpa aturan di atas. Satu warna aksen, tanpa bayangan tebal, tanpa
- * bingkai ganda, teks sekunder lembut, jarak kelipatan 4/8 px. */
-body{line-height:1.45}
-.content{padding:16px 16px 0;gap:14px}
-
-.top-bar{border-bottom:0;box-shadow:none;padding:12px 10px 10px;gap:2px}
-.logo{font-size:clamp(16px,4.6vw,19px);text-align:left;padding-left:4px;overflow:hidden;text-overflow:ellipsis}
-.tbtn{width:34px;height:34px;border:0;background:transparent;color:var(--text2);font-size:16px}
-.tbtn:hover{background:var(--bg2);color:var(--accent)}
-
-.search .box{border:1px solid transparent;border-radius:var(--radius-pill);padding:4px 6px 4px 16px;box-shadow:none;background:color-mix(in srgb,var(--card) 70%,transparent)}
-.search .box:focus-within{border-color:var(--border);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent)}
-.search .ico{font-size:13px;opacity:.7}
-.search input{padding:9px 0}
-
-.card{border:1px solid color-mix(in srgb,var(--border) 55%,transparent);border-radius:22px;padding:18px 18px 20px;box-shadow:0 1px 2px rgba(26,15,60,.04)}
-[data-theme="dark"] .card{box-shadow:none}
-.card-title{margin-bottom:16px;text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;gap:6px}
-.card-title h2{font-size:inherit;font-weight:inherit}
-.card-title .side{font-size:12px;font-weight:500;color:var(--text3)}
-.card-title a.side.link{color:var(--accent);font-weight:600}
-
-/* Akses cepat: ikon tanpa bingkai, label lembut */
-.grid{gap:18px 4px}
-.it{gap:8px}
-.it .ic{width:52px;height:52px;border:0;border-radius:16px;background:var(--bg2);font-size:23px;box-shadow:none}
-.it:hover .ic,.it:focus-visible .ic{transform:translateY(-2px);background:var(--bg3)}
-.it .nm{font-size:11.5px;font-weight:600;color:var(--text2);min-height:0}
-.it:hover .nm{color:var(--text)}
-
-/* IHSG */
-.price{gap:8px;margin-bottom:14px}
-.price .big{font-size:34px;font-weight:600;letter-spacing:-1px}
-.price .pct{font-size:14px}
-.price .chg{font-size:12px;opacity:.85}
-.chart{height:176px;background:transparent;border:0;border-radius:0;overflow:visible}
-.chart .yl{right:0;background:transparent;color:var(--text3);font-size:10px;opacity:.8}
-.chart .tip{border-radius:12px;box-shadow:0 4px 16px rgba(26,15,60,.10)}
-.xl{margin-top:8px;opacity:.85}
-.rowb{margin-top:14px}
-.rowb .lbl{font-size:12.5px;font-weight:500}
-.rg{background:transparent;border:0;padding:0;gap:0}
-.rg button{font-size:12px;font-weight:600;padding:6px 10px;color:var(--text3)}
-.rg .on,.rg .on:hover{background:var(--bg2);color:var(--accent);box-shadow:none}
-[data-theme="dark"] .rg .on{color:var(--accent)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent)}
-.stat{display:flex;flex-direction:column;gap:3px;min-width:0}
-.stat+.stat{padding-left:12px;border-left:1px solid color-mix(in srgb,var(--border) 50%,transparent)}
-.stat span{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stat b{font-size:14px;font-weight:600}
-
-/* Berita: daftar bersih */
-.nw{padding:13px 0;font-size:13.5px;font-weight:600;border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent)}
-.nw:first-child{padding-top:0}
-.nw.lead{font-size:15px;font-weight:700;line-height:1.38}
-.meta{font-size:11px;font-weight:500;color:var(--text3);margin:5px 0 0}
-.meta .s{color:var(--text2);font-weight:600}
-
-.note{margin:18px 16px 0;opacity:.7}
-
-/* Bilah bawah: tipis, tanpa bayangan */
-.bottom-nav{border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent);box-shadow:none;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-.bottom-nav-item{text-transform:none;letter-spacing:0;font-size:10.5px;font-weight:600;color:var(--text3);gap:4px}
-.bottom-nav-item .bn-icon{font-size:19px;opacity:.75}
-.bottom-nav-item.active{color:var(--accent)}
-.bottom-nav-item.active .bn-icon{filter:none;opacity:1}
-
-.drawer{border-right:0}
-.di-ico{border:0}
 </style>
 </head>
 <body>
@@ -291,17 +221,18 @@ body{line-height:1.45}
     <div class="err" id="err"></div>
 
     <section class="card" aria-labelledby="h-quick">
-      <h2 class="card-title" id="h-quick">Akses cepat</h2>
+      <div class="card-title"><span class="em" aria-hidden="true">⚡</span><span id="h-quick">Akses Cepat</span></div>
       <div class="grid" id="quick"></div>
     </section>
 
     <section class="card" aria-labelledby="h-ihsg">
-      <div class="card-title"><h2 id="h-ihsg">IHSG</h2><span class="side" id="ihsgAsof"></span></div>
+      <div class="card-title"><span class="em" aria-hidden="true">🏛️</span><span id="h-ihsg">IHSG</span><span class="side mono" id="ihsgAsof"></span></div>
       <div class="price"><span class="mono big" id="ihsgPx">–</span><span class="mono pct" id="ihsgPct"></span><span class="mono chg" id="ihsgChg"></span></div>
+      <div class="chips" id="ihsgChips"></div>
       <div class="chart" id="chart" role="img" aria-label="Grafik IHSG"><div class="fb">Memuat grafik…</div></div>
       <div class="xl mono" id="xl"></div>
       <div class="rowb">
-        <div class="lbl mono" id="rangeLbl"></div>
+        <div><div class="lbl mono" id="rangeLbl"></div></div>
         <div class="rg" id="rg" role="group" aria-label="Rentang grafik">
           <button type="button" data-r="1M">1B</button>
           <button type="button" data-r="3M" class="on">3B</button>
@@ -310,11 +241,10 @@ body{line-height:1.45}
           <button type="button" data-r="5Y">5T</button>
         </div>
       </div>
-      <div class="stats" id="ihsgChips"></div>
     </section>
 
     <section class="card" aria-labelledby="h-news">
-      <div class="card-title"><h2 id="h-news">Berita terkini</h2><a class="side link" href="/dashboard#go=pasar/Headlines">Lihat semua</a></div>
+      <div class="card-title"><span class="em" aria-hidden="true">🔥</span><span id="h-news">Berita Hot</span><a class="side" href="/dashboard#go=pasar/Headlines">Lihat semua →</a></div>
       <div id="news"><div class="neu" style="font-size:12px">Memuat berita…</div></div>
     </section>
   </main>
@@ -387,7 +317,7 @@ body{line-height:1.45}
   function renderQuick() {
     $('quick').innerHTML = MENU.map(function (m, i) {
       var b = badges[m.id];
-      return '<a class="it" href="' + esc(href(m.go)) + '">' +
+      return '<a class="it' + (i === 0 ? ' on' : '') + '" href="' + esc(href(m.go)) + '">' +
         '<div class="ic" aria-hidden="true">' + m.ico + '</div>' +
         '<div class="nm">' + esc(m.label) + '</div></a>';
     }).join('');
@@ -412,11 +342,11 @@ body{line-height:1.45}
     $('ihsgAsof').textContent = live.intraday_date ? fmtDate(live.intraday_date) : '';
 
     var chips = [];
-    if (st && isFinite(st.mom)) chips.push(['1 bulan', st.mom]);
-    if (st && isFinite(st.ytd)) chips.push(['Sejak awal tahun', st.ytd]);
-    if (st && isFinite(st.yoy)) chips.push(['1 tahun', st.yoy]);
+    if (st && isFinite(st.mom)) chips.push(['1 Bln', st.mom]);
+    if (st && isFinite(st.ytd)) chips.push(['YTD', st.ytd]);
+    if (st && isFinite(st.yoy)) chips.push(['1 Thn', st.yoy]);
     $('ihsgChips').innerHTML = chips.map(function (x) {
-      return '<div class="stat"><span>' + x[0] + '</span><b class="mono ' + cls(x[1]) + '">' + pct(x[1]) + '</b></div>';
+      return '<span class="chip ' + cls(x[1]) + '">' + x[0] + '<b>' + pct(x[1]) + '</b></span>';
     }).join('');
     setRangeLabel(currentRange);
   }
@@ -498,7 +428,7 @@ body{line-height:1.45}
     var step = niceStep(max - min), g = '', labels = '';
     for (var v = Math.ceil(min / step) * step; v <= max; v += step) {
       var y = Y(v).toFixed(1);
-      g += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + grid + '" stroke-opacity=".45" stroke-width="1"/>';
+      g += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + grid + '" stroke-dasharray="3 4" stroke-width="1"/>';
       labels += '<div class="yl mono" style="top:' + y + 'px">' + fmt(v, 0) + '</div>';
     }
     var lx = X(pts.length - 1), ly = Y(vals[vals.length - 1]);
@@ -581,7 +511,9 @@ body{line-height:1.45}
     var items = (NEWS && NEWS.items || []).slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
     if (!items.length) { $('news').innerHTML = '<div class="neu" style="font-size:12px">Belum ada berita.</div>'; return; }
     var h = items[0];
-    var html = '<a class="nw lead" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(h.title) + meta(h) + '</a>';
+    var html = '<a class="hero" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' +
+      '<div class="art"><svg viewBox="0 0 326 96" preserveAspectRatio="xMidYMid slice" style="stroke:var(--green);fill:var(--green)" aria-hidden="true">' + CANDLES + '</svg></div>' +
+      '<div class="tx">' + meta(h) + esc(h.title) + '</div></a>';
     html += items.slice(1).map(function (n) {
       return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + meta(n) + '</a>';
     }).join('');
@@ -730,8 +662,8 @@ body{line-height:1.45}
     C = {
       a: [cssVar('--accent', '#6d28d9'), cssVar('--accent2', '#2563eb'), cssVar('--accent3', '#db2777')],
       up: cssVar('--green', '#059669'), dn: cssVar('--red', '#e11d48'),
-      line: dark ? 0.24 : 0.16, glow: dark ? 0.05 : 0.03, fill: dark ? 0.04 : 0.03,
-      grid: dark ? 0.035 : 0.03, dot: dark ? 0.3 : 0.2
+      line: dark ? 0.55 : 0.34, glow: dark ? 0.14 : 0.08, fill: dark ? 0.11 : 0.07,
+      grid: dark ? 0.07 : 0.06, dot: dark ? 0.6 : 0.4
     };
   }
 
