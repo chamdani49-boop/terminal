@@ -547,14 +547,19 @@ body.hub-lock{overflow:hidden}
   // ───────────── Menu (ikon & label sama dengan menu terminal) ─────────────
   // go = nilai hash untuk /dashboard#go=… (dibaca acct-nav.js)
   var MENU = [
-    { id: 'pasar',     label: 'Pasar Live',  ico: '📡', go: 'pasar' },
+    { id: 'stockpro',  label: 'StockPro',    ico: '⚡', go: 'smartmoney/StockPro' },
     { id: 'dashboard', label: 'Dashboard',   ico: '📊', go: 'dashboard' },
     { id: 'valuasi',   label: 'Valuasi',     ico: '🧮', go: 'valuasi' },
     { id: 'consensus', label: 'Consensus',   ico: '🔍', go: 'consensus' },
     { id: 'tracker',   label: 'Tracker',     ico: '📈', go: 'tracker' },
     { id: 'smart',     label: 'Smart Money', ico: '💰', go: 'smartmoney' },
-    { id: 'screening', label: 'Screening',   ico: '🎯', go: 'screening' },
+    { id: 'screener',  label: 'Screener',    ico: '🔎', go: 'smartmoney/Screener' },
     { id: 'sim',       label: 'Simulasi',    ico: '💼', go: 'dashboard/Simulasi Investasi' }
+  ];
+  // Menu yang sudah tidak ada di Akses cepat, tetap bisa dicari.
+  var SEARCH_EXTRA = [
+    { label: 'Pasar Live', ico: '📡', go: 'pasar' },
+    { label: 'Screening',  ico: '🎯', go: 'screening' }
   ];
   // Sub-menu tambahan hanya untuk pencarian.
   var SUBS = [
@@ -1042,7 +1047,7 @@ body.hub-lock{overflow:hidden}
     var drop = $('drop');
     if (!q) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
     var res = [];
-    MENU.forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ c: m.ico, t: m.label, tag: 'Menu', url: href(m.go) }); });
+    MENU.concat(SEARCH_EXTRA).forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ c: m.ico, t: m.label, tag: 'Menu', url: href(m.go) }); });
     SUBS.forEach(function (s) { if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ c: '↳', t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
     var code = [], name = [];
     for (var i = 0; i < stocks.length && code.length + name.length < 40; i++) {
@@ -1348,7 +1353,7 @@ body.hub-lock{overflow:hidden}
     var live = d.live || {}, up5 = 0;
     Object.keys(live).forEach(function (k) { if (k !== 'IHSG' && live[k] && +live[k].change_pct > 0.05) up5++; });
     var f = ihsgFrac();
-    if (f != null) badges.pasar = { t: pct(f), c: cls(f) };
+    if (f != null) badges.pasar = { t: pct(f), c: cls(f) };   // id 'pasar' tidak lagi di Akses cepat
     if (Array.isArray(d.watchlist) && d.watchlist.length) badges.dashboard = { t: d.watchlist.length + ' watchlist' };
     if (d.consensus_summary) badges.consensus = { t: Object.keys(d.consensus_summary).length + ' saham' };
     badges.screening = { t: up5 + ' naik >5%', c: up5 ? 'up' : '' };
