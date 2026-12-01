@@ -33,3 +33,11 @@ menu terminal sendiri, langsung di `main`, sementara hanya admin yang bisa melih
 
 ## Membuka ke semua user nanti
 Hapus cek admin di blok `/home` pada `src/index.js` dan syarat `__ES_IS_ADMIN` di `addHomeLink()`.
+
+## Revisi 1: visual disamakan dengan tema terminal
+- Token `:root` / `[data-theme="dark"]` disalin dari index.html; tema ikut `localStorage['econ-theme']`
+  (tombol ☀/☾ sama dengan terminal). Widget TradingView ikut tema (light/dark).
+- Font Plus Jakarta Sans, logo DM Serif Display gradasi, angka IBM Plex Mono.
+- Ikon emoji sama dengan menu terminal: 📡 Pasar, 📊 Dashboard, 🧮 Valuasi, 🔍 Consensus, 📈 Tracker,
+  💰 Smart Money, 🎯 Screening, 💼 Simulasi. Kartu `.card`/`.card-title`, pencarian, dan `.bottom-nav` meniru gaya terminal.
+- Kalau token tema di index.html berubah, salin ulang ke home.html (tidak ada CSS bersama).

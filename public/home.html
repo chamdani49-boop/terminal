@@ -4,141 +4,212 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0B0A1F">
+<meta name="theme-color" content="#f4f2ff">
 <title>Home · Economstock Terminal</title>
+<script>
+  // Tema sama dengan terminal (localStorage 'econ-theme'), dipasang sedini mungkin.
+  (function () {
+    try {
+      var saved = localStorage.getItem('econ-theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if ((saved || sys) === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    } catch (e) {}
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════════════════════════════
  * Halaman Home (tampilan HP) — HANYA ADMIN (dijaga di src/index.js).
- * Berdiri sendiri: tidak menyentuh index.html / menu inti. Menu di sini
- * membuka halaman yang sudah ada lewat /dashboard#go=<halaman> (dibaca
- * oleh public/acct-nav.js).
+ * Berdiri sendiri: tidak menyentuh index.html / menu inti. Token warna,
+ * font, kartu, pencarian, dan bottom-nav menyalin gaya terminal
+ * (public/index.html :root / [data-theme="dark"]).
+ * Menu membuka halaman yang sudah ada lewat /dashboard#go=<halaman>
+ * (dibaca oleh public/acct-nav.js).
  * ══════════════════════════════════════════════════════════════════ */
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#07061a}
-body{margin:0}
-button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+:root{
+  --bg:#f4f2ff;--bg2:#ede9fe;--bg3:#e2dcf5;--bg4:#d4ccf0;--card:#ffffff;
+  --border:#d4ccf0;--border2:#e2dcf5;
+  --accent:#6d28d9;--accent2:#2563eb;--accent3:#db2777;
+  --green:#059669;--green-bg:#ecfdf5;--red:#e11d48;--red-bg:#fff1f2;
+  --text:#1a0f3c;--text2:#6e6490;--text3:#a49cc0;
+  --grad:linear-gradient(135deg,#6d28d9 0%,#2563eb 100%);
+  --grad-soft:linear-gradient(135deg,#ede9fe 0%,#dbeafe 100%);
+  --shadow-card:0 4px 20px rgba(109,40,217,.08);
+  --shadow-card-lg:0 8px 40px rgba(109,40,217,.14);
+  --radius:14px;--radius-lg:20px;--radius-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0a0521;--bg2:#1a1145;--bg3:#261975;--bg4:#322180;--card:#1f1450;
+  --border:#4a3590;--border2:#322180;
+  --accent:#c4a3ff;--accent2:#93c5fd;--accent3:#f0abfc;
+  --green:#4ade80;--green-bg:rgba(74,222,128,.15);--red:#fb7185;--red-bg:rgba(251,113,133,.15);
+  --text:#f4f2ff;--text2:#c4b8e8;--text3:#8b7eb8;
+  --grad:linear-gradient(135deg,#c4a3ff 0%,#93c5fd 100%);
+  --grad-soft:linear-gradient(135deg,#322180 0%,#1e3a8a 100%);
+  --shadow-card:0 4px 20px rgba(0,0,0,.4);
+  --shadow-card-lg:0 8px 40px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*,*::before,*::after{transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+html{overflow-x:hidden;background:var(--bg)}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-.p{width:100%;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom));background:#0B0A1F;color:#EEEBFF;font-family:"Space Grotesk",system-ui,sans-serif;position:relative;overflow:hidden;background-image:radial-gradient(circle at 85% -5%,#4B34C8 0,transparent 45%)}
-.m{font-family:"JetBrains Mono",ui-monospace,monospace}
-.mu{color:#A9A4D0}.up{color:#3DDC97}.dn{color:#FF7A8A}
-.cd{background:linear-gradient(160deg,#1D1850,#13103A);border:1px solid #2F2A6B;border-radius:20px;padding:16px;margin:12px 16px 0}
-.lb{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9A4D0}
-.ib{width:44px;height:44px;border-radius:50%;background:#15123A;border:1px solid #3B3478;display:flex;align-items:center;justify-content:center;flex:none}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;font-size:17px}
-.sh .more{margin-left:auto;font-size:12px;color:#B7A8FF;font-weight:500}
-.ico{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#2C2470,#1A1650);border:1px solid #3B3478;display:flex;align-items:center;justify-content:center}
-.ico.sm{width:34px;height:34px;border-radius:10px}
-.it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;line-height:1.25;min-width:0}
-.it.on .ico{background:linear-gradient(135deg,#B7A8FF,#8FB4FF);border-color:#B7A8FF}
-.it .nm{min-height:28px;display:flex;align-items:center}
-.bd{font-size:10px;border-radius:99px;padding:2px 7px;background:#15123A;border:1px solid #3B3478;color:#CFC8FF;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.bd.ph{visibility:hidden}
-.chip{font-size:12px;border-radius:8px;padding:4px 8px;background:#12382F;color:#3DDC97}
-.chip.neg{background:#3A1822;color:#FF7A8A}
-.rg{display:flex;background:#0B0A1F;border:1px solid #2F2A6B;border-radius:12px;padding:3px}
-.rg button{color:#A9A4D0;font-size:12px;padding:10px 10px;border-radius:9px;min-width:42px}
-.rg .on{background:linear-gradient(135deg,#B7A8FF,#8FB4FF);color:#0B0A1F;font-weight:700}
-.top{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
-.top h1{margin:0;font-weight:700;font-size:18px}
-.top .acts{margin-left:auto;display:flex;gap:8px}
-.sbox{position:relative;display:flex;gap:10px;margin:8px 16px 0}
-.sin{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#15123A;border:1px solid #3B3478;color:#A9A4D0}
-.sin input{flex:1;min-width:0;background:none;border:0;outline:0;color:#EEEBFF;font:inherit;font-size:14px}
-.sin input::placeholder{color:#A9A4D0}
-.drop{position:absolute;left:0;right:58px;top:54px;z-index:20;background:#15123A;border:1px solid #3B3478;border-radius:14px;max-height:320px;overflow:auto;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-.drop.open{display:block}
-.drop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;font-size:13px;border-bottom:1px solid #2A2560}
-.drop button:last-child{border-bottom:0}
-.drop button:hover,.drop button:focus{background:#1D1850;outline:0}
-.drop .tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#B7A8FF;margin-left:auto;flex:none}
-.drop .empty{padding:14px;font-size:13px;color:#A9A4D0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text2)}
+
+.wrap{max-width:480px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* ── Top bar (sama dengan .top-bar mobile terminal) ── */
+.top-bar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 0 var(--border)}
+.logo{flex:1 1 auto;min-width:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.5px;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text2);-webkit-text-fill-color:var(--text2);margin-top:1px}
+.tbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .2s,border-color .2s,color .2s}
+.tbtn:hover{color:var(--accent);border-color:var(--accent)}
+#themeToggle:hover{transform:rotate(15deg)}
+
+.content{padding:12px 12px 0;display:flex;flex-direction:column;gap:12px}
+
+/* ── Pencarian (sama dengan .search-wrap-mobile terminal) ── */
+.search{position:relative}
+.search .box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:6px 6px 6px 14px;box-shadow:var(--shadow-card)}
+.search .ico{color:var(--text3);font-size:14px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-family:inherit;font-size:14px;padding:8px 0}
+.search input::placeholder{color:var(--text3)}
+.search .box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(109,40,217,.12)}
+.search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);max-height:320px;overflow-y:auto;z-index:200;display:none;box-shadow:var(--shadow-card-lg)}
+.search-drop.open{display:block}
+.search-item{width:100%;padding:10px 14px;display:flex;align-items:center;gap:10px;text-align:left;transition:background .15s}
+.search-item:hover,.search-item:focus{background:var(--bg2);outline:0}
+.search-item .code{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:14px;color:var(--accent);flex-shrink:0}
+.search-item .sname{font-size:13px;color:var(--text);font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.search-item .tag{font-size:11px;color:var(--text2);margin-left:auto;flex-shrink:0;background:var(--bg2);padding:3px 10px;border-radius:var(--radius-pill);font-weight:600}
+.search-drop .empty{padding:14px;font-size:13px;color:var(--text2)}
+
+/* ── Kartu (sama dengan .card / .card-title terminal) ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-card);min-width:0;overflow:hidden}
+[data-theme="dark"] .card{box-shadow:var(--shadow-card),0 0 0 1px var(--border) inset}
+.card-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text);margin-bottom:14px;line-height:1.35}
+.card-title .em{font-size:15px;letter-spacing:0}
+.card-title .side{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2)}
+.card-title a.side{color:var(--accent);font-weight:700}
+
+/* ── Akses cepat ── */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.it .ic{width:48px;height:48px;border-radius:var(--radius);background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;transition:transform .15s,border-color .15s}
+.it:hover .ic,.it:focus-visible .ic{border-color:var(--accent);transform:translateY(-1px)}
+.it.on .ic{background:var(--grad);border-color:transparent;box-shadow:0 6px 20px rgba(109,40,217,.25)}
+.it .nm{font-size:11.5px;font-weight:700;color:var(--text);line-height:1.25;min-height:29px;display:flex;align-items:center}
+.it .bd{font-size:10px;font-weight:700;border-radius:var(--radius-pill);padding:2px 8px;background:var(--bg2);color:var(--text2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.it .bd.up{background:var(--green-bg);color:var(--green)}
+.it .bd.dn{background:var(--red-bg);color:var(--red)}
+.it .bd.ph{visibility:hidden}
+
+/* ── IHSG ── */
 .price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.price .big{font-size:34px;font-weight:700}
-.chips{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
-.tv{height:200px;border-radius:14px;overflow:hidden;position:relative;background:#13103A}
+.price .big{font-size:32px;font-weight:600;letter-spacing:-.5px;color:var(--text)}
+.price .pct{font-weight:600;font-size:15px}
+.price .chg{font-size:12px}
+.chips{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;border-radius:var(--radius-pill);padding:4px 10px;background:var(--bg2);color:var(--text2)}
+.chip b{font-family:'IBM Plex Mono',monospace;font-weight:600;margin-left:4px}
+.chip.up{background:var(--green-bg)}.chip.up b{color:var(--green)}
+.chip.dn{background:var(--red-bg)}.chip.dn b{color:var(--red)}
+.tv{height:200px;border-radius:var(--radius);overflow:hidden;position:relative;background:var(--bg2);border:1px solid var(--border2)}
 .tv .tradingview-widget-container,.tv .tradingview-widget-container__widget,.tv iframe{height:100%!important;width:100%!important}
-.tv .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#A9A4D0;font-size:12px;padding:16px;text-align:center}
-.rowb{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:8px}
-.hero{display:block;position:relative;height:150px;border-radius:14px;background:linear-gradient(160deg,#241E66,#0F0C32);border:1px solid #2F2A6B;overflow:hidden}
-.hero svg{position:absolute;inset:0;opacity:.55}
-.hero .tx{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(11,10,31,.92));font-size:14px;font-weight:700;line-height:1.3}
-.hero .src{display:block;font-size:10px;font-weight:400;color:#B7A8FF;margin-bottom:4px}
-.nw{display:block;padding:11px 0;border-bottom:1px solid #2A2560;font-size:13px;line-height:1.35}
+.tv .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:12px;padding:16px;text-align:center}
+.rowb{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap}
+.rowb .lbl{font-size:13px;font-weight:600}
+.rowb .src{font-size:10px;color:var(--text3);margin-top:2px}
+.rg{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:3px}
+.rg button{color:var(--text2);font-size:12px;font-weight:700;padding:7px 11px;border-radius:var(--radius-pill);min-width:38px}
+.rg button:hover{color:var(--accent)}
+.rg .on,.rg .on:hover{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.25)}
+[data-theme="dark"] .rg .on{color:#1a0f3c}
+
+/* ── Berita ── */
+.hero{display:block;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border2);background:var(--bg2)}
+.hero .art{position:relative;height:96px;background:var(--grad-soft)}
+.hero .art svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.hero .tx{padding:12px 14px 14px;font-size:14px;font-weight:700;line-height:1.35;color:var(--text)}
+.meta{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.meta .s{color:var(--accent)}
+.nw{display:block;padding:12px 2px;border-bottom:1px solid var(--border2);font-size:13px;font-weight:600;line-height:1.4;color:var(--text)}
 .nw:last-child{border-bottom:0;padding-bottom:0}
-.nw .src{font-size:10px;color:#A9A4D0;margin-top:4px;display:block}
-.nav{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;display:flex;background:#100D2E;border-top:1px solid #2A2560;padding:8px 4px calc(10px + env(safe-area-inset-bottom));font-size:10px;text-align:center;color:#A9A4D0;z-index:30}
-.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
-.nav .on{color:#CFC2FF;font-weight:700}
-.pl{padding:5px 18px;border-radius:99px;display:flex}
-.nav .on .pl{background:#2C2470}
-.err{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:#3A1822;color:#FF7A8A;font-size:12px;display:none}
-.note{margin:16px 16px 0;font-size:10px;color:#6F6A9A;text-align:center}
-@media (min-width:481px){html{background:#07061a}.p{box-shadow:0 0 0 1px #2A2560}}
+.nw .meta{margin:4px 0 0}
+.hero:hover .tx,.nw:hover{color:var(--accent)}
+
+.err{padding:10px 12px;border-radius:var(--radius);background:var(--red-bg);color:var(--red);font-size:12px;font-weight:600;display:none}
+.note{margin:14px 12px 0;font-size:11px;color:var(--text3);text-align:center}
+
+/* ── Bottom nav (sama dengan .bottom-nav terminal) ── */
+.bottom-nav{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:9999;background:var(--card);border-top:1px solid var(--border);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.12)}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;transition:color .15s}
+.bottom-nav-item .bn-icon{font-size:18px;line-height:1}
+.bottom-nav-item.active{color:var(--accent)}
+.bottom-nav-item.active .bn-icon{filter:drop-shadow(0 0 4px var(--accent))}
+@media (min-width:481px){.wrap{border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh}}
 </style>
 </head>
 <body>
-<div class="p">
-  <header class="top">
-    <div>
-      <h1>Economstock Terminal</h1>
-      <div class="lb" id="today">Pasar hari ini</div>
-    </div>
-    <div class="acts">
-      <a class="ib" href="/dashboard" aria-label="Buka Dashboard" title="Dashboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
-      <a class="ib" href="/admin" aria-label="Buka Admin" title="Admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></a>
-    </div>
+<div class="wrap">
+  <header class="top-bar">
+    <div class="logo">Economstock Terminal<small id="today">Pasar hari ini</small></div>
+    <button class="tbtn" id="reload" type="button" aria-label="Muat ulang data" title="Muat ulang">↻</button>
+    <button class="tbtn" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema"><span id="themeIcon">☀</span></button>
+    <a class="tbtn" href="/admin" aria-label="Buka Admin" title="Admin">⚙</a>
   </header>
 
-  <div class="sbox">
-    <label class="sin">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
-      <input id="q" type="search" placeholder="Cari fitur atau kode saham…" autocomplete="off" enterkeyhint="search" aria-label="Cari fitur atau saham">
-    </label>
-    <button class="ib" id="reload" style="border-radius:14px;height:48px" aria-label="Muat ulang data" title="Muat ulang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 4v7h-7"/></svg></button>
-    <div class="drop" id="drop" role="listbox"></div>
-  </div>
-
-  <div class="err" id="err"></div>
-
-  <section class="cd" aria-labelledby="h-quick">
-    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span id="h-quick">Akses cepat</span></div>
-    <div class="grid" id="quick"></div>
-  </section>
-
-  <section class="cd" aria-labelledby="h-ihsg">
-    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></span><span id="h-ihsg">IHSG</span><span class="mu m" id="ihsgAsof" style="font-size:10px;font-weight:400;margin-left:auto"></span></div>
-    <div class="price"><span class="m big" id="ihsgPx">–</span><span class="m" id="ihsgPct" style="font-weight:700"></span><span class="m" id="ihsgChg" style="font-size:12px"></span></div>
-    <div class="chips" id="ihsgChips"></div>
-    <div class="tv" id="tv"><div class="fb">Memuat grafik…</div></div>
-    <div class="rowb">
-      <div><div class="m" id="rangeLbl" style="font-weight:700"></div><div class="mu" style="font-size:10px;margin-top:2px">Grafik: TradingView</div></div>
-      <div class="rg" id="rg" role="group" aria-label="Rentang grafik">
-        <button data-r="1D" data-l="1H">1H</button>
-        <button data-r="1M" data-l="1B">1B</button>
-        <button data-r="3M" data-l="3B" class="on">3B</button>
-        <button data-r="12M" data-l="1T">1T</button>
-        <button data-r="60M" data-l="5T">5T</button>
-      </div>
+  <main class="content">
+    <div class="search">
+      <label class="box">
+        <span class="ico" aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="Cari menu atau kode saham… (BBCA, Tracker)" autocomplete="off" enterkeyhint="search" aria-label="Cari menu atau saham">
+      </label>
+      <div class="search-drop" id="drop" role="listbox"></div>
     </div>
-  </section>
 
-  <section class="cd" aria-labelledby="h-news">
-    <div class="sh"><span class="ico sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span><span id="h-news">Berita hot</span><a class="more" href="/dashboard#go=pasar/Headlines">Lihat semua</a></div>
-    <div id="news"><div class="mu" style="font-size:12px">Memuat berita…</div></div>
-  </section>
+    <div class="err" id="err"></div>
+
+    <section class="card" aria-labelledby="h-quick">
+      <div class="card-title"><span class="em" aria-hidden="true">⚡</span><span id="h-quick">Akses Cepat</span></div>
+      <div class="grid" id="quick"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ihsg">
+      <div class="card-title"><span class="em" aria-hidden="true">🏛️</span><span id="h-ihsg">IHSG</span><span class="side mono" id="ihsgAsof"></span></div>
+      <div class="price"><span class="mono big" id="ihsgPx">–</span><span class="mono pct" id="ihsgPct"></span><span class="mono chg" id="ihsgChg"></span></div>
+      <div class="chips" id="ihsgChips"></div>
+      <div class="tv" id="tv"><div class="fb">Memuat grafik…</div></div>
+      <div class="rowb">
+        <div><div class="lbl mono" id="rangeLbl"></div><div class="src">Grafik: TradingView</div></div>
+        <div class="rg" id="rg" role="group" aria-label="Rentang grafik">
+          <button type="button" data-r="1D">1H</button>
+          <button type="button" data-r="1M">1B</button>
+          <button type="button" data-r="3M" class="on">3B</button>
+          <button type="button" data-r="12M">1T</button>
+          <button type="button" data-r="60M">5T</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-news">
+      <div class="card-title"><span class="em" aria-hidden="true">🔥</span><span id="h-news">Berita Hot</span><a class="side" href="/dashboard#go=pasar/Headlines">Lihat semua →</a></div>
+      <div id="news"><div class="neu" style="font-size:12px">Memuat berita…</div></div>
+    </section>
+  </main>
 
   <p class="note">Home (beta) · hanya terlihat oleh admin</p>
 
-  <nav class="nav" aria-label="Navigasi utama">
-    <a class="on" href="/home" aria-current="page"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg></span>Home</a>
-    <a href="/dashboard#go=pasar"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></span>Pasar</a>
-    <a href="/dashboard#go=dashboard"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Dashboard</a>
-    <a href="/dashboard#go=valuasi"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg></span>Valuasi</a>
-    <a href="/dashboard#go=tracker"><span class="pl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A4D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Tracker</a>
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <a class="bottom-nav-item active" href="/home" aria-current="page"><span class="bn-icon" aria-hidden="true">🏠</span>Home</a>
+    <a class="bottom-nav-item" href="/dashboard#go=pasar"><span class="bn-icon" aria-hidden="true">📡</span>Pasar</a>
+    <a class="bottom-nav-item" href="/dashboard#go=dashboard"><span class="bn-icon" aria-hidden="true">📊</span>Dashboard</a>
+    <a class="bottom-nav-item" href="/dashboard#go=valuasi"><span class="bn-icon" aria-hidden="true">🧮</span>Valuasi</a>
+    <a class="bottom-nav-item" href="/dashboard#go=tracker"><span class="bn-icon" aria-hidden="true">📈</span>Tracker</a>
   </nav>
 </div>
 
@@ -146,27 +217,17 @@ a{color:inherit;text-decoration:none}
 (function () {
   'use strict';
 
-  // ───────────── Menu (mengikuti menu terminal sendiri) ─────────────
+  // ───────────── Menu (ikon & label sama dengan menu terminal) ─────────────
   // go = nilai hash untuk /dashboard#go=… (dibaca acct-nav.js)
-  var ICON = {
-    pasar:   '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5M9 12v-2M11 12V8M13 12v-3"/>',
-    dash:    '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-    val:     '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>',
-    cons:    '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    track:   '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',
-    smart:   '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/>',
-    screen:  '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
-    sim:     '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>'
-  };
   var MENU = [
-    { id: 'pasar',     label: 'Pasar Live',  ico: 'pasar',  go: 'pasar' },
-    { id: 'dashboard', label: 'Dashboard',   ico: 'dash',   go: 'dashboard' },
-    { id: 'valuasi',   label: 'Valuasi',     ico: 'val',    go: 'valuasi' },
-    { id: 'consensus', label: 'Consensus',   ico: 'cons',   go: 'consensus' },
-    { id: 'tracker',   label: 'Tracker',     ico: 'track',  go: 'tracker' },
-    { id: 'smart',     label: 'Smart Money', ico: 'smart',  go: 'smartmoney' },
-    { id: 'screening', label: 'Screening',   ico: 'screen', go: 'pasar/Screening' },
-    { id: 'sim',       label: 'Simulasi',    ico: 'sim',    go: 'dashboard/Simulasi Investasi' }
+    { id: 'pasar',     label: 'Pasar Live',  ico: '📡', go: 'pasar' },
+    { id: 'dashboard', label: 'Dashboard',   ico: '📊', go: 'dashboard' },
+    { id: 'valuasi',   label: 'Valuasi',     ico: '🧮', go: 'valuasi' },
+    { id: 'consensus', label: 'Consensus',   ico: '🔍', go: 'consensus' },
+    { id: 'tracker',   label: 'Tracker',     ico: '📈', go: 'tracker' },
+    { id: 'smart',     label: 'Smart Money', ico: '💰', go: 'smartmoney' },
+    { id: 'screening', label: 'Screening',   ico: '🎯', go: 'pasar/Screening' },
+    { id: 'sim',       label: 'Simulasi',    ico: '💼', go: 'dashboard/Simulasi Investasi' }
   ];
   // Sub-menu tambahan hanya untuk pencarian.
   var SUBS = [
@@ -181,49 +242,65 @@ a{color:inherit;text-decoration:none}
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function svg(path, color, size) {
-    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
-  }
   function href(go) { return '/dashboard#go=' + encodeURIComponent(go).replace(/%2F/g, '/'); }
   function fmt(n, d) { return Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pct(f, d) { var v = f * 100; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d == null ? 2 : d) + '%'; }
-  function cls(v) { return v > 0 ? 'up' : v < 0 ? 'dn' : 'mu'; }
+  function cls(v) { return v > 0 ? 'up' : v < 0 ? 'dn' : 'neu'; }
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
 
-  var DATA = null, VAL = null, NEWS = null, stocks = [];
-  var badges = {};
+  var DATA = null, NEWS = null, stocks = [];
+  var badges = {};   // id → { t: teks, c: 'up'|'dn'|'' }
+
+  // ───────────── Tema (sama dengan toggleTheme di terminal) ─────────────
+  function setThemeIcon() {
+    $('themeIcon').textContent = isDark() ? '☾' : '☀';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', isDark() ? '#0a0521' : '#f4f2ff');
+  }
+  $('themeToggle').addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('econ-theme', next); } catch (e) {}
+    setThemeIcon();
+    loadChart(currentRange);   // widget TradingView ikut tema
+  });
 
   // ───────────── Akses cepat ─────────────
   function renderQuick() {
     $('quick').innerHTML = MENU.map(function (m, i) {
       var b = badges[m.id];
       return '<a class="it' + (i === 0 ? ' on' : '') + '" href="' + esc(href(m.go)) + '">' +
-        '<div class="ico">' + svg(ICON[m.ico], i === 0 ? '#0B0A1F' : '#CFC2FF', 22) + '</div>' +
+        '<div class="ic" aria-hidden="true">' + m.ico + '</div>' +
         '<div class="nm">' + esc(m.label) + '</div>' +
-        (b ? '<span class="bd m">' + esc(b) + '</span>' : '<span class="bd m ph">·</span>') + '</a>';
+        (b ? '<span class="bd mono ' + (b.c || '') + '">' + esc(b.t) + '</span>' : '<span class="bd ph">·</span>') + '</a>';
     }).join('');
   }
 
   // ───────────── IHSG ─────────────
+  function ihsgFrac() {
+    var live = DATA && DATA.live && DATA.live.IHSG, st = DATA && DATA.stats && DATA.stats.IHSG;
+    if (st && isFinite(st.change_pct_live)) return +st.change_pct_live;   // fraksi (0.0082 = 0,82%)
+    return live && isFinite(live.change_pct) ? +live.change_pct : null;
+  }
   function renderIhsg() {
     var live = DATA.live && DATA.live.IHSG;
     var st = DATA.stats && DATA.stats.IHSG;
     if (!live) return;
-    var f = (st && isFinite(st.change_pct_live)) ? +st.change_pct_live : +live.change_pct;   // fraksi (0.0082 = 0,82%)
+    var f = ihsgFrac() || 0;
     var px = +live.price;
-    var prev = px / (1 + f);
-    var chg = px - prev;
-    $('ihsgPx').textContent = fmt(px, 1);
-    var arrow = f > 0 ? '▲ ' : f < 0 ? '▼ ' : '';
-    var p = $('ihsgPct'); p.textContent = arrow + pct(f); p.className = 'm ' + cls(f);
-    var c = $('ihsgChg'); c.textContent = '(' + (chg > 0 ? '+' : chg < 0 ? '−' : '') + fmt(Math.abs(chg), 2) + ')'; c.className = 'm ' + cls(f);
+    var chg = px - px / (1 + f);
+    $('ihsgPx').textContent = fmt(px, 2);
+    var p = $('ihsgPct'); p.textContent = pct(f); p.className = 'mono pct ' + cls(f);
+    var c = $('ihsgChg'); c.textContent = '(' + (chg > 0 ? '+' : chg < 0 ? '−' : '') + fmt(Math.abs(chg), 2) + ')'; c.className = 'mono chg ' + cls(f);
     $('ihsgAsof').textContent = live.intraday_date ? fmtDate(live.intraday_date) : '';
 
     var chips = [];
-    if (st && isFinite(st.mom)) chips.push(['1 bln ', st.mom]);
-    if (st && isFinite(st.ytd)) chips.push(['YTD ', st.ytd]);
-    if (st && isFinite(st.yoy)) chips.push(['1 thn ', st.yoy]);
+    if (st && isFinite(st.mom)) chips.push(['1 Bln', st.mom]);
+    if (st && isFinite(st.ytd)) chips.push(['YTD', st.ytd]);
+    if (st && isFinite(st.yoy)) chips.push(['1 Thn', st.yoy]);
     $('ihsgChips').innerHTML = chips.map(function (x) {
-      return '<span class="chip m' + (x[1] < 0 ? ' neg' : '') + '">' + x[0] + pct(x[1]) + '</span>';
+      return '<span class="chip ' + cls(x[1]) + '">' + x[0] + '<b>' + pct(x[1]) + '</b></span>';
     }).join('');
     setRangeLabel(currentRange);
   }
@@ -231,31 +308,28 @@ a{color:inherit;text-decoration:none}
   var currentRange = '3M';
   // Perubahan per rentang dari data yang ada (price_history bulanan + live).
   function rangeChange(r) {
-    var st = DATA && DATA.stats && DATA.stats.IHSG, live = DATA && DATA.live && DATA.live.IHSG;
+    var st = DATA && DATA.stats && DATA.stats.IHSG;
     var ph = (DATA && DATA.price_history) || [];
-    if (r === '1D') return live ? { l: '1 hari', v: +((st && isFinite(st.change_pct_live)) ? st.change_pct_live : live.change_pct) } : null;
+    if (r === '1D') { var f = ihsgFrac(); return f == null ? null : { l: '1 hari', v: f }; }
     if (r === '1M') return st && isFinite(st.mom) ? { l: '1 bulan', v: st.mom } : null;
     if (r === '12M') return st && isFinite(st.yoy) ? { l: '1 tahun', v: st.yoy } : null;
-    if (r === '3M' && ph.length > 3) {
-      var a = ph[ph.length - 4].IHSG, b = ph[ph.length - 1].IHSG;
-      if (a && b) return { l: '3 bulan', v: b / a - 1 };
-    }
-    if (r === '60M' && ph.length > 60) {
-      var a5 = ph[ph.length - 61].IHSG, b5 = ph[ph.length - 1].IHSG;
-      if (a5 && b5) return { l: '5 tahun', v: b5 / a5 - 1 };
+    var back = r === '3M' ? 3 : r === '60M' ? 60 : 0;
+    if (back && ph.length > back) {
+      var a = ph[ph.length - 1 - back].IHSG, b = ph[ph.length - 1].IHSG;
+      if (a && b) return { l: back === 3 ? '3 bulan' : '5 tahun', v: b / a - 1 };
     }
     return null;
   }
   function setRangeLabel(r) {
     var x = rangeChange(r), el = $('rangeLbl');
     if (!x) { el.textContent = ''; return; }
-    el.textContent = x.l + ' ' + pct(x.v); el.className = 'm ' + cls(x.v);
+    el.textContent = x.l + ' ' + pct(x.v); el.className = 'lbl mono ' + cls(x.v);
   }
 
-  // Grafik: widget TradingView (sama seperti Pasar Live), dimuat ulang per rentang.
+  // Grafik: widget TradingView (sama seperti Pasar Live), dimuat ulang per rentang & tema.
   function loadChart(range) {
     var host = $('tv');
-    host.innerHTML = '<div class="fb">Memuat grafik…</div>';
+    var dark = isDark();
     var wrap = document.createElement('div');
     wrap.className = 'tradingview-widget-container';
     var inner = document.createElement('div');
@@ -266,8 +340,11 @@ a{color:inherit;text-decoration:none}
     s.async = true;
     s.text = JSON.stringify({
       symbol: 'IDX:COMPOSITE', width: '100%', height: '100%', locale: 'id', dateRange: range,
-      colorTheme: 'dark', isTransparent: true, autosize: true, largeChartUrl: '', chartOnly: true,
-      noTimeScale: false, trendLineColor: '#B7A8FF', underLineColor: 'rgba(139,124,255,.35)', underLineBottomColor: 'rgba(139,124,255,0)'
+      colorTheme: dark ? 'dark' : 'light', isTransparent: true, autosize: true, largeChartUrl: '',
+      chartOnly: true, noTimeScale: false,
+      trendLineColor: dark ? '#c4a3ff' : '#6d28d9',
+      underLineColor: dark ? 'rgba(196,163,255,.30)' : 'rgba(109,40,217,.18)',
+      underLineBottomColor: dark ? 'rgba(196,163,255,0)' : 'rgba(109,40,217,0)'
     });
     s.onerror = function () { host.innerHTML = '<div class="fb">Grafik TradingView tidak bisa dimuat.</div>'; };
     wrap.appendChild(s);
@@ -291,24 +368,24 @@ a{color:inherit;text-decoration:none}
     return Math.round(s / 86400) + ' hari lalu';
   }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
+  function meta(n) { return '<span class="meta"><span class="s">' + esc(n.source || 'Berita') + '</span> · ' + ago(n.ts) + '</span>'; }
   var CANDLES = (function () {
-    var out = '', ys = [91, 81, 86, 68, 74, 56, 62, 44, 36, 46, 24, 16, 26, 6];
+    var out = '', ys = [52, 46, 49, 38, 42, 31, 35, 24, 19, 25, 13, 8, 14, 3];
     for (var i = 0; i < ys.length; i++) {
-      var x = 20 + i * 22, y = ys[i];
-      out += '<line x1="' + x + '" x2="' + x + '" y1="' + y + '" y2="' + (y + 36) + '"/><rect x="' + (x - 5) + '" y="' + (y + 10) + '" width="10" height="18" rx="2"/>';
+      var x = 18 + i * 22, y = ys[i];
+      out += '<line x1="' + x + '" x2="' + x + '" y1="' + y + '" y2="' + (y + 30) + '"/><rect x="' + (x - 5) + '" y="' + (y + 8) + '" width="10" height="14" rx="2"/>';
     }
     return out;
   })();
   function renderNews() {
     var items = (NEWS && NEWS.items || []).slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
-    if (!items.length) { $('news').innerHTML = '<div class="mu" style="font-size:12px">Belum ada berita.</div>'; return; }
+    if (!items.length) { $('news').innerHTML = '<div class="neu" style="font-size:12px">Belum ada berita.</div>'; return; }
     var h = items[0];
     var html = '<a class="hero" href="' + esc(safeUrl(h.link)) + '" target="_blank" rel="noopener noreferrer">' +
-      '<svg width="100%" height="150" viewBox="0 0 326 130" preserveAspectRatio="xMidYMid slice" stroke="#3DDC97" fill="#3DDC97" aria-hidden="true">' + CANDLES + '</svg>' +
-      '<div class="tx"><span class="src m">' + esc(h.source || '') + ' · ' + ago(h.ts) + '</span>' + esc(h.title) + '</div></a>';
+      '<div class="art"><svg viewBox="0 0 326 96" preserveAspectRatio="xMidYMid slice" style="stroke:var(--green);fill:var(--green)" aria-hidden="true">' + CANDLES + '</svg></div>' +
+      '<div class="tx">' + meta(h) + esc(h.title) + '</div></a>';
     html += items.slice(1).map(function (n) {
-      return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) +
-        '<span class="src m">' + esc(n.source || '') + ' · ' + ago(n.ts) + '</span></a>';
+      return '<a class="nw" href="' + esc(safeUrl(n.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + meta(n) + '</a>';
     }).join('');
     $('news').innerHTML = html;
   }
@@ -319,18 +396,21 @@ a{color:inherit;text-decoration:none}
     var drop = $('drop');
     if (!q) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
     var res = [];
-    MENU.forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ t: m.label, tag: 'Menu', url: href(m.go) }); });
-    SUBS.forEach(function (s) { if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
+    MENU.forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ c: m.ico, t: m.label, tag: 'Menu', url: href(m.go) }); });
+    SUBS.forEach(function (s) { if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ c: '↳', t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
     var code = [], name = [];
     for (var i = 0; i < stocks.length && code.length + name.length < 40; i++) {
       var s = stocks[i], c = s.code.toLowerCase(), n = (s.name || '').toLowerCase();
       if (c.indexOf(q) === 0) code.push(s); else if (c.indexOf(q) > 0 || n.indexOf(q) >= 0) name.push(s);
     }
     code.concat(name).slice(0, 8).forEach(function (s) {
-      res.push({ t: s.code + ' · ' + (s.name || ''), tag: 'Saham', url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(s.code) });
+      res.push({ c: s.code, t: s.name || '', tag: s.sector || 'Saham', url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(s.code) });
     });
     drop.innerHTML = res.length
-      ? res.slice(0, 12).map(function (r) { return '<button type="button" data-u="' + esc(r.url) + '"><span>' + esc(r.t) + '</span><span class="tag m">' + r.tag + '</span></button>'; }).join('')
+      ? res.slice(0, 12).map(function (r) {
+          return '<button type="button" class="search-item" data-u="' + esc(r.url) + '"><span class="code">' + esc(r.c) + '</span>' +
+            '<span class="sname">' + esc(r.t) + '</span><span class="tag">' + esc(r.tag) + '</span></button>';
+        }).join('')
       : '<div class="empty">Tidak ada hasil.</div>';
     drop.classList.add('open');
   }
@@ -343,7 +423,7 @@ a{color:inherit;text-decoration:none}
     var b = e.target.closest('button[data-u]');
     if (b) location.href = b.getAttribute('data-u');
   });
-  document.addEventListener('click', function (e) { if (!e.target.closest('.sbox')) $('drop').classList.remove('open'); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.search')) $('drop').classList.remove('open'); });
   $('reload').addEventListener('click', function () { location.reload(); });
 
   // ───────────── Data ─────────────
@@ -360,6 +440,7 @@ a{color:inherit;text-decoration:none}
     });
   }
 
+  setThemeIcon();
   $('today').textContent = 'Pasar hari ini · ' + fmtDate(new Date().toISOString().slice(0, 10));
   renderQuick();
   loadChart(currentRange);
@@ -369,11 +450,11 @@ a{color:inherit;text-decoration:none}
     stocks = d.stock_list || [];
     var live = d.live || {}, up5 = 0;
     Object.keys(live).forEach(function (k) { if (k !== 'IHSG' && live[k] && +live[k].change_pct > 0.05) up5++; });
-    var f = DATA.stats && DATA.stats.IHSG && isFinite(DATA.stats.IHSG.change_pct_live) ? DATA.stats.IHSG.change_pct_live : (live.IHSG && live.IHSG.change_pct);
-    if (f != null && isFinite(f)) badges.pasar = 'IHSG ' + pct(+f);
-    if (Array.isArray(d.watchlist) && d.watchlist.length) badges.dashboard = d.watchlist.length + ' watchlist';
-    if (d.consensus_summary) badges.consensus = Object.keys(d.consensus_summary).length + ' saham';
-    badges.screening = up5 + ' naik >5%';
+    var f = ihsgFrac();
+    if (f != null) badges.pasar = { t: pct(f), c: cls(f) };
+    if (Array.isArray(d.watchlist) && d.watchlist.length) badges.dashboard = { t: d.watchlist.length + ' watchlist' };
+    if (d.consensus_summary) badges.consensus = { t: Object.keys(d.consensus_summary).length + ' saham' };
+    badges.screening = { t: up5 + ' naik >5%', c: up5 ? 'up' : '' };
     renderIhsg();
     renderQuick();
   }).catch(function (e) { showErr('Data pasar gagal dimuat (' + e.message + ').'); });
@@ -381,11 +462,11 @@ a{color:inherit;text-decoration:none}
   get('/valuation/index.json').then(function (v) {
     var list = v.stocks || v.list || [];
     var n = list.filter(function (s) { return s.applicable && +s.potential_pct > 20; }).length;
-    if (n) { badges.valuasi = n + ' upside'; renderQuick(); }
+    if (n) { badges.valuasi = { t: n + ' upside' }; renderQuick(); }
   }).catch(function () { /* lencana opsional */ });
 
   get('/headlines.json').then(function (n) { NEWS = n; renderNews(); })
-    .catch(function () { $('news').innerHTML = '<div class="mu" style="font-size:12px">Berita gagal dimuat.</div>'; });
+    .catch(function () { $('news').innerHTML = '<div class="neu" style="font-size:12px">Berita gagal dimuat.</div>'; });
 })();
 </script>
 </body>
