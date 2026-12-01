@@ -908,6 +908,16 @@
     '.smm-hm .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}',
     '.smm-hm .pb{height:6px;border-radius:3px;background:var(--bg3);margin:6px 0 5px;overflow:hidden}.smm-hm .pb i{display:block;height:100%;border-radius:3px;background:var(--c)}',
     '.smm-hm .mt{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--text3);font-family:"IBM Plex Mono",monospace}.smm-hm .mt em{font-style:normal}',
+    '.smm-scl{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 60%,transparent)}.smm-scl:hover{color:var(--accent)}',
+    '.smm-hchips .c.i{cursor:pointer;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}.smm-hchips .c.i:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}',
+    '.smm-scp{display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55;color:var(--text2)}.smm-scp b{color:var(--text)}',
+    '.smm-scp-k{display:grid;grid-template-columns:1fr 1fr;gap:10px}.smm-scp-k>div{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--bg2)}',
+    '.smm-scp-k .h{font-weight:800;color:var(--text);font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px}.smm-scp-k .h i{font-style:normal;font-size:18px}',
+    '.smm-scp-k small{display:block;margin-top:6px;font-size:11.5px;color:var(--text3)}',
+    '.smm-scp-box{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}',
+    '.smm-scp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}',
+    '.smm-scp .ex{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--text)}',
+    '@media(max-width:480px){.smm-scp-k{grid-template-columns:1fr}}',
     '.smm-hm .pc{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.smm-hm .pc b{font-family:"IBM Plex Mono",monospace;font-size:17px;color:var(--text)}.smm-hm .pc small{font-size:10.5px;color:var(--text3)}',
     '.smm-hm .sk{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.smm-hm .sk small{font-size:9.5px;color:var(--text3)}',
     '.smm-htot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:12px;font-family:"IBM Plex Mono",monospace;color:var(--text2)}',
@@ -2276,6 +2286,36 @@
     if (_sheetStack.length) { document.getElementById('smmSheetIn').scrollTop = 0; sheetRender(); return; }
     var bg = document.getElementById('smmSheetBg'); if (bg) bg.classList.remove('open');
     document.documentElement.classList.remove('smm-noscroll');
+  }
+  // Popup penjelasan Scripless & Scrip (dibuka dari label di daftar pemegang >1%)
+  var _hoScrip = null;
+  function renderScripPop() {
+    var t = _hoScrip, now = '';
+    if (t && t.sh > 0) {
+      var pctSc = t.sc / t.sh * 100;
+      now = '<div class="smm-scp-box"><b>Di ' + esc(t.code) + ' (' + esc(monthLabel(t.month, true)) + ')</b>, pemegang &gt;1% memegang ' +
+        '<span class="ex">' + nf(t.sl) + '</span> lembar scripless dan <span class="ex">' + nf(t.sc) + '</span> lembar scrip' +
+        (t.sc > 0 ? ' (' + nf(pctSc, 2) + '% masih berbentuk kertas).' : '. Artinya semua sudah elektronik.') + '</div>';
+    }
+    return sheetHead('📘 Scripless &amp; Scrip', 'Dua bentuk kepemilikan saham') +
+      '<div class="smm-scp">' +
+        '<div class="smm-scp-k">' +
+          '<div><div class="h"><i>💳</i>Scripless</div>Saham <b>elektronik</b>, tercatat di rekening efek di KSEI. Bisa dijual-beli di bursa kapan saja.' +
+            '<small>Hampir semua saham sekarang berbentuk ini.</small></div>' +
+          '<div><div class="h"><i>📄</i>Scrip</div>Saham <b>warkat</b>, berupa sertifikat kertas fisik. Tidak bisa dijual di bursa sebelum dikonversi ke elektronik lewat sekuritas.' +
+            '<small>Biasanya hanya tersisa di pemegang lama.</small></div>' +
+        '</div>' +
+        now +
+        '<div><b>Cara membaca baris pemegang</b><ul>' +
+          '<li><b>Total lembar</b> = Scripless + Scrip.</li>' +
+          '<li>Angka <b class="smm-up">hijau</b> / <b class="smm-dn">merah</b> di samping Scripless = lembar elektronik bertambah / berkurang dibanding bulan sebelumnya. Contoh: <span class="ex">Scripless 46.294.861 +10.000</span> berarti bertambah 10.000 lembar.</li>' +
+          '<li><b>Scrip 0</b> berarti seluruh saham pemegang itu sudah elektronik.</li>' +
+        '</ul></div>' +
+        '<div><b>Kenapa penting?</b><ul>' +
+          '<li>Porsi scrip yang besar berarti sebagian saham tidak bisa langsung diperdagangkan.</li>' +
+          '<li>Scrip berkurang sementara scripless bertambah (konversi) kadang menandakan pemegang sedang bersiap menjual.</li>' +
+        '</ul></div>' +
+      '</div>';
   }
   function sheetHead(title, sub) {
     return '<div class="smm-sh-head"><div><div class="smm-sh-title">' + title + '</div>' + (sub ? '<div class="smm-sh-sub">' + sub + '</div>' : '') + '</div>' +
@@ -3760,7 +3800,8 @@
         '<div class="mn"><div class="t">' + personBtn(x.name) + (!p && pm ? ' <span class="smm-new">BARU</span>' : '') + ' <span class="smm-tag">' + esc(x.type) + '</span></div>' +
           '<div class="pb"><i style="width:' + (x.pct / maxP * 100).toFixed(2) + '%"></i></div>' +
           '<div class="mt"><span>' + nf(x.shares) + ' lembar</span>' + (px ? '<span>≈ ' + fmtVal(val, true) + '</span>' : '') +
-            '<span>Scripless ' + nf(x.scripless) + (p && dSl ? ' <em class="' + signCls(dSl) + '">' + (dSl > 0 ? '+' : '−') + nf(Math.abs(dSl)) + '</em>' : '') + '</span><span>Scrip ' + nf(x.scrip) + '</span></div></div>' +
+            '<span><b class="smm-scl" data-act="scripinfo" role="button" tabindex="0" data-smm-tip="Saham elektronik di KSEI. Ketuk untuk penjelasan.">Scripless</b> ' + nf(x.scripless) + (p && dSl ? ' <em class="' + signCls(dSl) + '">' + (dSl > 0 ? '+' : '−') + nf(Math.abs(dSl)) + '</em>' : '') + '</span>' +
+            '<span><b class="smm-scl" data-act="scripinfo" role="button" tabindex="0" data-smm-tip="Saham warkat (sertifikat kertas). Ketuk untuk penjelasan.">Scrip</b> ' + nf(x.scrip) + '</span></div></div>' +
         '<div class="pc"><b>' + nf(x.pct, 2) + '%</b>' + (pm ? hoPill(d) : '') + (p && Math.abs(d) > 0.0005 ? '<small>dari ' + nf(p.pct, 2) + '%</small>' : '') + '</div>' +
         '<div class="sk">' + spark(hist, 92, 30) + '<small>12 bln</small></div></div>';
     }).join('');
@@ -3771,7 +3812,9 @@
     var chips = m ? '<div class="smm-hchips">' +
       '<span class="c u">▲ ' + up + ' menambah</span><span class="c d">▼ ' + dn + ' mengurangi</span>' +
       (nw ? '<span class="c p">＋ ' + nw + ' masuk daftar</span>' : '') + (gone.length ? '<span class="c x">× ' + gone.length + ' keluar daftar</span>' : '') +
-      '<span class="c n">Bulan ' + monthLabel(m, true) + (pm ? ' vs ' + monthLabel(pm, true) : '') + '</span></div>' : '';
+      '<span class="c n">Bulan ' + monthLabel(m, true) + (pm ? ' vs ' + monthLabel(pm, true) : '') + '</span>' +
+      '<span class="c i" data-act="scripinfo" role="button" tabindex="0">ⓘ Apa itu Scripless &amp; Scrip?</span></div>' : '';
+    _hoScrip = { code: S.code, month: m, sl: tot.sl, sc: tot.sc, sh: tot.sh };
     document.getElementById('smmHoMoveMonths').innerHTML = monthChips(H, 'homonth');
     document.getElementById('smmHoMoveSub').textContent = '· ' + S.code + ' · update ' + fmtDate(H.updated || lastDay(m || H.months[0]));
     document.getElementById('smmHoBar').innerHTML = bar;
@@ -3779,7 +3822,7 @@
     document.getElementById('smmHoMoveTbl').innerHTML = cur.length ?
       '<div class="smm-hms">' + rows + goneRows + '</div>' +
       '<div class="smm-htot"><b>TOTAL pemegang &gt;1%</b><span><b>' + nf(tot.pct, 2) + '%</b></span>' + (px ? '<span>≈ ' + fmtVal(tot.val, true) + '</span>' : '') +
-        '<span>' + fmtLot(tot.sh) + ' lembar</span><span>Scripless ' + fmtLot(tot.sl) + '</span><span>Scrip ' + fmtLot(tot.sc) + '</span></div>'
+        '<span>' + fmtLot(tot.sh) + ' lembar</span><span><b class="smm-scl" data-act="scripinfo" role="button" tabindex="0">Scripless</b> ' + fmtLot(tot.sl) + '</span><span><b class="smm-scl" data-act="scripinfo" role="button" tabindex="0">Scrip</b> ' + fmtLot(tot.sc) + '</span></div>'
       : '<div class="smm-desc" style="text-align:center;padding:16px">Belum ada data pemegang &gt;1% bulan ini.</div>';
   }
 
@@ -4327,6 +4370,7 @@
       case 'ppname': _pp.name = v; _pp.q = ''; _pp.all = false; document.getElementById('smmSheetIn').scrollTop = 0; sheetRender(); break;
       case 'pptab': _pp.tab = v; _pp.all = false; sheetRender(); break;
       case 'ppall': _pp.all = !_pp.all; sheetRender(); break;
+      case 'scripinfo': openSheet('scrip', renderScripPop); break;
       case 'ppdate': ppDate(); break;
       case 'ppfilter': { var nm = _pp.name; closeSheet(); setPerson(nm); } break;
       case 'ppstock': closeSheet(); shareCode(v); setCode(v); setSub('insider'); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
@@ -4451,6 +4495,7 @@
         var b = root.querySelector('.smm-pp-sugg button'); if (b) b.click();
       }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-act') === 'bkpop') { e.preventDefault(); openBroker(e.target.getAttribute('data-v')); }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-act') === 'scripinfo') { e.preventDefault(); openSheet('scrip', renderScripPop); }
     });
     root.addEventListener('mouseover', onOver);
     root.addEventListener('mouseout', onOut);
