@@ -214,7 +214,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="chart" id="chart" role="img" aria-label="Grafik IHSG"><div class="fb">Memuat grafik…</div></div>
       <div class="xl mono" id="xl"></div>
       <div class="rowb">
-        <div><div class="lbl mono" id="rangeLbl"></div><div class="src" id="chartSrc">Data: Yahoo Finance (^JKSE)</div></div>
+        <div><div class="lbl mono" id="rangeLbl"></div></div>
         <div class="rg" id="rg" role="group" aria-label="Rentang grafik">
           <button type="button" data-r="1M">1B</button>
           <button type="button" data-r="3M" class="on">3B</button>
@@ -582,7 +582,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         SERIES = buildSeries(o.candles); SERIES_DAILY = true;
       } else {
         SERIES = monthlySeries(); SERIES_DAILY = false;
-        $('chartSrc').textContent = 'Data: bulanan (data harian Yahoo belum tersedia)';
       }
       setRangeLabel(currentRange);
       drawChart();
