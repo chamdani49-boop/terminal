@@ -38,7 +38,7 @@
   --grad-soft:linear-gradient(135deg,#ede9fe 0%,#dbeafe 100%);
   --shadow-card:0 4px 20px rgba(109,40,217,.08);
   --shadow-card-lg:0 8px 40px rgba(109,40,217,.14);
-  --radius:14px;--radius-lg:20px;--radius-pill:999px;
+  --radius:14px;--radius-lg:20px;--radius-pill:999px;--header-h:56px;
 }
 [data-theme="dark"]{
   --bg:#0a0521;--bg2:#1a1145;--bg3:#261975;--bg4:#322180;--card:#1f1450;
@@ -151,16 +151,99 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* ── Bottom nav (sama dengan .bottom-nav terminal) ── */
 .bottom-nav{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:9999;background:var(--card);border-top:1px solid var(--border);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.12)}
-/* ── Bilah menu geser dari kiri (dibuka lewat tombol 👤 di header) ── */
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(280px,82vw);background:var(--card);border-right:1px solid var(--border);box-shadow:var(--shadow-card-lg);z-index:10001;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .25s ease,visibility .25s;visibility:hidden}
-.drawer.open{transform:none;visibility:visible}
-.drawer-bg{position:fixed;inset:0;background:rgba(10,5,33,.45);z-index:10000;opacity:0;pointer-events:none;transition:opacity .25s ease}
-.drawer-bg.open{opacity:1;pointer-events:auto}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 12px;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text)}
-.drawer-list{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-.drawer-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius);font-size:14px;font-weight:700;color:var(--text)}
-.drawer-item:hover,.drawer-item:focus-visible{background:var(--bg2);color:var(--accent);outline:0}
-.di-ico{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+/* ── Akun: salinan langsung dari dashboard (public/index.html, blok .acct-*) ── */
+.acct-wrap{position:relative;display:none;flex-shrink:0}
+.acct-btn{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:var(--grad);color:#fff;cursor:pointer;font-size:14px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;text-transform:uppercase;
+  transition:transform .2s, box-shadow .2s;line-height:1;
+}
+.acct-btn:hover{transform:scale(1.08);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+.acct-tip{
+  position:absolute;top:calc(100% + 8px);left:0;white-space:nowrap;
+  background:var(--text);color:var(--card);font-size:11px;font-weight:600;
+  padding:5px 10px;border-radius:6px;opacity:0;pointer-events:none;
+  transform:translateY(-4px);transition:opacity .15s, transform .15s;z-index:300;
+}
+.acct-wrap:hover .acct-tip{opacity:.95;transform:translateY(0)}
+.acct-wrap.menu-open .acct-tip{display:none}
+.acct-menu{
+  position:absolute;top:calc(100% + 8px);left:0;width:min(320px, calc(100vw - 24px));
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow-card-lg);padding:14px;display:none;z-index:300;
+  max-height:calc(100vh - var(--header-h) - 24px);max-height:calc(100dvh - var(--header-h) - 24px);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+.acct-menu.open{display:block}
+.acct-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.acct-avatar{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;text-transform:uppercase;flex-shrink:0}
+.acct-id{overflow:hidden}
+.acct-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-email{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-ref-copy{display:none;align-items:center;gap:4px;margin-top:5px;padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--text2);font-family:inherit;font-size:11px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;max-width:100%;transition:background .15s,border-color .15s,color .15s}
+.acct-ref-copy.show{display:inline-flex}
+.acct-ref-note{display:none;margin-top:6px;font-size:10.5px;line-height:1.4;color:var(--text3);white-space:normal}
+.acct-ref-note.show{display:block}
+.acct-ref-copy:hover{border-color:var(--accent);color:var(--accent)}
+.acct-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0}
+.acct-label{color:var(--text2)}
+.acct-val{color:var(--text);font-weight:600}
+.acct-val.badge-aktif{color:#059669}
+.acct-val.badge-expired{color:#dc2626}
+.acct-action{display:block;text-align:center;margin-top:8px;padding:9px;border-radius:8px;font-size:12.5px;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);transition:background .15s,border-color .15s,color .15s}
+.acct-action:hover{background:var(--bg2);border-color:var(--accent);color:var(--accent)}
+.acct-action.danger:hover{border-color:#dc2626;color:#dc2626}
+/* Info akun (Status/Ajak teman/Paket/Masa aktif) di atas Menu */
+.acct-info{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+/* Link komunitas di bawah Menu */
+.acct-social{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0 2px;margin-bottom:2px;border-top:1px solid var(--border)}
+.acct-social-link{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;color:var(--text2);background:var(--bg2);transition:background .15s,border-color .15s,color .15s,transform .15s}
+.acct-social-link:hover{color:var(--accent);border-color:var(--accent);background:var(--card);transform:translateY(-1px)}
+.acct-social-link svg{width:18px;height:18px;fill:currentColor}
+/* Menu navigasi di dropdown avatar (diisi public/acct-nav.js) */
+.acct-nav{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.acct-nav:empty{display:none}
+.acct-nav-title{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.acct-nav-group{padding:4px 0}
+.acct-nav-group + .acct-nav-group{border-top:1px dashed var(--border)}
+.acct-nav-page{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:none;border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,color .15s}
+.acct-nav-page:hover{background:var(--bg2);color:var(--accent)}
+.acct-nav-group.is-active .acct-nav-page{color:var(--accent)}
+.acct-nav-ico{width:18px;text-align:center;flex-shrink:0}
+.acct-nav-head{display:flex;align-items:center;gap:4px}
+.acct-nav-head .acct-nav-page{flex:1;min-width:0}
+.acct-nav-tgl{flex-shrink:0;width:32px;height:32px;border:none;border-radius:8px;background:none;color:var(--text2);font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.acct-nav-tgl:hover{background:var(--bg2);color:var(--accent)}
+.acct-nav-chev{display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+.acct-nav-group.open .acct-nav-chev{transform:translateY(2px) rotate(-135deg)}
+/* Sub-menu: 1 item per baris (urut ke bawah), bisa dibuka/tutup per grup */
+.acct-nav-subs{display:none;flex-direction:column;align-items:stretch;gap:5px;padding:2px 4px 6px 34px}
+.acct-nav-group.open .acct-nav-subs{display:flex}
+.acct-nav-sub{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--bg2);color:var(--text2);font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:normal;text-align:left;width:100%;transition:background .15s,border-color .15s,color .15s}
+.acct-nav-sub:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:640px){
+  /* Sisakan ruang untuk bottom-nav fixed di HP */
+  .acct-menu{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+  /* HP / layar kecil: dropdown lebih ramping (lebar, padding, ukuran item) */
+  .acct-menu{width:min(250px, calc(100vw - 24px));padding:10px;border-radius:10px}
+  .acct-head{gap:8px;padding-bottom:8px;margin-bottom:6px}
+  .acct-avatar{width:32px;height:32px;font-size:13px}
+  .acct-name{font-size:12px}
+  .acct-email{font-size:10.5px}
+  .acct-ref-copy{font-size:10.5px;padding:2px 8px;margin-top:4px}
+  .acct-info{padding-bottom:5px;margin-bottom:6px}
+  .acct-nav{padding-bottom:6px;margin-bottom:6px}
+  .acct-nav-title{font-size:9.5px;margin-bottom:2px}
+  .acct-nav-group{padding:1px 0}
+  .acct-nav-page{padding:6px 6px;font-size:12.5px;gap:6px}
+  .acct-nav-ico{width:16px;font-size:12px}
+  .acct-nav-tgl{width:26px;height:26px}
+  .acct-nav-subs{gap:3px;padding:1px 2px 5px 26px}
+  .acct-nav-sub{padding:4px 9px;font-size:11px}
+  .acct-row{font-size:11px;padding:3px 0}
+  .acct-action{margin-top:6px;padding:7px;font-size:11.5px}
+}
 
 .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;transition:color .15s}
 .bottom-nav-item .bn-icon{font-size:18px;line-height:1}
@@ -277,18 +360,32 @@ body.hub-lock{overflow:hidden}
 <div class="bg-live" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><canvas id="bgCanvas"></canvas></div>
 <div class="wrap">
   <header class="top-bar">
-    <button class="tbtn" id="acctOpen" type="button" aria-label="Buka menu akun" aria-controls="drawer" aria-expanded="false" title="Akun &amp; menu">👤</button>
+    <div class="acct-wrap" id="acctWrap">
+      <button class="acct-btn" id="acctBtn" type="button" aria-label="Akun"><span id="acctInitial">·</span></button>
+      <div class="acct-tip" id="acctTip"></div>
+      <div class="acct-menu" id="acctMenu">
+        <div class="acct-head">
+          <div class="acct-avatar" id="acctAvatar">·</div>
+          <div class="acct-id">
+            <div class="acct-name" id="acctName">—</div>
+            <div class="acct-email" id="acctEmail">—</div>
+          </div>
+        </div>
+        <div class="acct-info">
+          <div class="acct-row"><span class="acct-label">Status</span><span class="acct-val" id="acctStatus">—</span></div>
+          <div class="acct-row"><span class="acct-label">Paket</span><span class="acct-val" id="acctPlan">—</span></div>
+          <div class="acct-row" id="acctExpiryRow"><span class="acct-label">Masa aktif s/d</span><span class="acct-val" id="acctExpiry">—</span></div>
+        </div>
+        <div class="acct-nav" id="acctNav"></div>
+        <a class="acct-action" href="/billing">↻ Perpanjang / Billing</a>
+        <a class="acct-action danger" href="/api/auth/logout">⎋ Logout</a>
+      </div>
+    </div>
     <div class="logo">Economstock Terminal</div>
     <button class="tbtn" id="reload" type="button" aria-label="Muat ulang data" title="Muat ulang">↻</button>
     <button class="tbtn" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema"><span id="themeIcon">☀</span></button>
     <a class="tbtn" href="/admin" aria-label="Buka Admin" title="Admin">⚙</a>
   </header>
-
-  <div class="drawer-bg" id="drawerBg" aria-hidden="true"></div>
-  <aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
-    <div class="drawer-head"><span>Menu</span><button class="tbtn" id="drawerClose" type="button" aria-label="Tutup menu">✕</button></div>
-    <nav class="drawer-list" id="drawerList"></nav>
-  </aside>
 
   <main class="content">
     <div class="search">
@@ -913,21 +1010,50 @@ body.hub-lock{overflow:hidden}
   document.addEventListener('click', function (e) { if (!e.target.closest('.search')) $('drop').classList.remove('open'); });
   $('reload').addEventListener('click', function () { location.reload(); });
 
-  // ───────────── Bilah menu (tombol akun di header) ─────────────
-  var drawer = $('drawer'), drawerBg = $('drawerBg'), acctBtn = $('acctOpen');
-  $('drawerList').innerHTML = MENU.map(function (m) {
-    return '<a class="drawer-item" href="' + esc(href(m.go)) + '"><span class="di-ico" aria-hidden="true">' + m.ico + '</span>' + esc(m.label) + '</a>';
+  // ───────────── Akun (data dari /api/me, seperti di dashboard) ─────────────
+  var acctWrap = $('acctWrap'), acctMenu = $('acctMenu'), acctBtn = $('acctBtn');
+  $('acctNav').innerHTML = MENU.map(function (m) {
+    return '<div class="acct-nav-group"><a class="acct-nav-page" href="' + esc(href(m.go)) + '"><span class="acct-nav-ico" aria-hidden="true">' + m.ico + '</span>' + esc(m.label) + '</a></div>';
   }).join('');
-  function setDrawer(open) {
-    drawer.classList.toggle('open', open);
-    drawerBg.classList.toggle('open', open);
-    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-    acctBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var PLAN = { '3bulan': '3 Bulan', '6bulan': '6 Bulan', 'tahunan': 'Tahunan' };
+  function fmtExp(ts) {
+    if (!ts) return '—';
+    try { return new Date(ts * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return '—'; }
   }
-  acctBtn.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
-  $('drawerClose').addEventListener('click', function () { setDrawer(false); });
-  drawerBg.addEventListener('click', function () { setDrawer(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+  function renderAccount(p) {
+    if (!p || !p.authenticated) return;
+    var name = p.name || (p.email ? p.email.split('@')[0] : 'Akun');
+    var initial = ((name || '?').trim().charAt(0) || '?').toUpperCase();
+    var st = $('acctStatus'), expRow = $('acctExpiryRow'), sub = p.subscription;
+    $('acctInitial').textContent = initial;
+    $('acctAvatar').textContent = initial;
+    $('acctName').textContent = name;
+    $('acctEmail').textContent = p.email || '';
+    $('acctTip').textContent = p.email || '';
+    if (p.is_admin) {
+      st.textContent = 'Admin'; st.className = 'acct-val badge-aktif';
+      $('acctPlan').textContent = 'Permanen';
+      $('acctExpiry').textContent = 'Permanen';
+      expRow.style.display = 'none';
+    } else {
+      expRow.style.display = '';
+      if (sub && sub.active) { st.textContent = 'Aktif'; st.className = 'acct-val badge-aktif'; }
+      else if (sub) { st.textContent = 'Kedaluwarsa'; st.className = 'acct-val badge-expired'; }
+      else { st.textContent = 'Belum berlangganan'; st.className = 'acct-val badge-expired'; }
+      $('acctPlan').textContent = sub ? (PLAN[sub.plan] || sub.plan || '—') : '—';
+      $('acctExpiry').textContent = sub ? fmtExp(sub.expires_at) : '—';
+    }
+    acctWrap.style.display = 'inline-block';
+  }
+  function closeAcct() { acctMenu.classList.remove('open'); acctWrap.classList.remove('menu-open'); }
+  fetch('/api/me', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(renderAccount).catch(function () {});
+  acctBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = acctMenu.classList.toggle('open');
+    acctWrap.classList.toggle('menu-open', open);
+  });
+  document.addEventListener('click', function (e) { if (!acctWrap.contains(e.target)) closeAcct(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAcct(); });
 
   // Tanda "datang dari Home" supaya splash loading di dashboard dilewati (lihat index.html).
   function markFromHome() { try { sessionStorage.setItem('es_from_home', String(Date.now())); } catch (e) {} }
