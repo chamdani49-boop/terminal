@@ -24,7 +24,7 @@
   var KEY = 'es-refresh-restore';
   // Sub-menu per halaman: tombol yang aktif disimpan lalu di-klik lagi setelah reload.
   var SUBS = {
-    pasar: ['#plSubTerminal', '#plSubScreening'],
+    pasar: ['#plSubTerminal'],
     consensus: ['#cvTabOverview', '#cvTabStock', '#cvTabFirm'],
     valuasi: [".vl-tab[onclick*=\"'overview'\"]", ".vl-tab[onclick*=\"'fundamental'\"]", ".vl-tab[onclick*=\"'dividen'\"]", ".vl-tab[onclick*=\"'metode'\"]"],
     tracker: ['ringkasan', 'live', 'analisis', 'analis', 'perf'].map(function (s) { return '#tr-subtabs .tr-subtab-btn[data-subtab="' + s + '"]'; })

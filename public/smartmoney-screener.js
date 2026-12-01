@@ -453,7 +453,8 @@
     { k: 'accum', ico: 'layers', label: 'Accumulation', sub: 'Posisi broker 6 bln' },
     { k: 'smart', ico: 'funnel', label: 'Smart Money', sub: 'Nampung ritel & P&L' },
     { k: 'bh', ico: 'users', label: 'Broker & Holder', sub: 'Associate, >5%, insider' },
-    { k: 'foreign', ico: 'globe', label: 'Foreign', sub: 'Intensitas & radar' }
+    { k: 'foreign', ico: 'globe', label: 'Foreign', sub: 'Intensitas & radar' },
+    { k: 'scrn', ico: 'search', label: 'Screening', sub: 'Fundamental & valuasi' }
   ];
   var V = {
     view: 'today', asOf: 0, guide: {}, acc: null,
@@ -556,6 +557,7 @@
     if (!host) return;
     var el = host.querySelector('#sxView');
     if (!el) return;
+    if (V.view === 'scrn') return;   // tabel Screening tidak butuh universe; jangan ditimpa progres
     if (V.view !== 'stk') {
       el.innerHTML = '<div class="sx-load"><div class="sx-spin"></div><b>' + esc(txt) + '</b><div class="sx-pbar"><i style="width:' + Math.round(f * 100) + '%"></i></div></div>';
       return;
@@ -2174,7 +2176,29 @@
     window.scrollTo(0, 0);
   }
   var BODY = { stk: bodyStk, cons: bodyCons, news: bodyNews, gems: bodyGems, accum: bodyAccum, smart: bodySmart, bh: bodyBH, foreign: bodyForeign };
-  var VIEW = { stk: viewStk, cons: viewCons, news: viewNews, today: viewToday, gems: viewGems, accum: viewAccum, smart: viewSmart, bh: viewBH, foreign: viewForeign };
+  var VIEW = { stk: viewStk, cons: viewCons, news: viewNews, today: viewToday, gems: viewGems, accum: viewAccum, smart: viewSmart, bh: viewBH, foreign: viewForeign, scrn: function () { return ''; } };
+  // ── Tampilan Screening (dulu sub-menu Pasar Live) ──
+  // Tabel Screening tetap dibangun oleh index.html (#plViewScreening, fungsi plScr*). Node-nya
+  // dipindah ke #sxView saat tab ini aktif, lalu dikembalikan ke #page-pasar (tersembunyi)
+  // sebelum tampilan lain menimpa #sxView, supaya node & event-nya tidak ikut terhapus.
+  function mountScreening(el) {
+    var v = document.getElementById('plViewScreening');
+    var m = document.getElementById('scrInfoModal');
+    if (!v) { el.innerHTML = empty('Tabel Screening tidak ditemukan.'); return; }
+    if (v.parentNode !== el) { el.innerHTML = ''; el.appendChild(v); }
+    if (m && m.parentNode !== el) el.appendChild(m);
+    v.hidden = false;
+    if (typeof window.plScrEnsure === 'function') window.plScrEnsure();
+  }
+  function parkScreening() {
+    var v = document.getElementById('plViewScreening');
+    if (!v || !host || !host.contains(v)) return;
+    var home = document.getElementById('page-pasar') || document.body;
+    var m = document.getElementById('scrInfoModal');
+    v.hidden = true;
+    home.appendChild(v);
+    if (m) { m.classList.remove('show'); home.appendChild(m); }
+  }
   function shell() {
     return '<div class="sx">' +
       '<div class="sx-top">' +
@@ -2209,6 +2233,8 @@
     if (!host) return;
     syncTabs();
     var el = host.querySelector('#sxView');
+    if (V.view === 'scrn') { mountScreening(el); return; }
+    parkScreening();
     if (!U) { ensureUniverse(renderView); return; }
     if (!U.list.length) { el.innerHTML = empty('Data harga (ohlc.json) belum tersedia.'); return; }
     if (V.view === 'stk') V.guide.stk = null;

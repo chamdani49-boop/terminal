@@ -4181,7 +4181,7 @@
   }
   // ── Screener (sub-tab 4) dimuat dinamis supaya file ini tidak membengkak.
   // Naikkan SCR_V setiap kali smartmoney-screener.js diubah (cache-busting).
-  var SCR_V = '20261118n', _scrP = null;
+  var SCR_V = '20261201a', _scrP = null;
   function ensureScreener() {
     if (window.SmartMoneyScreener) return Promise.resolve();
     if (_scrP) return _scrP;
@@ -4646,7 +4646,19 @@
     } finally { _resume = false; }
   }
 
-  window.SmartMoney = { open: open, restore: restore };
+  // Buka Screener › Screening (dulu sub-menu Pasar Live). Dipakai acct-nav.js (tautan Home)
+  // dan plSetView('screening') di index.html. Kunci akses sama dengan menu Screener.
+  function openScreening() {
+    if (!smmAllowed()) { smmLocked('smartmoney'); return; }
+    if (!smmFull()) { if (smmLocked('screener')) return; }
+    if (typeof window.showPage === 'function') window.showPage('smartmoney');
+    open(true);
+    if (!_built) return;
+    window.__smmScrPending = { view: 'scrn' };
+    setSub('screener', true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.SmartMoney = { open: open, restore: restore, openScreening: openScreening };
 
   // Tunggu hasil /api/me (window.__ES_IS_ADMIN & window.__ES_SMM di-set oleh _ensureAccess).
   // Menu tampil untuk admin, atau user yang diizinkan (switch Smart Money di panel admin).

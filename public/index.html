@@ -6446,9 +6446,10 @@ body.is-mobile-device.force-desktop .pl-col-main{
 <div class="page" id="page-pasar">
   <div class="pl-head">
     <div class="pl-title"><span class="pl-dot"></span>Pasar Live</div>
-    <div class="pl-submenu" role="tablist" aria-label="Sub-menu Pasar Live">
+    <!-- Screening pindah ke menu Screener (smartmoney-screener.js, tab "Screening").
+         Sub-menu disembunyikan; tombol Terminal tetap ada karena dipakai acct-nav.js (pre: '#plSubTerminal'). -->
+    <div class="pl-submenu" role="tablist" aria-label="Sub-menu Pasar Live" style="display:none">
       <button class="pl-submenu-btn on" type="button" id="plSubTerminal" role="tab" onclick="plSetView('terminal',this)">📡 Terminal</button>
-      <button class="pl-submenu-btn" type="button" id="plSubScreening" role="tab" onclick="plSetView('screening',this)">🎯 Screening</button>
     </div>
     <button class="pl-reload" type="button" onclick="plReloadAll()" title="Muat ulang semua panel">&#8635; Refresh</button>
   </div>
@@ -23262,18 +23263,22 @@ function plScrBuildSectorFilter() {
   if (cur) sel.value = cur;
 }
 
-// ── sub-menu Pasar Live: Terminal ↔ Screening ──
+// ── sub-menu Pasar Live ──
+// Screening sudah pindah ke menu Screener (tab "Screening"); permintaan lama diarahkan ke sana.
+// Node #plViewScreening dipinjam oleh smartmoney-screener.js, jadi Pasar Live selalu Terminal.
 function plSetView(view, btn) {
-  const isScr = view === 'screening';
+  if (view === 'screening' && window.SmartMoney && typeof window.SmartMoney.openScreening === 'function') {
+    window.SmartMoney.openScreening();
+    return;
+  }
   const vScr = document.getElementById('plViewScreening');
   const vTerm = document.getElementById('plViewTerminal');
-  if (vScr) vScr.hidden = !isScr;
-  if (vTerm) vTerm.hidden = isScr;
+  const pasar = document.getElementById('page-pasar');
+  // Sembunyikan tabel hanya bila masih "diparkir" di Pasar Live (bukan saat tampil di Screener).
+  if (vScr && pasar && pasar.contains(vScr)) vScr.hidden = true;
+  if (vTerm) vTerm.hidden = false;
   const bT = document.getElementById('plSubTerminal');
-  const bS = document.getElementById('plSubScreening');
-  if (bT) bT.classList.toggle('on', !isScr);
-  if (bS) bS.classList.toggle('on', isScr);
-  if (isScr) plScrEnsure();
+  if (bT) bT.classList.add('on');
 }
 
 // ── sorting via klik header ──
@@ -33518,8 +33523,8 @@ document.addEventListener('keydown', (e) => {
       desc: 'Statistik lengkap 957 saham IDX: hero + descriptive stats, chart historis 10 tahun, price target blueprint, analyst consensus, dan simulasi investasi.'
     },
     pasar: {
-      title: '📡 Pasar Live & Screening',
-      desc: 'Terminal real-time 2 panel candlestick + heatmap sektor + seasonality + feed berita pasar + tabel screening 100+ emiten dgn fundamental.'
+      title: '📡 Pasar Live',
+      desc: 'Terminal real-time 2 panel candlestick + heatmap sektor + seasonality + feed berita pasar.'
     },
     consensus: {
       title: '🔍 Consensus Analyst',
@@ -33833,7 +33838,7 @@ document.addEventListener('keydown', (e) => {
 </script>
 
 <script src="/panduan.js" defer></script>
-<script src="/acct-nav.js" defer></script>
+<script src="/acct-nav.js?v=20261201a" defer></script>
 <script src="/id-sticky.js" defer></script>
 <script src="/smartmoney.js" defer></script>
 <script src="/pwa-install.js" defer></script>

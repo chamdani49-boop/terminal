@@ -18,8 +18,8 @@
       { label: 'Market Chart',   type: 'scroll', sel: '#plWinChartA',  pre: '#plSubTerminal' },
       { label: 'Heatmap Sektor', type: 'scroll', sel: '#plWinHeatmap', pre: '#plSubTerminal' },
       { label: 'Seasonality',    type: 'scroll', sel: '#plWinSeas',    pre: '#plSubTerminal' },
-      { label: 'Headlines',      type: 'scroll', sel: '#plWinNews',    pre: '#plSubTerminal' },
-      { label: 'Screening',      type: 'click',  sel: '#plSubScreening' }
+      { label: 'Headlines',      type: 'scroll', sel: '#plWinNews',    pre: '#plSubTerminal' }
+      // Screening pindah ke menu Screener (tab "Screening"), lihat smartmoney.js openScreening().
     ]},
     { page: 'dashboard', label: 'Dashboard', ico: '📊', subs: [
       { label: 'Statistik Deskriptif', type: 'scroll', sel: '#statsCard' },
@@ -212,7 +212,7 @@
 
   // ── Tautan dalam dari halaman Home (public/home.html) ──
   // Format: /dashboard#go=<halaman>[/<label sub-menu>][&stock=<KODE>]
-  // Contoh: #go=pasar/Screening · #go=tracker · #go=dashboard&stock=BBCA
+  // Contoh: #go=screening · #go=tracker · #go=dashboard&stock=BBCA
   // Memakai go() di atas (klik menu yang sudah ada), jadi efek samping halaman tetap jalan.
   function deepLink() {
     var m = /^#go=([^&]*)(?:&stock=([^&]*))?/.exec(location.hash || '');
@@ -223,6 +223,16 @@
     var parts = target.split('/');
     var page = parts[0], subLabel = parts.slice(1).join('/');
     var tries = 0;
+    // Screening (dulu Pasar Live › Screening, tautan lama #go=pasar/Screening) kini di menu Screener.
+    if (page === 'screening' || (page === 'pasar' && subLabel === 'Screening')) {
+      (function waitScr() {
+        var sm = window.SmartMoney;
+        // tunggu menu Smart Money disuntik (setelah /api/me) supaya status akses sudah diketahui
+        if (sm && typeof sm.openScreening === 'function' && document.getElementById('page-smartmoney')) { sm.openScreening(); return; }
+        if (tries++ < 75) setTimeout(waitScr, 200);
+      })();
+      return;
+    }
     (function wait() {
       var tab = navTabFor(page);
       var appReady = typeof window.showPage === 'function' && !!tab;
