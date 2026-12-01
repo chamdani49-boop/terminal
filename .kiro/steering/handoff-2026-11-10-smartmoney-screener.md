@@ -230,3 +230,11 @@ Setiap tampilan punya tombol Cara pakai & Manfaat (terbuka otomatis pada kunjung
   `pxEnd(g,t1)` = harga akhir rentang. `periodText()` mengganti PERIOD_TEXT[S.period].
 - Saat dipilih, rentang global juga di-set ke Broker Summary & Lawan Transaksi (`S.actStart/actEnd`).
   Kartu itu tetap bisa diubah sendiri lewat tombol tanggalnya; kalender ikut tanggal Broker Summary.
+
+## Revisi 1 Des 2026: indeks lintas saham otomatis
+- `.github/workflows/build-smartmoney-index.yml` + `scripts/sync-smartmoney-index.py`: unduh `broker/`, `insider/`,
+  `holder/` dari R2 → jalankan `build-smartmoney-screener.js` → unggah `screener/summary.json`, `brokers/*.json`,
+  `people.json`. Jadwal 18:30 WIB (Sen–Jum) dan 07:00 WIB (Sel–Sab), plus Run workflow manual.
+- Token R2 (secret R2_*) hanya-baca → unggah otomatis lewat `wrangler` dengan `CLOUDFLARE_API_TOKEN` (berhasil).
+- Run pertama: 846 saham, 90 broker, 11.965 nama. Tidak perlu lagi menjalankan skrip manual dari laptop.
+- Pesan "Indeks … belum dibuat, jalankan build-smartmoney-screener.js" di Insider/popup broker diganti teks untuk pengguna.
