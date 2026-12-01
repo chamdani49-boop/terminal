@@ -2183,6 +2183,31 @@ async function main() {
   };
 
   writeOut(payload);
+  writeReleases(recsRaw);
+}
+
+// Ringkasan rilis stockpick per sekuritas per tanggal (untuk lonceng notifikasi
+// di Home). File kecil terpisah supaya Home tidak perlu memuat tracker.json (±4 MB).
+// `ts` = jam submit rilis (kolom timestamp sheet), paling akhir dalam grup.
+const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
+function writeReleases(recs) {
+  const cutoff = Date.now() - 30 * 86400000;
+  const groups = new Map();
+  for (const r of recs) {
+    if (!r._ts || r._ts < cutoff || !r.firm) continue;
+    const key = r.firm + '|' + r.openDate;
+    let g = groups.get(key);
+    if (!g) { g = { firm: r.firm, date: r.openDate, ts: 0, tickers: [] }; groups.set(key, g); }
+    if (r._ts > g.ts) g.ts = r._ts;
+    if (!g.tickers.includes(r.ticker)) g.tickers.push(r.ticker);
+  }
+  const items = [...groups.values()]
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 100)
+    .map(g => ({ firm: g.firm, date: g.date, at: new Date(g.ts).toISOString(), tickers: g.tickers }));
+  const out = { items };
+  fs.writeFileSync(RELEASES_PATH, JSON.stringify(out));
+  console.log(`✓ Wrote ${RELEASES_PATH} (${items.length} rilis)`);
 }
 
 function makeRecActiveObj(rec) {

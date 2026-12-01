@@ -69,6 +69,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .2s,border-color .2s,color .2s}
 .tbtn:hover{color:var(--accent);border-color:var(--accent)}
 #themeToggle:hover{transform:rotate(15deg)}
+.notif-wrap{position:relative;flex:none}
+#notifBtn{position:relative}
+.notif-badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.notif-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(340px, calc(100vw - 24px));max-height:min(70vh, 480px);display:none;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card-lg);z-index:300;overflow:hidden}
+.notif-pop.open{display:flex}
+.notif-head{padding:12px 14px;font-weight:700;font-size:13px;color:var(--text);border-bottom:1px solid var(--border2)}
+.notif-list{overflow-y:auto}
+.notif-item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border2);color:var(--text);text-decoration:none;font-size:12.5px;line-height:1.4}
+.notif-item:hover{background:var(--bg2)}
+.notif-item.new{background:var(--bg)}
+.notif-ico{flex:none;font-size:16px;line-height:1.2}
+.notif-txt b{font-weight:700}
+.notif-go{color:var(--accent);font-weight:600}
+.notif-time{display:block;margin-top:2px;font-size:11px;color:var(--text3)}
+.notif-empty{padding:18px 14px;font-size:12.5px;color:var(--text2);text-align:center}
 
 .content{padding:12px 12px 0;display:flex;flex-direction:column;gap:12px}
 
@@ -394,7 +409,13 @@ body.hub-lock{overflow:hidden}
     <div class="logo">Economstock Terminal</div>
     <button class="tbtn" id="reload" type="button" aria-label="Muat ulang data" title="Muat ulang">↻</button>
     <button class="tbtn" id="themeToggle" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema"><span id="themeIcon">☀</span></button>
-    <a class="tbtn" href="/admin" aria-label="Buka Admin" title="Admin"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></a>
+    <div class="notif-wrap">
+      <button class="tbtn" id="notifBtn" type="button" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false" title="Notifikasi"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge" id="notifBadge" hidden></span></button>
+      <div class="notif-pop" id="notifPop" role="dialog" aria-label="Notifikasi">
+        <div class="notif-head">Notifikasi</div>
+        <div class="notif-list" id="notifList"><div class="notif-empty">Memuat…</div></div>
+      </div>
+    </div>
   </header>
 
   <main class="content">
@@ -1092,9 +1113,94 @@ body.hub-lock{overflow:hidden}
 
   var ihsgReq = get('/ihsg-ohlc.json').catch(function () { return null; });
 
+  // ───────────── Notifikasi (lonceng) ─────────────
+  // Sumber: rilis stockpick (tracker-releases.json, jam submit), konsensus
+  // sekuritas (data.json → consensus_slim, hanya tanggal), laporan keuangan
+  // baru (valuation/index.json → fin_latest/fin_at, jam data diambil).
+  var NOTIF = { tracker: null, consensus: null, val: null };
+  var NOTIF_DAYS = 14, NOTIF_MAX = 50, NOTIF_SEEN_KEY = 'es_notif_seen';
+  function notifCutoff() { return Date.now() - NOTIF_DAYS * 86400000; }
+  function wibDate(iso) { return new Date(iso + 'T00:00:00+07:00').getTime(); }
+  function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
+  function notifFromTracker(t) {
+    return ((t && t.items) || []).map(function (g) {
+      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', url: '/dashboard#go=tracker',
+        html: '<b>' + esc(g.firm) + '</b> merilis stockpick ' + esc(listTickers(g.tickers || [])) + ', <span class="notif-go">cek Tracker</span>' };
+    });
+  }
+  function notifFromConsensus(slim) {
+    var groups = {}, cut = notifCutoff();
+    Object.keys(slim || {}).forEach(function (code) {
+      (slim[code] || []).forEach(function (r) {
+        if (!r || !r.firm || !/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return;
+        if (wibDate(r.date) < cut) return;
+        var k = r.firm + '|' + r.date;
+        var g = groups[k] || (groups[k] = { firm: r.firm, date: r.date, tickers: [] });
+        if (g.tickers.indexOf(code) < 0) g.tickers.push(code);
+      });
+    });
+    return Object.keys(groups).map(function (k) {
+      var g = groups[k];
+      return { ts: wibDate(g.date), hasTime: false, ico: '🔍',
+        url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(g.tickers[0]),
+        html: '<b>' + esc(g.firm) + '</b> merilis consensus ' + esc(listTickers(g.tickers)) + ', <span class="notif-go">cek Dashboard</span>' };
+    });
+  }
+  function notifFromValuation(list) {
+    return (list || []).filter(function (s) { return s.fin_latest && s.fin_at; }).map(function (s) {
+      return { ts: Date.parse(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi',
+        html: '<b>' + esc(s.code) + '</b> merilis laporan keuangan ' + esc(s.fin_latest) + ', <span class="notif-go">cek valuasinya</span>' };
+    });
+  }
+  function fmtNotifTime(n) {
+    var o = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' };
+    if (n.hasTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
+    try { return new Date(n.ts).toLocaleString('id-ID', o) + (n.hasTime ? ' WIB' : ''); } catch (_) { return ''; }
+  }
+  function notifSeen() { try { return +localStorage.getItem(NOTIF_SEEN_KEY) || 0; } catch (_) { return 0; } }
+  function notifItems() {
+    var cut = notifCutoff();
+    return [].concat(NOTIF.tracker || [], NOTIF.consensus || [], NOTIF.val || [])
+      .filter(function (n) { return isFinite(n.ts) && n.ts >= cut; })
+      .sort(function (a, b) { return b.ts - a.ts; })
+      .slice(0, NOTIF_MAX);
+  }
+  function renderNotif() {
+    var items = notifItems(), seen = notifSeen();
+    var loading = NOTIF.tracker === null || NOTIF.consensus === null || NOTIF.val === null;
+    var unread = items.filter(function (n) { return n.ts > seen; }).length;
+    var b = $('notifBadge');
+    b.hidden = !unread;
+    b.textContent = unread > 9 ? '9+' : String(unread);
+    $('notifList').innerHTML = items.length ? items.map(function (n) {
+      return '<a class="notif-item' + (n.ts > seen ? ' new' : '') + '" href="' + n.url + '"><span class="notif-ico" aria-hidden="true">' + n.ico + '</span>' +
+        '<span class="notif-txt">' + n.html + '<span class="notif-time">' + esc(fmtNotifTime(n)) + '</span></span></a>';
+    }).join('') : '<div class="notif-empty">' + (loading ? 'Memuat…' : 'Belum ada notifikasi ' + NOTIF_DAYS + ' hari terakhir.') + '</div>';
+  }
+  (function initNotif() {
+    var btn = $('notifBtn'), pop = $('notifPop');
+    function close() { pop.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = !pop.classList.contains('open');
+      if (!open) { close(); return; }
+      pop.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+      var items = notifItems();
+      // Tandai sudah dibaca (highlight "baru" tetap tampil sampai panel dibuka lagi).
+      if (items.length) { try { localStorage.setItem(NOTIF_SEEN_KEY, String(items[0].ts)); } catch (_) {} }
+      $('notifBadge').hidden = true;
+    });
+    document.addEventListener('click', function (e) { if (!pop.contains(e.target) && e.target !== btn) { if (pop.classList.contains('open')) { close(); renderNotif(); } } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('open')) { close(); renderNotif(); btn.focus(); } });
+  })();
+  get('/tracker-releases.json').then(function (t) { NOTIF.tracker = notifFromTracker(t); })
+    .catch(function () { NOTIF.tracker = []; }).then(renderNotif);
+
   get('/data.json').then(function (d) {
     DATA = d;
     stocks = d.stock_list || [];
+    try { NOTIF.consensus = notifFromConsensus(d.consensus_slim); } catch (_) { NOTIF.consensus = []; }
+    renderNotif();
     var live = d.live || {}, up5 = 0;
     Object.keys(live).forEach(function (k) { if (k !== 'IHSG' && live[k] && +live[k].change_pct > 0.05) up5++; });
     var f = ihsgFrac();
@@ -1116,13 +1222,18 @@ body.hub-lock{overflow:hidden}
       setRangeLabel(currentRange);
       drawChart();
     });
-  }).catch(function (e) { showErr('Data pasar gagal dimuat (' + e.message + ').'); });
+  }).catch(function (e) {
+    if (NOTIF.consensus === null) { NOTIF.consensus = []; renderNotif(); }
+    showErr('Data pasar gagal dimuat (' + e.message + ').');
+  });
 
   get('/valuation/index.json').then(function (v) {
     var list = v.stocks || v.list || [];
+    NOTIF.val = notifFromValuation(list);
+    renderNotif();
     var n = list.filter(function (s) { return s.applicable && +s.potential_pct > 20; }).length;
     if (n) { badges.valuasi = { t: n + ' upside' }; renderQuick(); }
-  }).catch(function () { /* lencana opsional */ });
+  }).catch(function () { if (NOTIF.val === null) { NOTIF.val = []; renderNotif(); } });
 
   get('/headlines.json').then(function (n) { NEWS = n; syncSources((n && n.items) || []); renderNews(); })
     .catch(function () { $('news').innerHTML = '<div class="neu" style="font-size:12px">Berita gagal dimuat.</div>'; });

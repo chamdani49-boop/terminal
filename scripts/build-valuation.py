@@ -1240,6 +1240,13 @@ def main():
             'potential_pct': fy.get('potential_pct'),
             'last_price': v.get('last_price'),
         })
+        # Laporan keuangan terbaru dari R2 + jam diambil (untuk lonceng notifikasi di Home).
+        ov = r2_used.get(code)
+        if ov and ov.get('latest'):
+            scraped = max((str(d.get('scraped') or '') for d in r2_docs.get(code) or []), default='')
+            index_stocks[-1]['fin_latest'] = ov['latest']
+            if scraped:
+                index_stocks[-1]['fin_at'] = scraped
 
     index_payload = {
         'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
