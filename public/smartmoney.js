@@ -4703,7 +4703,21 @@
     setSub('screener', true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  window.SmartMoney = { open: open, restore: restore, openScreening: openScreening };
+  // Buka sub-halaman Smart Money langsung (Broker Activity / Insider / Kepemilikan / Screener / StockPro).
+  // Dipakai acct-nav.js untuk tautan dari Home (#go=smartmoney/<label>). view 'stk' = StockPro.
+  // Logika kunci akses sama dengan klik di bilah samping.
+  function openSub(sub, view) {
+    if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
+    if (sub === 'screener' && !smmFull()) {
+      if (smmLocked(view === 'stk' ? 'stockpro' : 'screener')) return;
+    }
+    if (typeof window.showPage === 'function') window.showPage('smartmoney');
+    open(true);
+    if (sub === 'screener') window.__smmScrPending = { view: view || null };
+    if (sub) setSub(sub, true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.SmartMoney = { open: open, restore: restore, openScreening: openScreening, openSub: openSub };
 
   // Tunggu hasil /api/me (window.__ES_IS_ADMIN & window.__ES_SMM di-set oleh _ensureAccess).
   // Menu tampil untuk admin, atau user yang diizinkan (switch Smart Money di panel admin).

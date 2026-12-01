@@ -233,6 +233,17 @@
       })();
       return;
     }
+    // Smart Money › sub-halaman (tautan dari bilah samping Home): #go=smartmoney/<label>
+    var SMM_SUBS = { 'Broker Activity': ['broker'], 'Insider': ['insider'], 'Kepemilikan': ['holder'], 'Screener': ['screener'], 'StockPro': ['screener', 'stk'] };
+    if (page === 'smartmoney' && SMM_SUBS[subLabel]) {
+      (function waitSmm() {
+        var sm = window.SmartMoney;
+        // tunggu menu Smart Money disuntik (setelah /api/me) supaya status akses sudah diketahui
+        if (sm && typeof sm.openSub === 'function' && document.getElementById('page-smartmoney')) { sm.openSub(SMM_SUBS[subLabel][0], SMM_SUBS[subLabel][1]); return; }
+        if (tries++ < 75) setTimeout(waitSmm, 200);
+      })();
+      return;
+    }
     (function wait() {
       var tab = navTabFor(page);
       var appReady = typeof window.showPage === 'function' && !!tab;

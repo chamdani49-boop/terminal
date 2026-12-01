@@ -237,6 +237,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .acct-nav-group.open .acct-nav-subs{display:flex}
 .acct-nav-sub{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--bg2);color:var(--text2);font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:normal;text-align:left;width:100%;transition:background .15s,border-color .15s,color .15s}
 .acct-nav-sub:hover{border-color:var(--accent);color:var(--accent)}
+a.acct-nav-sub{display:block;text-decoration:none;box-sizing:border-box}
+a.acct-nav-page{text-decoration:none}
+.acct-lock{font-size:.85em;opacity:.8}
+.acct-help{margin-left:auto;align-self:flex-start;flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s}
+.acct-help:hover{border-color:var(--accent);color:var(--accent)}
+.acct-helpbox{margin:0 0 8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);font-size:11.5px;line-height:1.5}
+.acct-helpbox b{color:var(--accent)}
+.acct-helpbox[hidden]{display:none}
 @media(max-width:640px){
   /* Sisakan ruang untuk bottom-nav fixed di HP */
   .acct-menu{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
@@ -394,14 +402,37 @@ body.hub-lock{overflow:hidden}
           <div class="acct-id">
             <div class="acct-name" id="acctName">—</div>
             <div class="acct-email" id="acctEmail">—</div>
+            <button type="button" class="acct-ref-copy" id="acctRefCopy">🔗 Salin link referral</button>
+            <div class="acct-ref-note" id="acctRefNote">+3 hari akses Tracker per teman baru.</div>
           </div>
+          <button type="button" class="acct-help" id="acctHelp" aria-label="Panduan menu sesuai gaya" aria-expanded="false" title="Menu sesuai tujuan (invest / swing / trading)">?</button>
+        </div>
+        <div class="acct-helpbox" id="acctHelpBox" hidden>
+          <b>Menu sesuai tujuanmu</b>
+          Investasi (jangka panjang): menu <b>Valuasi</b>.<br>Swing (jangka menengah): menu <b>Dashboard</b>.<br>Trading (jangka pendek): menu <b>Tracker</b>.
         </div>
         <div class="acct-info">
           <div class="acct-row"><span class="acct-label">Status</span><span class="acct-val" id="acctStatus">—</span></div>
+          <div class="acct-row" id="acctRefRow" style="display:none"><span class="acct-label">Ajak teman</span><span class="acct-val" id="acctRef">—</span></div>
           <div class="acct-row"><span class="acct-label">Paket</span><span class="acct-val" id="acctPlan">—</span></div>
           <div class="acct-row" id="acctExpiryRow"><span class="acct-label">Masa aktif s/d</span><span class="acct-val" id="acctExpiry">—</span></div>
         </div>
-        <div class="acct-nav" id="acctNav"></div>
+        <div class="acct-nav" id="acctNav" aria-label="Menu navigasi"></div>
+        <div class="acct-social" aria-label="Media sosial Economstock">
+        <a class="acct-social-link" href="https://t.me/RUANGINVESTOR" target="_blank" rel="noopener noreferrer" aria-label="Telegram Economstock" title="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.2 18.5 20c-.25 1.2-.92 1.5-1.87.94l-5.16-3.8-2.49 2.4c-.28.28-.52.52-1.07.52l.38-5.26 9.57-8.64c.42-.38-.09-.59-.65-.21L5.38 13.3.27 11.7c-1.11-.35-1.13-1.11.23-1.62L20.47 2.3c.93-.35 1.75.21 1.33.9Z"/></svg>
+        </a>
+        <a class="acct-social-link" href="https://www.youtube.com/@economstock.official" target="_blank" rel="noopener noreferrer" aria-label="YouTube Economstock" title="YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.55 3.5 12 3.5 12 3.5s-7.55 0-9.4.58A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12C4.45 20.5 12 20.5 12 20.5s7.55 0 9.4-.58a3 3 0 0 0 2.1-2.12A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8ZM9.6 15.5v-7l6 3.5-6 3.5Z"/></svg>
+        </a>
+        <a class="acct-social-link" href="https://www.threads.com/@economistock" target="_blank" rel="noopener noreferrer" aria-label="Threads Economstock" title="Threads">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 2C6.5 2 3.1 5.55 3.1 11.5c0 6.7 3.25 10.5 9.1 10.5 4.95 0 8.7-2.55 8.7-6.75 0-3.24-2.02-5.31-5.37-5.84-.2-1.3-1.14-2.05-2.55-2.05-1.56 0-2.55.78-2.97 2.35l2.1.5c.12-.53.39-.82.82-.82.45 0 .7.28.82.8-1.14.02-2.1.13-2.88.35-1.9.53-2.85 1.65-2.85 3.34 0 2.1 1.65 3.45 4.2 3.45 2.72 0 4.35-1.32 4.58-3.7 1.08.65 1.55 1.57 1.55 2.8 0 2.77-2.72 4.43-6.2 4.43-4.62 0-6.9-2.78-6.9-8.43 0-4.7 2.36-7.2 6.82-7.2 3.33 0 5.5 1.4 6.55 4.2l2.02-.76C19.45 4.15 16.55 2 12.03 2Zm-.2 13.3c-1.28 0-2.05-.48-2.05-1.27 0-.68.42-1.1 1.28-1.34.72-.2 1.62-.28 2.72-.27.03 1.9-.62 2.88-1.95 2.88Z"/></svg>
+        </a>
+        <a class="acct-social-link" href="https://www.tiktok.com/@economstock.com?_r=1&amp;_t=ZS-93EAoAIZYwh" target="_blank" rel="noopener noreferrer" aria-label="TikTok Economstock" title="TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a5.9 5.9 0 0 1-3.5-1.15v7.6a5.45 5.45 0 1 1-4.7-5.4v2.8a2.7 2.7 0 1 0 1.98 2.6V2h2.72a5.9 5.9 0 0 0 3.5 3.4v1.7Z"/></svg>
+        </a>
+        </div>
+        <a class="acct-action" id="acctAdminLink" href="/admin" style="display:none">⚙️ Dashboard Admin</a>
         <a class="acct-action" href="/billing">↻ Perpanjang / Billing</a>
         <a class="acct-action danger" href="/api/auth/logout">⎋ Logout</a>
       </div>
@@ -1043,9 +1074,99 @@ body.hub-lock{overflow:hidden}
 
   // ───────────── Akun (data dari /api/me, seperti di dashboard) ─────────────
   var acctWrap = $('acctWrap'), acctMenu = $('acctMenu'), acctBtn = $('acctBtn');
-  $('acctNav').innerHTML = MENU.map(function (m) {
-    return '<div class="acct-nav-group"><a class="acct-nav-page" href="' + esc(href(m.go)) + '"><span class="acct-nav-ico" aria-hidden="true">' + m.ico + '</span>' + esc(m.label) + '</a></div>';
-  }).join('');
+  // Menu bilah samping: sama dengan menu avatar di terminal (public/acct-nav.js + smartmoney.js).
+  // Label sub-menu HARUS sama persis dengan acct-nav.js karena dipakai sebagai tautan dalam /dashboard#go=<halaman>/<label>.
+  var NAV = [
+    { key: 'pasar', label: 'Pasar Live', ico: '📡', subs: ['Market Chart', 'Heatmap Sektor', 'Seasonality', 'Headlines'] },
+    { key: 'dashboard', label: 'Dashboard', ico: '📊', subs: ['Statistik Deskriptif', 'Grafik Harga', 'Rekomendasi Analis', 'Price Target', 'Consensus Analyst', 'Watchlist', 'Simulasi Investasi'] },
+    { key: 'valuasi', label: 'Valuasi', ico: '💎', subs: ['Ringkasan', 'Fundamental', 'Dividen', 'Perbandingan'] },
+    { key: 'consensus', label: 'Consensus', ico: '🔍', subs: ['Overview', 'Per Saham', 'Per Firm'] },
+    { key: 'tracker', label: 'Tracker', ico: '📈', subs: ['Overview', 'Live', 'Analisis', 'Analis', 'Performa'] },
+    { key: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Kepemilikan'] },
+    { key: 'screener', label: 'Screener', ico: '🔎', go: 'smartmoney/Screener', pro: true },
+    { key: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro', pro: true }
+  ];
+  var NAV_OPEN_KEY = 'es_nav_open';   // dipakai bersama terminal
+  function navOpenState() { try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function renderNav() {
+    var st = navOpenState();
+    var html = '<div class="acct-nav-title">Menu</div>' +
+      '<div class="acct-nav-group is-active" data-home="1"><button type="button" class="acct-nav-page" data-home-go="1"><span class="acct-nav-ico" aria-hidden="true">🏠</span>Home (beta)</button></div>';
+    NAV.forEach(function (g) {
+      var lock = g.pro ? ' <span class="acct-lock" data-pro-lock hidden>🔒</span>' : '';
+      if (!g.subs) {
+        html += '<div class="acct-nav-group" data-page="' + esc(g.key) + '"><a class="acct-nav-page" href="' + esc(href(g.go)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a></div>';
+        return;
+      }
+      var open = !!st[g.key];
+      html += '<div class="acct-nav-group' + (open ? ' open' : '') + '" data-page="' + esc(g.key) + '"><div class="acct-nav-head">' +
+        '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + '</a>' +
+        '<button type="button" class="acct-nav-tgl" data-tgl="' + esc(g.key) + '" aria-expanded="' + open + '" aria-label="Tampilkan/sembunyikan sub-menu ' + esc(g.label) + '" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button>' +
+        '</div><div class="acct-nav-subs">' +
+        g.subs.map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
+        '</div></div>';
+    });
+    $('acctNav').innerHTML = html;
+  }
+  renderNav();
+  $('acctNav').addEventListener('click', function (e) {
+    var t = e.target.closest('button[data-tgl]');
+    if (t) {
+      e.preventDefault(); e.stopPropagation();
+      var grp = t.closest('.acct-nav-group'), open = !grp.classList.contains('open');
+      grp.classList.toggle('open', open);
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var st = navOpenState(); st[t.getAttribute('data-tgl')] = open;
+      try { localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(st)); } catch (err) {}
+      return;
+    }
+    if (e.target.closest('button[data-home-go]')) {   // sudah di Home: tutup menu, kembali ke atas
+      e.preventDefault(); e.stopPropagation();
+      closeAcct(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  // Tombol "?" (panduan menu sesuai gaya)
+  $('acctHelp').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var box = $('acctHelpBox'); box.hidden = !box.hidden;
+    this.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+  });
+  // Referral: salin link + statistik (sumber /api/referral, sama dengan terminal)
+  var refLink = null;
+  $('acctRefCopy').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!refLink) return;
+    var btn = this, old = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', old);
+    function done(ok) {
+      if (!ok) { try { window.prompt('Salin manual:', refLink); } catch (err) {} return; }
+      btn.textContent = '✓ Tersalin!';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea'); ta.value = refLink; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+      } catch (err) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(refLink).then(function () { done(true); }, function () { done(legacy()); });
+    else done(legacy());
+  });
+  function loadReferral() {
+    fetch('/api/referral', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var b = $('acctRefCopy'), n = $('acctRefNote');
+      if (j && j.authenticated && j.enabled !== false && j.link) {
+        refLink = j.link; b.classList.add('show');
+        n.textContent = '+' + (j.per || 3) + ' hari akses Tracker per teman baru.'; n.classList.add('show');
+      } else { refLink = null; b.classList.remove('show'); n.classList.remove('show'); }
+      if (j && j.authenticated) {
+        $('acctRef').textContent = (j.count || 0) + ' orang · ' + (j.days || 0) + ' hari Tracker';
+        $('acctRefRow').style.display = '';
+      }
+    }).catch(function () {});
+  }
   var PLAN = { '3bulan': '3 Bulan', '6bulan': '6 Bulan', 'tahunan': 'Tahunan' };
   function fmtExp(ts) {
     if (!ts) return '—';
@@ -1074,7 +1195,12 @@ body.hub-lock{overflow:hidden}
       $('acctPlan').textContent = sub ? (PLAN[sub.plan] || sub.plan || '—') : '—';
       $('acctExpiry').textContent = sub ? fmtExp(sub.expires_at) : '—';
     }
+    // Gembok pada Screener / StockPro bila akses penuh Smart Money belum ada (sama dengan terminal)
+    var full = !!p.is_admin || !!(p.smartmoney && p.smartmoney.full);
+    document.querySelectorAll('#acctNav [data-pro-lock]').forEach(function (el) { el.hidden = full; });
+    var adm = $('acctAdminLink'); if (adm) adm.style.display = p.is_admin ? 'block' : 'none';
     acctWrap.style.display = 'inline-block';
+    loadReferral();
   }
   function closeAcct() { acctMenu.classList.remove('open'); acctWrap.classList.remove('menu-open'); }
   fetch('/api/me', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(renderAccount).catch(function () {});
