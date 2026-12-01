@@ -156,9 +156,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .bottom-nav-item.active{color:var(--accent)}
 .bottom-nav-item.active .bn-icon{filter:drop-shadow(0 0 4px var(--accent))}
 @media (min-width:481px){.wrap{border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh}}
+
+/* ── Latar bergerak: aurora + grid terminal + garis harga live + partikel ──
+ * Lapisan tetap di belakang semua konten (pointer-events:none). Warna mengikuti
+ * token tema (--accent, --accent2, --accent3, --green, --red), ikut ganti tema.
+ * prefers-reduced-motion → gambar diam (tanpa animasi). */
+:root{--orb1:#a78bfa;--orb2:#60a5fa;--orb3:#f472b6;--orb-op:.38}
+[data-theme="dark"]{--orb1:#7c3aed;--orb2:#2563eb;--orb3:#c026d3;--orb-op:.42}
+.bg-live{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+.bg-live .orb{position:absolute;border-radius:50%;opacity:var(--orb-op);filter:blur(50px);will-change:transform;transition:opacity .4s ease}
+.bg-live .o1{width:70vmax;height:70vmax;left:-28vmax;top:-26vmax;background:radial-gradient(circle,var(--orb1) 0%,transparent 62%);animation:bgOrb1 28s ease-in-out infinite alternate}
+.bg-live .o2{width:60vmax;height:60vmax;right:-26vmax;top:22vh;background:radial-gradient(circle,var(--orb2) 0%,transparent 62%);animation:bgOrb2 34s ease-in-out infinite alternate}
+.bg-live .o3{width:55vmax;height:55vmax;left:-10vmax;bottom:-30vmax;background:radial-gradient(circle,var(--orb3) 0%,transparent 62%);animation:bgOrb3 40s ease-in-out infinite alternate}
+.bg-live canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes bgOrb1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(16vw,10vh,0) scale(1.12)}100%{transform:translate3d(6vw,22vh,0) scale(.95)}}
+@keyframes bgOrb2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18vw,-8vh,0) scale(1.1)}100%{transform:translate3d(-6vw,14vh,0) scale(1.18)}}
+@keyframes bgOrb3{0%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(20vw,-12vh,0) scale(.92)}100%{transform:translate3d(8vw,-4vh,0) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.bg-live .orb{animation:none}}
+/* Konten di atas latar; kartu & bilah sedikit tembus pandang (efek kaca) supaya latar terasa hidup. */
+.wrap{position:relative;z-index:1}
+.card{background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+.top-bar,.bottom-nav{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+.search .box{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.note{position:relative}
 </style>
 </head>
 <body>
+<div class="bg-live" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><canvas id="bgCanvas"></canvas></div>
 <div class="wrap">
   <header class="top-bar">
     <div class="logo">Economstock Terminal<small id="today">Pasar hari ini</small></div>
@@ -567,6 +591,172 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   get('/headlines.json').then(function (n) { NEWS = n; renderNews(); })
     .catch(function () { $('news').innerHTML = '<div class="neu" style="font-size:12px">Berita gagal dimuat.</div>'; });
+})();
+</script>
+<script>
+/* ───────────── Latar bergerak (canvas) ─────────────
+ * Grid terminal yang bergeser pelan, 3 garis harga "live" (random walk yang kembali ke
+ * rata-rata) dengan titik ujung berdenyut hijau/merah, dan partikel kecil yang naik.
+ * Hemat baterai: maks ±30 fps, berhenti saat tab tidak terlihat, DPR maks 2.
+ * prefers-reduced-motion → digambar sekali tanpa animasi. */
+(function () {
+  'use strict';
+  var cv = document.getElementById('bgCanvas');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var root = document.documentElement;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var STEP = 9, GRID = 44;
+  var W = 0, H = 0, lines = [], dots = [], C = null, raf = 0, last = 0, t0 = 0;
+
+  function cssVar(name, fb) {
+    var v = getComputedStyle(root).getPropertyValue(name).trim();
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : fb;
+  }
+  function rgba(hex, a) {
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function readTheme() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    C = {
+      a: [cssVar('--accent', '#6d28d9'), cssVar('--accent2', '#2563eb'), cssVar('--accent3', '#db2777')],
+      up: cssVar('--green', '#059669'), dn: cssVar('--red', '#e11d48'),
+      line: dark ? 0.55 : 0.34, glow: dark ? 0.14 : 0.08, fill: dark ? 0.11 : 0.07,
+      grid: dark ? 0.07 : 0.06, dot: dark ? 0.6 : 0.4
+    };
+  }
+
+  // Random walk yang ditarik kembali ke garis dasar, supaya garis tidak keluar layar.
+  function nextY(L, y) { return y + (Math.random() - 0.5) * L.amp * 0.42 + (L.base - y) * 0.07; }
+  var SPEC = [
+    { by: 0.22, head: 0.80, sp: 15, c: 0 },
+    { by: 0.55, head: 0.88, sp: 11, c: 1 },
+    { by: 0.83, head: 0.72, sp: 13, c: 2 }
+  ];
+  function buildLines() {
+    lines = SPEC.map(function (s) {
+      var L = { base: H * s.by, amp: Math.max(26, H * 0.06), sp: s.sp, c: s.c, off: 0, pts: [] };
+      var n = Math.max(8, Math.ceil(W * s.head / STEP) + 2), y = L.base;
+      for (var k = 0; k < n; k++) { y = nextY(L, y); L.pts.push(y); }
+      return L;
+    });
+  }
+  function buildDots() {
+    dots = [];
+    var n = Math.round(Math.max(14, Math.min(48, W * H / 15000)));
+    for (var i = 0; i < n; i++) {
+      dots.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 1.8,
+        vy: 6 + Math.random() * 16, vx: (Math.random() - 0.5) * 5, ph: Math.random() * 6.283, c: i % 3 });
+    }
+  }
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = window.innerWidth, h = window.innerHeight;
+    var rebuild = Math.abs(w - W) > 1 || Math.abs(h - H) > 140;   // bilah URL HP naik-turun → jangan acak ulang
+    W = w; H = h;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (rebuild || !lines.length) { buildLines(); buildDots(); }
+  }
+
+  function update(dt) {
+    var s = dt / 1000;
+    lines.forEach(function (L) {
+      L.off += L.sp * s;
+      while (L.off >= STEP) { L.off -= STEP; L.pts.shift(); L.pts.push(nextY(L, L.pts[L.pts.length - 1])); }
+    });
+    dots.forEach(function (d) {
+      d.y -= d.vy * s; d.x += d.vx * s;
+      if (d.y < -6) { d.y = H + 6; d.x = Math.random() * W; }
+      if (d.x < -6) d.x = W + 6; else if (d.x > W + 6) d.x = -6;
+    });
+  }
+  function trace(L) {
+    var p = L.pts, x0 = -L.off;
+    ctx.moveTo(x0, p[0]);
+    for (var k = 1; k < p.length; k++) {
+      var xa = x0 + (k - 1) * STEP;
+      ctx.quadraticCurveTo(xa, p[k - 1], xa + STEP / 2, (p[k - 1] + p[k]) / 2);
+    }
+    var xe = x0 + (p.length - 1) * STEP;
+    ctx.lineTo(xe, p[p.length - 1]);
+    return xe;
+  }
+  function drawLine(L, t) {
+    var col = C.a[L.c], p = L.pts, xe;
+    // area di bawah garis
+    ctx.beginPath(); xe = trace(L);
+    ctx.lineTo(xe, H); ctx.lineTo(-L.off, H); ctx.closePath();
+    var g = ctx.createLinearGradient(0, L.base - L.amp * 2, 0, Math.min(H, L.base + H * 0.25));
+    g.addColorStop(0, rgba(col, C.fill)); g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g; ctx.fill();
+    // garis: lapisan lebar (glow) + lapisan tipis
+    ctx.beginPath(); trace(L);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = rgba(col, C.glow); ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = rgba(col, C.line); ctx.lineWidth = 1.6; ctx.stroke();
+    // titik ujung live: hijau bila tick terakhir naik (y mengecil), merah bila turun
+    var ye = p[p.length - 1], upTick = ye <= p[p.length - 2];
+    var hc = upTick ? C.up : C.dn, ph = ((t / 1400) + L.c * 0.33) % 1;
+    ctx.beginPath(); ctx.arc(xe, ye, 3 + ph * 11, 0, 6.283);
+    ctx.fillStyle = rgba(hc, 0.32 * (1 - ph)); ctx.fill();
+    ctx.beginPath(); ctx.arc(xe, ye, 3, 0, 6.283);
+    ctx.fillStyle = rgba(hc, Math.min(1, C.line + 0.35)); ctx.fill();
+    // garis putus-putus harga terakhir sampai tepi kanan (gaya terminal)
+    ctx.beginPath(); ctx.setLineDash([3, 5]);
+    ctx.moveTo(xe + 8, ye); ctx.lineTo(W, ye);
+    ctx.strokeStyle = rgba(hc, C.line * 0.55); ctx.lineWidth = 1; ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    // grid terminal, ikut bergeser bersama garis harga
+    var go = ((t / 1000) * 12) % GRID, x, y;
+    ctx.beginPath();
+    for (x = GRID - go; x < W; x += GRID) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); }
+    for (y = GRID; y < H; y += GRID) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+    ctx.strokeStyle = rgba(C.a[0], C.grid); ctx.lineWidth = 1; ctx.stroke();
+    for (var i = 0; i < lines.length; i++) drawLine(lines[i], t);
+    for (var j = 0; j < dots.length; j++) {
+      var d = dots[j], tw = 0.45 + 0.55 * Math.sin(t / 900 + d.ph);
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283);
+      ctx.fillStyle = rgba(C.a[d.c], C.dot * Math.max(0.15, tw)); ctx.fill();
+    }
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    var dt = now - last;
+    if (dt < 33) return;           // ±30 fps
+    last = now;
+    update(Math.min(dt, 100));     // setelah jeda panjang, jangan melompat jauh
+    draw(now - t0);
+  }
+  function start() {
+    if (reduce || raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+  readTheme();
+  resize();
+  t0 = performance.now();
+  draw(0);
+  start();
+
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { resize(); draw(performance.now() - t0); }, 150);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+  // Tombol tema mengubah atribut data-theme → baca ulang warna.
+  new MutationObserver(function () { readTheme(); draw(performance.now() - t0); })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 </script>
 </body>
