@@ -6220,6 +6220,15 @@ body.is-mobile-device.force-desktop .pl-col-main{
 (function(){
   var el = document.getElementById('es-splash');
   if (!el) return;
+  // Datang dari halaman Home (public/home.html) → tanpa splash. Penanda dibaca sekali dan
+  // kedaluwarsa setelah 15 dtk, supaya buka dashboard langsung nanti tetap memakai splash.
+  var fromHome = false;
+  try {
+    var t = parseInt(sessionStorage.getItem('es_from_home') || '0', 10);
+    sessionStorage.removeItem('es_from_home');
+    fromHome = t > 0 && Date.now() - t < 15000;
+  } catch (e) {}
+  if (fromHome) { el.parentNode && el.parentNode.removeChild(el); return; }
   var startedAt = Date.now();
   var faded = false, removed = false;
   function fade(){ if (faded) return; faded = true; el.classList.add('hide'); }

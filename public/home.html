@@ -529,15 +529,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   }
   $('q').addEventListener('input', function () { search(this.value); });
   $('q').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { var b = $('drop').querySelector('button'); if (b) location.href = b.getAttribute('data-u'); }
+    if (e.key === 'Enter') { var b = $('drop').querySelector('button'); if (b) { markFromHome(); location.href = b.getAttribute('data-u'); } }
     if (e.key === 'Escape') { $('drop').classList.remove('open'); this.blur(); }
   });
   $('drop').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-u]');
-    if (b) location.href = b.getAttribute('data-u');
+    if (b) { markFromHome(); location.href = b.getAttribute('data-u'); }
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('.search')) $('drop').classList.remove('open'); });
   $('reload').addEventListener('click', function () { location.reload(); });
+
+  // Tanda "datang dari Home" supaya splash loading di dashboard dilewati (lihat index.html).
+  function markFromHome() { try { sessionStorage.setItem('es_from_home', String(Date.now())); } catch (e) {} }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="/dashboard"]');
+    if (a) markFromHome();
+  });
 
   // ───────────── Data ─────────────
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
