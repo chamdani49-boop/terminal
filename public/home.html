@@ -1460,7 +1460,7 @@ body.hub-lock{overflow:hidden}
   // keuangan baru (home-notif.json, ringkasan tanpa angka berbayar, dibangun scripts/build-home-notif.js),
   // insider (/api/smartmoney/insider-recent, hanya bila akun punya akses Smart Money).
   var NOTIF = { tracker: null, consensus: null, val: null, insider: null };
-  var NOTIF_DAYS = 14, NOTIF_MAX = 50, NOTIF_SEEN_KEY = 'es_notif_seen';
+  var NOTIF_DAYS = 14, NOTIF_PER_SRC = 15, NOTIF_MAX = 60, NOTIF_SEEN_KEY = 'es_notif_seen';
   function notifCutoff() { return Date.now() - NOTIF_DAYS * 86400000; }
   function wibDate(iso) { return new Date(iso + 'T00:00:00+07:00').getTime(); }
   function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
@@ -1506,12 +1506,18 @@ body.hub-lock{overflow:hidden}
     try { return new Date(n.ts).toLocaleString('id-ID', o) + (n.hasTime ? ' WIB' : ''); } catch (_) { return ''; }
   }
   function notifSeen() { try { return +localStorage.getItem(NOTIF_SEEN_KEY) || 0; } catch (_) { return 0; } }
+  // Tiap sumber (stockpick, consensus, laporan keuangan, insider) dibatasi NOTIF_PER_SRC item
+  // terbaru sebelum digabung. Tanpa kuota ini, rilis stockpick (ber-jam, jumlahnya banyak)
+  // memenuhi semua slot dan consensus/insider (hanya tanggal) tidak pernah tampil.
   function notifItems() {
-    var cut = notifCutoff();
-    return [].concat(NOTIF.tracker || [], NOTIF.consensus || [], NOTIF.val || [], NOTIF.insider || [])
-      .filter(function (n) { return isFinite(n.ts) && n.ts >= cut; })
-      .sort(function (a, b) { return b.ts - a.ts; })
-      .slice(0, NOTIF_MAX);
+    var cut = notifCutoff(), out = [];
+    [NOTIF.tracker, NOTIF.consensus, NOTIF.val, NOTIF.insider].forEach(function (list) {
+      out = out.concat((list || [])
+        .filter(function (n) { return isFinite(n.ts) && n.ts >= cut; })
+        .sort(function (a, b) { return b.ts - a.ts; })
+        .slice(0, NOTIF_PER_SRC));
+    });
+    return out.sort(function (a, b) { return b.ts - a.ts; }).slice(0, NOTIF_MAX);
   }
   function renderNotif() {
     var items = notifItems(), seen = notifSeen();
