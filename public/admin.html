@@ -189,6 +189,12 @@ tbody tr:hover{background:var(--bg2)}
 .switch input:checked + .slider:before{transform:translateX(22px);background:#fff}
 .feat-state{font-size:11px;font-weight:700;color:var(--text3);min-width:64px;text-align:right}
 .bill-body{margin-top:16px}
+/* Tab halaman admin */
+.adm-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:20px}
+.adm-tab{flex:1;border:0;background:transparent;color:var(--text2);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;border-radius:9px;cursor:pointer}
+.adm-tab:hover{color:var(--text)}
+.adm-tab.active{background:var(--grad,var(--accent));color:#fff}
+.adm-pane[hidden]{display:none}
 /* Penyedia pembayaran (sakelar Mayar / Lynk.id) + antrean pencocokan */
 .pay-switch{display:inline-flex;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin:2px 0 12px}
 .pay-opt{border:0;background:none;color:var(--text2);font-family:inherit;font-size:14px;font-weight:700;padding:10px 24px;border-radius:999px;cursor:pointer;transition:.15s}
@@ -326,6 +332,13 @@ table.ut{min-width:0;table-layout:auto}
   <h1 class="page-title">Dashboard Admin</h1>
   <p class="page-sub">Kelola pengguna &amp; status langganan Economstock Terminal.</p>
 
+  <!-- TAB HALAMAN ADMIN: Kelola (user & keamanan) | Pengaturan (pembayaran s/d banner) -->
+  <nav class="adm-tabs" role="tablist" aria-label="Halaman admin">
+    <button type="button" class="adm-tab active" role="tab" id="admTabMain" aria-controls="admPaneMain" aria-selected="true" data-pane="main">👥 Kelola</button>
+    <button type="button" class="adm-tab" role="tab" id="admTabSet" aria-controls="admPaneSet" aria-selected="false" data-pane="set">⚙ Pengaturan</button>
+  </nav>
+
+  <div class="adm-pane" id="admPaneMain" role="tabpanel" aria-labelledby="admTabMain">
   <!-- RINGKASAN -->
   <section class="stats">
     <div class="stat"><div class="lbl">👥 Total User</div><div class="val mono" id="stTotal">0</div></div>
@@ -349,6 +362,117 @@ table.ut{min-width:0;table-layout:auto}
     <div class="usage-note" id="usageNote">Memuat data penggunaan…</div>
   </section>
 
+  <!-- ANTI-ABUSE / AKTIVITAS MENCURIGAKAN -->
+  <section class="bill-card" id="abuseCard" style="display:none">
+    <div class="bill-head" id="abuseHead">
+      <div class="usage-title">🛡️ Aktivitas Mencurigakan <span class="plan-badge" id="abuseBadge">rate limit</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="bill-toggle" id="abuseGuideBtn" type="button">📋 Panduan tugas</button>
+        <button class="bill-toggle" id="abuseToggle" type="button">Sembunyikan ▲</button>
+      </div>
+    </div>
+    <div class="bill-body" id="abuseBody">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="font-size:12.5px" id="tgStatus">Notifikasi Telegram: <b>—</b></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="bill-msg" id="tgMsg"></span>
+          <button class="bill-toggle" id="tgTestBtn" type="button">📨 Test Telegram</button>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:14px">
+        Permintaan data yang melebihi batas (rate limit) otomatis ditolak (429) &amp; dicatat di sini untuk
+        <b>review manual</b>. Kalau ada user yang jelas men-scrape, kamu bisa <b>Suspend</b> dari tabel user di bawah.
+      </p>
+      <div id="abuseSummaryWrap" style="margin-bottom:16px">
+        <div class="usage-lbl" style="margin-bottom:8px">Top 24 jam terakhir</div>
+        <div class="table-card"><div class="table-scroll abuse-scroll">
+          <table style="min-width:520px"><thead><tr>
+            <th>User</th><th>Jumlah flag</th><th>IP unik</th><th>Terakhir</th>
+          </tr></thead><tbody id="abuseSummary"></tbody></table>
+        </div></div>
+      </div>
+      <div id="abuseDevicesWrap" style="margin-bottom:16px">
+        <div class="usage-lbl" style="margin-bottom:8px">🌐 Indikasi akun dibagi — banyak IP/negara (24 jam)</div>
+        <div class="table-card"><div class="table-scroll abuse-scroll">
+          <table style="min-width:520px"><thead><tr>
+            <th>User</th><th>IP unik</th><th>Negara</th><th>Terakhir</th>
+          </tr></thead><tbody id="abuseDevices"></tbody></table>
+        </div></div>
+      </div>
+      <div class="usage-lbl" style="margin-bottom:8px">Flag terbaru</div>
+      <div class="table-card"><div class="table-scroll abuse-scroll">
+        <table style="min-width:640px"><thead><tr>
+          <th>Waktu</th><th>User</th><th>IP</th><th>Negara</th><th>Tipe</th><th>Detail</th>
+        </tr></thead><tbody id="abuseFlags"></tbody></table>
+      </div></div>
+      <div class="empty" id="abuseEmpty" style="display:none">Belum ada aktivitas mencurigakan. 👍</div>
+    </div>
+  </section>
+
+  <!-- DATA REFERRAL (ajak teman) — read-only, default hidden, tepat di atas user list -->
+  <section class="bill-card" id="refCard">
+    <div class="bill-head" id="refHead">
+      <div class="usage-title">👥 Data Referral (Ajak Teman) <span class="plan-badge" id="refBadge">—</span></div>
+      <button class="bill-toggle" id="refToggle" type="button">Tampilkan ▼</button>
+    </div>
+    <div class="bill-body collapsed" id="refBody">
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:14px">
+        Rekap siapa mengajak siapa. <b>Klik baris pengajak</b> untuk melihat rincian nama yang diajak &amp; status langganannya.
+        Kolom <b>Berlangganan</b> = jumlah yang diajak yang sudah pernah membayar. Bonus masa aktif diatur <b>manual</b> lewat tabel user di bawah.
+      </p>
+      <div class="table-card"><div class="table-scroll">
+        <table style="min-width:560px">
+          <thead><tr>
+            <th>Pengajak</th><th>Kode</th><th style="text-align:right">Diajak</th><th style="text-align:right">Berlangganan</th>
+          </tr></thead>
+          <tbody id="refRows"></tbody>
+        </table>
+      </div></div>
+      <div class="empty" id="refEmpty" style="display:none">Belum ada data referral.</div>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search"><span class="ico">🔍</span><input id="searchInp" type="text" placeholder="Cari email, nama, atau WhatsApp…"></div>
+    <select class="filter" id="filterSel">
+      <option value="all">Semua status</option>
+      <option value="aktif">Aktif</option>
+      <option value="expired">Kedaluwarsa</option>
+      <option value="suspended">Suspended</option>
+    </select>
+    <select class="filter" id="activitySel" title="Saring berdasarkan aktivitas terakhir buka">
+      <option value="all">Semua aktivitas</option>
+      <option value="never">Belum pernah buka</option>
+      <option value="30">Tidak buka &gt; 30 hari</option>
+      <option value="90">Tidak buka &gt; 90 hari</option>
+      <option value="180">Tidak buka &gt; 180 hari</option>
+    </select>
+    <button class="btn-dl" id="dlBtn" type="button" title="Unduh daftar (sesuai filter) sebagai file Excel/CSV">⬇️ Download Excel</button>
+  </div>
+
+  <!-- TABEL -->
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="ut">
+        <thead>
+          <tr>
+            <th class="ut-no">No</th><th>User</th><th>Paket · Berakhir</th><th>Status · Terakhir aktif</th><th class="ut-act">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyMsg">Tidak ada user yang cocok dengan pencarian.</div>
+    <div class="pager" id="pager" style="display:none"></div>
+  </div>
+
+  <div class="demo-note" id="demoNote">
+    ⚠️ <b>Mode demo (data dummy).</b> Tabel ini menampilkan contoh data. Setelah database (Cloudflare D1) &amp; autentikasi diaktifkan, data user asli akan tampil di sini, dan tombol aksi (edit / perpanjang / suspend / hapus) akan terhubung ke backend.
+  </div>
+  </div>
+
+  <div class="adm-pane" id="admPaneSet" role="tabpanel" aria-labelledby="admTabSet" hidden>
   <!-- PENYEDIA PEMBAYARAN (sakelar Mayar / Lynk.id) -->
   <section class="bill-card" id="payCard" style="display:none">
     <div class="bill-head" id="payHead">
@@ -561,113 +685,6 @@ table.ut{min-width:0;table-layout:auto}
     </div>
   </section>
 
-  <!-- ANTI-ABUSE / AKTIVITAS MENCURIGAKAN -->
-  <section class="bill-card" id="abuseCard" style="display:none">
-    <div class="bill-head" id="abuseHead">
-      <div class="usage-title">🛡️ Aktivitas Mencurigakan <span class="plan-badge" id="abuseBadge">rate limit</span></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="bill-toggle" id="abuseGuideBtn" type="button">📋 Panduan tugas</button>
-        <button class="bill-toggle" id="abuseToggle" type="button">Sembunyikan ▲</button>
-      </div>
-    </div>
-    <div class="bill-body" id="abuseBody">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <div style="font-size:12.5px" id="tgStatus">Notifikasi Telegram: <b>—</b></div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <span class="bill-msg" id="tgMsg"></span>
-          <button class="bill-toggle" id="tgTestBtn" type="button">📨 Test Telegram</button>
-        </div>
-      </div>
-      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:14px">
-        Permintaan data yang melebihi batas (rate limit) otomatis ditolak (429) &amp; dicatat di sini untuk
-        <b>review manual</b>. Kalau ada user yang jelas men-scrape, kamu bisa <b>Suspend</b> dari tabel user di bawah.
-      </p>
-      <div id="abuseSummaryWrap" style="margin-bottom:16px">
-        <div class="usage-lbl" style="margin-bottom:8px">Top 24 jam terakhir</div>
-        <div class="table-card"><div class="table-scroll abuse-scroll">
-          <table style="min-width:520px"><thead><tr>
-            <th>User</th><th>Jumlah flag</th><th>IP unik</th><th>Terakhir</th>
-          </tr></thead><tbody id="abuseSummary"></tbody></table>
-        </div></div>
-      </div>
-      <div id="abuseDevicesWrap" style="margin-bottom:16px">
-        <div class="usage-lbl" style="margin-bottom:8px">🌐 Indikasi akun dibagi — banyak IP/negara (24 jam)</div>
-        <div class="table-card"><div class="table-scroll abuse-scroll">
-          <table style="min-width:520px"><thead><tr>
-            <th>User</th><th>IP unik</th><th>Negara</th><th>Terakhir</th>
-          </tr></thead><tbody id="abuseDevices"></tbody></table>
-        </div></div>
-      </div>
-      <div class="usage-lbl" style="margin-bottom:8px">Flag terbaru</div>
-      <div class="table-card"><div class="table-scroll abuse-scroll">
-        <table style="min-width:640px"><thead><tr>
-          <th>Waktu</th><th>User</th><th>IP</th><th>Negara</th><th>Tipe</th><th>Detail</th>
-        </tr></thead><tbody id="abuseFlags"></tbody></table>
-      </div></div>
-      <div class="empty" id="abuseEmpty" style="display:none">Belum ada aktivitas mencurigakan. 👍</div>
-    </div>
-  </section>
-
-  <!-- DATA REFERRAL (ajak teman) — read-only, default hidden, tepat di atas user list -->
-  <section class="bill-card" id="refCard">
-    <div class="bill-head" id="refHead">
-      <div class="usage-title">👥 Data Referral (Ajak Teman) <span class="plan-badge" id="refBadge">—</span></div>
-      <button class="bill-toggle" id="refToggle" type="button">Tampilkan ▼</button>
-    </div>
-    <div class="bill-body collapsed" id="refBody">
-      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:14px">
-        Rekap siapa mengajak siapa. <b>Klik baris pengajak</b> untuk melihat rincian nama yang diajak &amp; status langganannya.
-        Kolom <b>Berlangganan</b> = jumlah yang diajak yang sudah pernah membayar. Bonus masa aktif diatur <b>manual</b> lewat tabel user di bawah.
-      </p>
-      <div class="table-card"><div class="table-scroll">
-        <table style="min-width:560px">
-          <thead><tr>
-            <th>Pengajak</th><th>Kode</th><th style="text-align:right">Diajak</th><th style="text-align:right">Berlangganan</th>
-          </tr></thead>
-          <tbody id="refRows"></tbody>
-        </table>
-      </div></div>
-      <div class="empty" id="refEmpty" style="display:none">Belum ada data referral.</div>
-    </div>
-  </section>
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <div class="search"><span class="ico">🔍</span><input id="searchInp" type="text" placeholder="Cari email, nama, atau WhatsApp…"></div>
-    <select class="filter" id="filterSel">
-      <option value="all">Semua status</option>
-      <option value="aktif">Aktif</option>
-      <option value="expired">Kedaluwarsa</option>
-      <option value="suspended">Suspended</option>
-    </select>
-    <select class="filter" id="activitySel" title="Saring berdasarkan aktivitas terakhir buka">
-      <option value="all">Semua aktivitas</option>
-      <option value="never">Belum pernah buka</option>
-      <option value="30">Tidak buka &gt; 30 hari</option>
-      <option value="90">Tidak buka &gt; 90 hari</option>
-      <option value="180">Tidak buka &gt; 180 hari</option>
-    </select>
-    <button class="btn-dl" id="dlBtn" type="button" title="Unduh daftar (sesuai filter) sebagai file Excel/CSV">⬇️ Download Excel</button>
-  </div>
-
-  <!-- TABEL -->
-  <div class="table-card">
-    <div class="table-scroll">
-      <table class="ut">
-        <thead>
-          <tr>
-            <th class="ut-no">No</th><th>User</th><th>Paket · Berakhir</th><th>Status · Terakhir aktif</th><th class="ut-act">Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <div class="empty" id="emptyMsg">Tidak ada user yang cocok dengan pencarian.</div>
-    <div class="pager" id="pager" style="display:none"></div>
-  </div>
-
-  <div class="demo-note" id="demoNote">
-    ⚠️ <b>Mode demo (data dummy).</b> Tabel ini menampilkan contoh data. Setelah database (Cloudflare D1) &amp; autentikasi diaktifkan, data user asli akan tampil di sini, dan tombol aksi (edit / perpanjang / suspend / hapus) akan terhubung ke backend.
   </div>
 </main>
 
@@ -1777,6 +1794,20 @@ document.getElementById('tgTestBtn').addEventListener('click',async function(e){
 });
 
 loadAbuse();
+</script>
+<script>
+// Tab admin: Kelola | Pengaturan. Diingat lewat hash (#pengaturan) supaya refresh tetap di tab yang sama.
+(function(){
+  var tabs=document.querySelectorAll('.adm-tab');
+  function set(k,push){
+    for(var i=0;i<tabs.length;i++){ var on=tabs[i].getAttribute('data-pane')===k; tabs[i].classList.toggle('active',on); tabs[i].setAttribute('aria-selected',on?'true':'false'); }
+    document.getElementById('admPaneMain').hidden=k!=='main';
+    document.getElementById('admPaneSet').hidden=k!=='set';
+    if(push){ try{ history.replaceState(null,'',k==='set'?'#pengaturan':location.pathname+location.search); }catch(_){} }
+  }
+  for(var i=0;i<tabs.length;i++) tabs[i].addEventListener('click',function(){ set(this.getAttribute('data-pane'),true); });
+  set(location.hash==='#pengaturan'?'set':'main',false);
+})();
 </script>
 <script src="/refresh-btn.js?v=20261117" defer></script>
 <script src="/ad-popup.js" defer></script>
