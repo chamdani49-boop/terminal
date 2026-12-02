@@ -11,7 +11,11 @@
  *
  * Input : public/data.json, public/valuation/index.json
  * Output: public/home-notif.json
- *   { generated_at, days, consensus: [{ firm, date, tickers[] }], val: [{ code, fin_latest, fin_at }] }
+ *   { days, consensus: [{ firm, date, tickers[], at? }], val: [{ code, fin_latest, fin_at }] }
+ *   `at` = waktu (ISO) grup konsensus itu PERTAMA KALI terdeteksi di data.json, atau saat ada
+ *   saham baru masuk ke grup tsb, sama seperti laporan keuangan (fin_at). Waktu ini yang
+ *   dipakai notifikasi. Grup yang sudah ada saat fitur ini dipasang tidak diberi `at`
+ *   (Home memakai tanggalnya) supaya tidak muncul serentak sebagai "baru".
  *
  * File lama dipertahankan bila input tidak terbaca. Dijalankan oleh
  * .github/workflows/refresh-headlines.yml (tiap ~15 menit).
@@ -41,6 +45,15 @@ function main() {
     return;
   }
   const cut = Date.now() - DAYS * 86400000;
+  const nowIso = new Date().toISOString();
+
+  // File sebelumnya: ingat kapan tiap grup (sekuritas|tanggal) pertama kali terlihat.
+  const prevOut = readJson(OUT_PATH);
+  const havePrev = !!(prevOut && Array.isArray(prevOut.consensus));
+  const prevGroups = {};
+  if (havePrev) {
+    prevOut.consensus.forEach((g) => { if (g && g.firm && g.date) prevGroups[g.firm + '|' + g.date] = g; });
+  }
 
   const groups = {};
   Object.keys(data.consensus_slim).forEach((code) => {
@@ -51,6 +64,17 @@ function main() {
       const g = groups[k] || (groups[k] = { firm: r.firm, date: r.date, tickers: [] });
       if (g.tickers.indexOf(code) < 0) g.tickers.push(code);
     });
+  });
+  Object.keys(groups).forEach((k) => {
+    const g = groups[k], pg = prevGroups[k];
+    if (pg) {
+      // Sudah dikenal: pertahankan `at`; bila ada saham baru di grup ini, waktunya = sekarang.
+      const grew = g.tickers.some((t) => (pg.tickers || []).indexOf(t) < 0);
+      if (grew) g.at = nowIso; else if (pg.at) g.at = pg.at;
+    } else if (havePrev) {
+      g.at = nowIso;   // grup benar-benar baru: waktu pertama muncul
+    }
+    // Tanpa file sebelumnya (run pertama): tidak ada `at`, agar semua grup tidak jadi "baru" sekaligus.
   });
   const consensus = Object.keys(groups).map((k) => groups[k])
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.firm.localeCompare(b.firm)))

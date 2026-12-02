@@ -1473,7 +1473,9 @@ body.hub-lock{overflow:hidden}
   function notifFromConsensus(list) {
     var cut = notifCutoff();
     return (list || []).filter(function (g) { return g && g.firm && g.tickers && g.tickers.length && /^\d{4}-\d{2}-\d{2}$/.test(g.date || '') && wibDate(g.date) >= cut; }).map(function (g) {
-      return { ts: wibDate(g.date), hasTime: false, ico: '🔍', lk: 'dashboard',
+      // Jam = saat data consensus itu pertama muncul (g.at); tanpa `at` → tanggalnya saja.
+      var at = g.at ? Date.parse(g.at) : NaN, hasAt = isFinite(at);
+      return { ts: hasAt ? at : wibDate(g.date), hasTime: hasAt, ico: '🔍', lk: 'dashboard',
         url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(g.tickers[0]), lockUrl: '/dashboard#go=dashboard',
         html: '<b>' + esc(g.firm) + '</b> merilis consensus ' + esc(listTickers(g.tickers)) + ', <span class="notif-go">cek Dashboard</span>' };
     });
