@@ -59,6 +59,13 @@ def main():
         cnt = {p: sum(1 for k in keys if k.startswith(p)) for p in PREFIXES}
         print('[sync-smartmoney] diunduh: ' + ', '.join('%s %d' % (p.rstrip('/'), n) for p, n in cnt.items()))
 
+        # 1b. insider-recent.json versi sebelumnya (best effort): dipakai untuk mempertahankan waktu
+        #     "pertama muncul" (`at`) tiap grup transaksi. Tidak ikut diunggah.
+        try:
+            s3.download_file(bucket, 'insider-recent.json', os.path.join(work, 'insider-recent.prev.json'))
+        except Exception as e:
+            print('[sync-smartmoney] insider-recent.json lama tidak ada / gagal diunduh (%s): waktu "pertama muncul" mulai dari run ini.' % type(e).__name__)
+
         # 2. Bangun ringkasan + indeks
         subprocess.run(['node', os.path.join(ROOT, 'scripts', 'build-smartmoney-screener.js'), '--dir', work], check=True)
 
