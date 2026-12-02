@@ -55,6 +55,21 @@ export async function handleSmartMoneyApi(request, env, url) {
     }
   }
 
+  // Feed transaksi insider (menu Smart Money › Insider Activity). Sementara HANYA admin:
+  // hanya bisa lewat /api/admin/smartmoney/insider-feed (dijaga requireAdmin di admin.js).
+  // Lewat /api/smartmoney/insider-feed (user biasa) selalu ditolak.
+  if (p === '/insider-feed') {
+    if (!url.pathname.startsWith('/api/admin/')) return json({ error: 'Forbidden' }, 403, NO_STORE);
+    try {
+      const obj = await env.SMARTMONEY.get('insider-feed.json');
+      if (!obj) return json({ ok: true, missing: true }, 200, NO_STORE);
+      return new Response(obj.body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
+    } catch (e) {
+      console.warn('[smartmoney] gagal baca insider-feed.json', e && e.message);
+      return json({ ok: true, missing: true }, 200, NO_STORE);
+    }
+  }
+
   // Popup broker: aktivitas 1 broker di semua saham. Popup nama: indeks semua nama.
   // Transaksi insider terbaru lintas saham (untuk lonceng notifikasi di Home).
   if (p === '/broker' || p === '/people' || p === '/insider-recent') {

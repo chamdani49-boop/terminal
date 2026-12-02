@@ -247,7 +247,7 @@
       return;
     }
     // Smart Money › sub-halaman (tautan dari bilah samping Home): #go=smartmoney/<label>
-    var SMM_SUBS = { 'Broker Activity': ['broker'], 'Insider': ['insider'], 'Kepemilikan': ['holder'], 'Screener': ['screener'], 'StockPro': ['screener', 'stk'] };
+    var SMM_SUBS = { 'Broker Activity': ['broker'], 'Insider': ['insider'], 'Kepemilikan': ['holder'], 'Insider Activity': ['activity'], 'Screener': ['screener'], 'StockPro': ['screener', 'stk'] };
     if (page === 'smartmoney' && SMM_SUBS[subLabel]) {
       (function waitSmm() {
         var sm = window.SmartMoney;
