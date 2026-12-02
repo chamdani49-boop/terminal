@@ -5197,6 +5197,25 @@ html.tracker-loading #tr-view-main .tr-ov-latest-wrap{opacity:0}
   letter-spacing:.5px;text-transform:uppercase;font-weight:700
 }
 .tr-ov-chart-h180{position:relative;width:100%;height:180px}
+/* Panel "Saham paling banyak direkom": tab Grafik | Winrate */
+.tr-ov-rec-tabs{margin:2px 0 10px}
+.tr-ov-rec-pane[hidden]{display:none!important}
+.tr-rk-src{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.tr-rk-src .tag{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--grad);color:#fff}
+[data-theme="dark"] .tr-rk-src .tag{color:#1a0f3c}
+.tr-rk-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.tr-rk-t{width:100%;border-collapse:collapse;font-size:12.5px;min-width:300px}
+.tr-rk-t th,.tr-rk-t td{padding:9px 10px;text-align:left;border-right:1px solid var(--border);border-bottom:1px solid var(--border);white-space:nowrap}
+.tr-rk-t th:last-child,.tr-rk-t td:last-child{border-right:0}
+.tr-rk-t tbody tr:last-child td{border-bottom:0}
+.tr-rk-t th{background:var(--bg2);font-size:11.5px;font-weight:700;color:var(--text2)}
+.tr-rk-t td{color:var(--text2);font-variant-numeric:tabular-nums}
+.tr-rk-t tr.top td{color:var(--text)}
+.tr-rk-t td.u{font-weight:800;color:var(--text)}
+.tr-rk-t td.w{font-weight:800}
+.tr-rk-t td.w.good{color:var(--ovx-mint,#059669)}
+.tr-rk-t tr:not(.top) td.w{font-weight:600}
+.tr-rk-note{font-size:10.5px;line-height:1.5;color:var(--text3);margin-top:8px}
 
 /* Rekomendasi Terbaru feed — grid row mirror .ov-latest-row Consensus */
 .tr-ov-latest-wrap{margin-bottom:16px}
@@ -7223,7 +7242,16 @@ body.is-mobile-device.force-desktop .pl-col-main{
           </div>
         </div>
       </div>
-      <div class="tr-ov-chart-h180"><canvas id="trOvTopTickers"></canvas></div>
+      <div class="tr-seg tr-ov-rec-tabs" id="trOvRecTabs" role="tablist" aria-label="Tampilan saham paling banyak direkom">
+        <button type="button" class="tr-seg-btn active" role="tab" data-rt="chart" aria-selected="true">📊 Grafik</button>
+        <button type="button" class="tr-seg-btn" role="tab" data-rt="win" aria-selected="false">🏆 Winrate</button>
+      </div>
+      <div class="tr-ov-rec-pane" id="trOvRecPaneChart">
+        <div class="tr-ov-chart-h180"><canvas id="trOvTopTickers"></canvas></div>
+      </div>
+      <div class="tr-ov-rec-pane" id="trOvRecPaneWin" hidden>
+        <div id="trOvWinBox"><div class="tr-ov-panel-sub" style="padding:18px 0;text-align:center">Memuat…</div></div>
+      </div>
     </div>
   </div>
 
@@ -16126,6 +16154,62 @@ body.is-mobile-device.force-desktop .pl-col-main{
     return 'Open \u2192 Close (' + _tovFmtDate(r.date) + '): ' + arrow + _tovFmtPct(r.pct);
   }
 
+  // ── Tab panel: Grafik | Winrate ─────────────────────────────────────
+  // Winrate = kualitas saham paling banyak direkom (Tracker Stockpick) 30 hari
+  // terakhir, dari /top-rec-stats.json (scripts/build-top-rec-stats.js).
+  var _tovRecTab = 'chart';
+  var _tovWinState = 0;             // 0 belum · 1 memuat · 2 selesai
+  function _tovWinRender(){
+    var box = $('trOvWinBox'); if(!box || _tovWinState) return;
+    _tovWinState = 1;
+    var fail = function(){
+      box.innerHTML = '<div class="tr-ov-panel-sub" style="padding:18px 0;text-align:center">Data winrate belum tersedia.</div>';
+      _tovWinState = 0;
+    };
+    fetch('/top-rec-stats.json', { credentials:'same-origin' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(s){
+      var rows = (s && s.ranks) || [];
+      if(!rows.length || !s.window || !s.window.days){ fail(); return; }
+      var body = rows.map(function(r){
+        return '<tr' + (r.rank <= 3 ? ' class="top"' : '') + '><td class="u">' + r.rank + '</td><td>' + r.up + '</td><td>' + r.down +
+          '</td><td>' + r.flat + '</td><td class="w' + (r.winrate >= 55 ? ' good' : '') + '">' + r.winrate + '%</td></tr>';
+      }).join('');
+      box.innerHTML =
+        '<div class="tr-rk-src"><span class="tag">Tracker Stockpick</span><span>Stockpick dari beberapa sekuritas setiap pagi</span></div>' +
+        '<div class="tr-rk-wrap"><table class="tr-rk-t"><thead><tr><th>Urutan</th><th>Hari naik</th><th>Hari turun</th><th>Hari flat</th><th>Winrate</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<p class="tr-rk-note">Urutan = saham dengan rekomendasi terbanyak pada hari itu. Naik / turun / flat = harga close dibanding open di hari rekomendasi itu saja. ' +
+        'Winrate = hari naik \u00F7 ' + s.window.days + ' hari bursa (' + _tovFmtDate(s.window.from) + ' \u2013 ' + _tovFmtDate(s.window.to) + ').</p>';
+      _tovWinState = 2;
+    }).catch(fail);
+  }
+  function _tovSetRecTab(t){
+    _tovRecTab = t;
+    [].forEach.call(document.querySelectorAll('#trOvRecTabs .tr-seg-btn'), function(b){
+      var on = b.getAttribute('data-rt') === t;
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pc = $('trOvRecPaneChart'), pw = $('trOvRecPaneWin');
+    if(pc) pc.hidden = t !== 'chart';
+    if(pw) pw.hidden = t !== 'win';
+    // Filter tanggal hanya relevan untuk grafik.
+    var dbtn = $('trOvTickDateBtn'), anc = dbtn && dbtn.closest('.tr-pf-cal-anchor');
+    if(anc) anc.style.display = t === 'win' ? 'none' : '';
+    if(t === 'win'){
+      var cv = $('trOvTopTickers'), pnl = cv && cv.closest('.tr-ov-panel'), sub = pnl && pnl.querySelector('.tr-ov-panel-sub');
+      if(sub) sub.textContent = 'winrate \u00B7 30 hari terakhir';
+      _tovWinRender();
+    } else {
+      try { updateOvTopTickers(); } catch(_){}
+      if(_trOvTopTickers) { try { _trOvTopTickers.resize(); } catch(_){} }
+    }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#trOvRecTabs .tr-seg-btn');
+    if(b) _tovSetRecTab(b.getAttribute('data-rt'));
+  });
+
   function updateOvTopTickers(data){
     var canvas = $('trOvTopTickers'); if(!canvas || typeof Chart === 'undefined') return;
     if(data) _tovTickCache = data;
@@ -16155,7 +16239,7 @@ body.is-mobile-device.force-desktop .pl-col-main{
     // Update panel-sub: kasih tahu apakah filter aktif
     var panel = canvas.closest('.tr-ov-panel');
     var sub = panel ? panel.querySelector('.tr-ov-panel-sub') : null;
-    if(sub){
+    if(sub && _tovRecTab !== 'win'){
       if(_tovTickDateFilter){
         var monthShort2 = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
         var fmt = function(iso){ var p = iso.split('-'); return p[2] + ' ' + monthShort2[+p[1]-1] + " '" + p[0].slice(-2); };

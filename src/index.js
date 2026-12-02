@@ -41,7 +41,7 @@ const PROTECTED_PREFIXES = ['/data.json', '/valuation.json', '/valuation/', '/oh
 //                   Tracker.
 // Path lain di PROTECTED_PREFIXES (valuation/macro/insights/headlines)
 // tidak accessible utk tracker-only → upgrade ke full.
-const TRACKER_SCOPE_ALLOWED = ['/dashboard', '/data.json', '/tracker.json', '/ohlc.json'];
+const TRACKER_SCOPE_ALLOWED = ['/dashboard', '/data.json', '/tracker.json', '/ohlc.json', '/top-rec-stats.json'];
 
 function assetFor(env, url, pathname, request) {
   const u = new URL(url.toString());
