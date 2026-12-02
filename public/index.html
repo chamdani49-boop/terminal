@@ -5198,7 +5198,15 @@ html.tracker-loading #tr-view-main .tr-ov-latest-wrap{opacity:0}
 }
 .tr-ov-chart-h180{position:relative;width:100%;height:180px}
 /* Panel "Saham paling banyak direkom": tab Grafik | Winrate */
-.tr-ov-rec-tabs{margin:2px 0 10px}
+/* Tab List | Winrate: kecil (seukuran tombol tanggal), di bawah tombol tanggal.
+   Layar sempit: tombol tanggal & tab sejajar dalam 1 baris supaya hemat tempat. */
+.tr-ov-rec-ctl{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
+.tr-ov-rec-tabs{margin:0;padding:2px;gap:2px;border-radius:8px;flex:0 0 auto}
+.tr-ov-rec-tabs .tr-seg-btn{flex:0 0 auto;font-size:11px;padding:4px 10px;border-radius:6px;line-height:1.35;white-space:nowrap}
+.tr-ov-rec-tabs .tr-seg-btn.active{box-shadow:none}
+@media(max-width:640px){
+  .tr-ov-rec-ctl{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:6px}
+}
 .tr-ov-rec-pane[hidden]{display:none!important}
 .tr-rk-src{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:8px}
 .tr-rk-src .tag{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--grad);color:#fff}
@@ -7215,6 +7223,7 @@ body.is-mobile-device.force-desktop .pl-col-main{
              Tombol default text "Semua Tanggal" → berubah jd rentang saat
              filter aktif. Popup .tr-pf-cal-popup reuse CSS existing supaya
              visual konsisten dgn kalender di halaman Analis. -->
+        <div class="tr-ov-rec-ctl">
         <div class="tr-pf-cal-anchor" style="position:relative">
           <button type="button" class="tr-pf-datebtn" id="trOvTickDateBtn" aria-haspopup="dialog" aria-controls="trOvTickCalPopup" aria-expanded="false" title="Filter rekomendasi berdasarkan tanggal">
             <span class="tr-ico" aria-hidden="true">📅</span>
@@ -7241,10 +7250,11 @@ body.is-mobile-device.force-desktop .pl-col-main{
             </div>
           </div>
         </div>
-      </div>
-      <div class="tr-seg tr-ov-rec-tabs" id="trOvRecTabs" role="tablist" aria-label="Tampilan saham paling banyak direkom">
-        <button type="button" class="tr-seg-btn active" role="tab" data-rt="chart" aria-selected="true">📊 Grafik</button>
-        <button type="button" class="tr-seg-btn" role="tab" data-rt="win" aria-selected="false">🏆 Winrate</button>
+        <div class="tr-seg tr-ov-rec-tabs" id="trOvRecTabs" role="tablist" aria-label="Tampilan saham paling banyak direkom">
+          <button type="button" class="tr-seg-btn active" role="tab" data-rt="chart" aria-selected="true">📋 List</button>
+          <button type="button" class="tr-seg-btn" role="tab" data-rt="win" aria-selected="false">🏆 Winrate</button>
+        </div>
+        </div>
       </div>
       <div class="tr-ov-rec-pane" id="trOvRecPaneChart">
         <div class="tr-ov-chart-h180"><canvas id="trOvTopTickers"></canvas></div>

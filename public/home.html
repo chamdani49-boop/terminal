@@ -74,6 +74,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .2s,border-color .2s,color .2s}
 .tbtn:hover{color:var(--accent);border-color:var(--accent)}
 #themeToggle:hover{transform:rotate(15deg)}
+.home-banner{display:block;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-card);background:var(--card);-webkit-tap-highlight-color:transparent}
+.home-banner[hidden]{display:none}
+.home-banner img{display:block;width:100%;height:auto;aspect-ratio:4/1;object-fit:cover}
+.home-banner.lnk{cursor:pointer}
 .notif-wrap{position:relative;flex:none}
 #notifBtn{position:relative}
 .notif-badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
@@ -489,6 +493,9 @@ body.hub-lock{overflow:hidden}
     </div>
 
     <div class="err" id="err"></div>
+
+    <!-- Banner iklan (diatur dari Admin → Banner Home). Tampil hanya bila ada gambar. -->
+    <a class="home-banner" id="homeBanner" hidden aria-label="Iklan"><img id="homeBannerImg" alt="Iklan" decoding="async"></a>
 
     <section class="card" aria-labelledby="h-quick">
       <div class="card-title"><span class="em" aria-hidden="true">⚡</span><span id="h-quick">Akses Cepat</span></div>
@@ -1480,6 +1487,19 @@ body.hub-lock{overflow:hidden}
     }
     showErr('Data pasar gagal dimuat (' + e.message + ').');
   });
+
+  // Banner iklan di atas Akses Cepat (semua user). Tidak ada gambar → tetap tersembunyi.
+  get('/api/banner').then(function (b) {
+    if (!b || !b.enabled || !b.image) return;
+    var a = $('homeBanner'), img = $('homeBannerImg');
+    img.onload = function () { a.hidden = false; };
+    img.src = b.image;
+    var lk = String(b.link || '');
+    if (/^(https?:\/\/|\/(?!\/))/i.test(lk)) {
+      a.href = lk; a.classList.add('lnk');
+      if (/^https?:/i.test(lk)) { a.target = '_blank'; a.rel = 'noopener noreferrer sponsored'; }
+    }
+  }).catch(function () { /* banner opsional */ });
 
   get('/valuation/index.json').then(function (v) {
     var list = v.stocks || v.list || [];

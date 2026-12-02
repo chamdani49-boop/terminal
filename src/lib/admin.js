@@ -10,7 +10,7 @@ import {
 import { getBillingConfig, saveBillingConfig } from './billing.js';
 import { recentFlags, flagSummary, sendTelegram, sendTelegramPhoto, deviceSummary, autosuspendEnabled } from './abuse.js';
 import { handleSmartMoneyApi } from './smartmoney.js';
-import { handleAdsAdmin } from './ads.js';
+import { handleAdsAdmin, handleBannerAdmin } from './ads.js';
 import { listLynk, resolveLynk, ignoreLynk, providerStatus, setPaymentProvider } from './lynk.js';
 
 export function isAdmin(env, email) {
@@ -157,6 +157,7 @@ export async function handleAdminApi(request, env, url) {
 
   // ── Iklan pop-up: baca & simpan (aktif, interval, 1–3 gambar) ──
   if (path === '/api/admin/ads') return handleAdsAdmin(request, env);
+  if (path === '/api/admin/banner') return handleBannerAdmin(request, env);
 
   // ── Feature flags: baca status toggle (trial & ajak teman) ──
   if (path === '/api/admin/features' && request.method === 'GET') {

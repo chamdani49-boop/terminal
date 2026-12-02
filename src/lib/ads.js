@@ -180,3 +180,87 @@ export async function handleAdsAdmin(request, env) {
     return json({ error: (e && e.message) || 'Gagal menyimpan' }, 500);
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Banner Home — 1 gambar (bukan kotak) di atas kartu "Akses Cepat", untuk SEMUA user.
+// Ada gambar → tampil; tidak ada gambar → tidak tampil (tanpa sakelar terpisah).
+//   key 'home_banner'      → {"v":<unix>,"link":"https://…"|""}
+//   key 'home_banner_img'  → data URL gambar
+// Publik: GET /api/banner · GET /api/banner/img?v=V   Admin: GET/POST /api/admin/banner
+// ─────────────────────────────────────────────────────────────────────────
+const BN_KEY = 'home_banner';
+const BN_IMG = 'home_banner_img';
+
+async function getBanner(env) {
+  const out = { enabled: false, v: 0, link: '' };
+  try {
+    await ensureTable(env);
+    const [c, img] = await Promise.all([
+      env.DB.prepare('SELECT value FROM app_settings WHERE key = ?').bind(BN_KEY).first(),
+      env.DB.prepare('SELECT value FROM app_settings WHERE key = ?').bind(BN_IMG).first(),
+    ]);
+    if (c && c.value && img && img.value) {
+      const j = JSON.parse(c.value);
+      out.enabled = true;
+      out.v = Number.isFinite(j.v) ? j.v : 0;
+      out.link = cleanLink(j.link);
+    }
+  } catch { /* default: tidak tampil */ }
+  return out;
+}
+
+const bannerView = (b) => ({ enabled: b.enabled, link: b.link, v: b.v, image: b.enabled ? `/api/banner/img?v=${b.v}` : null });
+
+export async function handleBannerPublic(request, env, url) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  if (url.pathname === '/api/banner') {
+    return json(bannerView(await getBanner(env)), 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+  if (url.pathname === '/api/banner/img') {
+    let row = null;
+    try { row = await env.DB.prepare('SELECT value FROM app_settings WHERE key = ?').bind(BN_IMG).first(); } catch { /* 404 */ }
+    const m = row && row.value ? DATA_URL_RE.exec(row.value) : null;
+    if (!m) return json({ error: 'Not found' }, 404);
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    return new Response(bytes, {
+      status: 200,
+      headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' },
+    });
+  }
+  return json({ error: 'Not found' }, 404);
+}
+
+export async function handleBannerAdmin(request, env) {
+  if (request.method === 'GET') return json({ ok: true, banner: bannerView(await getBanner(env)) });
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  let body;
+  try { body = await request.json(); } catch { return badRequest('Body tidak valid'); }
+  try {
+    await ensureTable(env);
+    const ts = nowSec();
+    const upsert = 'INSERT INTO app_settings (key, value, updated_at) VALUES (?,?,?) '
+      + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at';
+    if (body.remove === true) {                      // hapus gambar → banner tidak tampil
+      await env.DB.prepare('DELETE FROM app_settings WHERE key = ?').bind(BN_IMG).run();
+      await env.DB.prepare('DELETE FROM app_settings WHERE key = ?').bind(BN_KEY).run();
+      return json({ ok: true, banner: bannerView(await getBanner(env)) });
+    }
+    if (body.link != null && body.link !== '' && !cleanLink(body.link)) {
+      return badRequest('Link tidak valid. Pakai https://… atau path seperti /billing');
+    }
+    if (typeof body.data === 'string') {
+      if (body.data.length > MAX_DATA_URL_CHARS) return badRequest('Gambar terlalu besar (maks ±650 KB setelah dikecilkan)');
+      if (!DATA_URL_RE.test(body.data)) return badRequest('Format gambar harus JPEG, PNG, atau WebP');
+      await env.DB.prepare(upsert).bind(BN_IMG, body.data, ts).run();
+    } else {
+      const have = await env.DB.prepare('SELECT value FROM app_settings WHERE key = ?').bind(BN_IMG).first();
+      if (!have || !have.value) return badRequest('Upload gambar banner dulu');
+    }
+    await env.DB.prepare(upsert).bind(BN_KEY, JSON.stringify({ v: ts, link: cleanLink(body.link) }), ts).run();
+    return json({ ok: true, banner: bannerView(await getBanner(env)) });
+  } catch (e) {
+    return json({ error: (e && e.message) || 'Gagal menyimpan' }, 500);
+  }
+}

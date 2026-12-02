@@ -536,6 +536,31 @@ table.ut{min-width:0;table-layout:auto}
     </div>
   </section>
 
+  <!-- BANNER HOME (di atas Akses Cepat, semua user) — default tersembunyi -->
+  <section class="bill-card" id="bnCard" style="display:none">
+    <div class="bill-head" id="bnHead">
+      <div class="usage-title">🖼 Banner Home <span class="plan-badge" id="bnBadge">tidak tampil</span></div>
+      <button class="bill-toggle" id="bnToggle" type="button">Tampilkan ▼</button>
+    </div>
+    <div class="bill-body collapsed" id="bnBody">
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:10px">
+        Banner di atas kartu <b>Akses Cepat</b> di Home, untuk <b>semua user</b>. Ada gambar = tampil, gambar dihapus = tidak tampil.<br>
+        <b>Ukuran yang disarankan: 1200×300 px (4:1, melebar).</b> Rasio lain otomatis dipotong di bagian tengah menjadi 4:1, jadi taruh teks/logo di tengah. JPG/PNG/WebP, ideal &lt; 300 KB.
+      </p>
+      <div id="bnPrev" style="display:none;border:1px solid var(--border);border-radius:12px;overflow:hidden;max-width:600px;margin-bottom:10px">
+        <img id="bnImg" alt="Pratinjau banner" style="display:block;width:100%;aspect-ratio:4/1;object-fit:cover">
+      </div>
+      <input type="file" id="bnFile" accept="image/jpeg,image/png,image/webp" style="display:none">
+      <input type="url" id="bnLink" class="ad-slot-link" maxlength="500" placeholder="Link saat banner diklik (opsional): https://… atau /billing" style="max-width:600px;width:100%;margin:0 0 10px">
+      <div class="bill-actions" style="gap:10px;flex-wrap:wrap">
+        <button class="bill-toggle" id="bnPick" type="button">📤 Pilih gambar</button>
+        <button class="bill-toggle" id="bnSave" type="button" style="background:var(--grad,var(--accent));color:#fff;border-color:transparent">💾 Simpan</button>
+        <button class="bill-toggle" id="bnDel" type="button" style="color:var(--red)">🗑 Hapus banner</button>
+        <span class="bill-msg" id="bnMsg"></span>
+      </div>
+    </div>
+  </section>
+
   <!-- ANTI-ABUSE / AKTIVITAS MENCURIGAKAN -->
   <section class="bill-card" id="abuseCard" style="display:none">
     <div class="bill-head" id="abuseHead">
@@ -1508,12 +1533,13 @@ function adRender(){
   });
 }
 // Kecilkan di browser: sisi terpanjang <= 1080×1350, JPEG; turunkan kualitas/ukuran sampai <= ±600 KB.
-function adShrink(file){
+function adShrink(file,maxW,maxH){
+  maxW=maxW||1080; maxH=maxH||1350;
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file), im=new Image();
     im.onload=function(){
       URL.revokeObjectURL(url);
-      var scale=Math.min(1,1080/im.naturalWidth,1350/im.naturalHeight), q=0.85, out='';
+      var scale=Math.min(1,maxW/im.naturalWidth,maxH/im.naturalHeight), q=0.85, out='';
       for(var tries=0;tries<8;tries++){
         var c=document.createElement('canvas');
         c.width=Math.max(1,Math.round(im.naturalWidth*scale)); c.height=Math.max(1,Math.round(im.naturalHeight*scale));
@@ -1597,6 +1623,64 @@ document.getElementById('adPreview').addEventListener('click',function(){
   if(window.EsAdPopup) window.EsAdPopup.show(adSlots.map(function(s){ return s.src; }),null,adSlots.map(function(s){ return s.link||''; }));
 });
 loadAds();
+
+// ── Banner Home ──
+var bnNew=null, bnHas=false;
+function bnMsg(t,c){ var m=document.getElementById('bnMsg'); m.className='bill-msg'+(c?' '+c:''); m.textContent=t||''; }
+function bnShow(src){
+  document.getElementById('bnPrev').style.display=src?'block':'none';
+  if(src) document.getElementById('bnImg').src=src;
+  document.getElementById('bnDel').style.display=bnHas?'':'none';
+  document.getElementById('bnBadge').textContent=bnHas?'tampil':'tidak tampil';
+}
+function bnApply(b){
+  b=b||{}; bnHas=!!b.enabled; bnNew=null;
+  document.getElementById('bnLink').value=b.link||'';
+  bnShow(b.enabled?b.image:null);
+}
+async function loadBanner(){
+  var card=document.getElementById('bnCard');
+  try{
+    var r=await fetch('/api/admin/banner',{headers:{'Accept':'application/json'}});
+    if(!r.ok){ card.style.display='none'; return; }
+    bnApply(((await r.json())||{}).banner); card.style.display='block';
+  }catch(e){ card.style.display='none'; }
+}
+async function bnPost(body){
+  var r=await fetch('/api/admin/banner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var d=await r.json().catch(function(){return {};});
+  if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+  bnApply(d.banner);
+}
+document.getElementById('bnHead').addEventListener('click',function(){
+  var hidden=document.getElementById('bnBody').classList.toggle('collapsed');
+  document.getElementById('bnToggle').textContent=hidden?'Tampilkan ▼':'Sembunyikan ▲';
+});
+document.getElementById('bnPick').addEventListener('click',function(){ document.getElementById('bnFile').click(); });
+document.getElementById('bnFile').addEventListener('change',async function(e){
+  var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  bnMsg('Memproses gambar…');
+  try{ bnNew=await adShrink(f,1600,600); bnShow(bnNew); bnMsg('Klik Simpan untuk menampilkan di Home.'); }
+  catch(err){ bnMsg('Gagal: '+(err.message||err),'err'); }
+});
+document.getElementById('bnLink').addEventListener('input',function(){ this.classList.toggle('bad',!adLinkOk(this.value.trim())); });
+document.getElementById('bnSave').addEventListener('click',async function(){
+  var link=document.getElementById('bnLink').value.trim();
+  if(!adLinkOk(link)){ bnMsg('Link tidak valid. Pakai https://… atau path seperti /billing','err'); return; }
+  if(!bnNew&&!bnHas){ bnMsg('Pilih gambar dulu.','err'); return; }
+  var btn=this; btn.disabled=true; bnMsg('Menyimpan…');
+  try{ var body={link:link}; if(bnNew) body.data=bnNew; await bnPost(body); bnMsg('✓ Tersimpan. Tampil di Home ±1 menit.','ok'); }
+  catch(err){ bnMsg('Gagal: '+(err.message||err),'err'); }
+  btn.disabled=false;
+});
+document.getElementById('bnDel').addEventListener('click',async function(){
+  if(!confirm('Hapus banner? Banner tidak akan tampil di Home.')) return;
+  var btn=this; btn.disabled=true; bnMsg('Menghapus…');
+  try{ await bnPost({remove:true}); bnMsg('✓ Banner dihapus.','ok'); }
+  catch(err){ bnMsg('Gagal: '+(err.message||err),'err'); }
+  btn.disabled=false;
+});
+loadBanner();
 
 // ── Anti-abuse: panel aktivitas mencurigakan ──
 function abuseTimeAgo(ts){
