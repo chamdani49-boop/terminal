@@ -211,9 +211,17 @@ function buildIndexes(dir, codes) {
 }
 
 // Transaksi insider terbaru lintas saham (30 hari) untuk lonceng notifikasi di Home.
-// Digabung per saham + tanggal + arah (beli/jual). Tanggal saja (sumber tanpa jam).
+// Digabung per saham + tanggal + arah (beli/jual). Sumber hanya punya tanggal; jam notifikasi
+// = `at`, yaitu saat grup itu PERTAMA KALI terdeteksi (atau saat ada nama baru masuk ke grup).
+// `at` dibawa dari insider-recent.prev.json (salinan R2 sebelumnya, disiapkan sync-smartmoney-index.py).
+// Tanpa file itu (run pertama / jalankan manual) `at` tidak diisi, dan Home memakai tanggalnya.
 function buildInsiderRecent(dir, codes, days = 30, max = 200) {
   const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
+  const prev = readJson(path.join(dir, 'insider-recent.prev.json'));
+  const havePrev = !!(prev && Array.isArray(prev.items));
+  const prevMap = {};
+  if (havePrev) prev.items.forEach(p => { if (p && p.c && p.d) prevMap[p.c + '|' + p.d + '|' + p.a] = p; });
   const groups = {};
   codes.forEach(code => {
     const I = readJson(path.join(dir, 'insider', code + '.json'));
@@ -231,8 +239,17 @@ function buildInsiderRecent(dir, codes, days = 30, max = 200) {
   const items = Object.values(groups)
     .sort((x, y) => (y.d.localeCompare(x.d)) || (y.v - x.v))
     .slice(0, max)
-    .map(g => ({ c: g.c, d: g.d, a: g.a, n: g.n.slice(0, 3), np: g.n.length, sh: g.sh, v: Math.round(g.v) }));
-  return { v: 1, updated: new Date().toISOString(), items };
+    .map(g => {
+      const o = { c: g.c, d: g.d, a: g.a, n: g.n.slice(0, 3), np: g.n.length, sh: g.sh, v: Math.round(g.v) };
+      const p = prevMap[g.c + '|' + g.d + '|' + g.a];
+      if (p) {
+        if (g.n.length > (p.np || 0)) o.at = nowIso; else if (p.at) o.at = p.at;   // nama baru → waktu terbaru
+      } else if (havePrev) {
+        o.at = nowIso;   // grup baru → waktu pertama muncul
+      }
+      return o;
+    });
+  return { v: 1, updated: nowIso, items };
 }
 
 function main() {
