@@ -2,7 +2,7 @@
   "name": "Economstock Terminal",
   "short_name": "Economstock",
   "description": "Terminal saham IDX untuk investor & trader — rekomendasi analis, valuasi, tracker, dan pasar live dalam satu tempat.",
-  "start_url": "/dashboard?utm_source=pwa",
+  "start_url": "/home?utm_source=pwa",
   "scope": "/",
   "id": "/dashboard",
   "display": "standalone",

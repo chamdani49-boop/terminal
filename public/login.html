@@ -156,7 +156,7 @@ function clearMsg(){msg.className='msg';msg.textContent='';}
 // error dari OAuth callback
 var params=new URLSearchParams(location.search);
 if(params.get('error')){showMsg('Login Google gagal ('+params.get('error')+'). Coba lagi.','err');}
-var NEXT=params.get('next')||'/';
+var NEXT=params.get('next')||'/home';   // Home = awal default (PC otomatis diteruskan ke /dashboard)
 
 // Referral: simpan kode ajakan (?ref=) ke cookie agar diklaim saat user MENDAFTAR
 // (login pertama = daftar). Berlaku 30 hari; dibersihkan otomatis setelah dipakai.

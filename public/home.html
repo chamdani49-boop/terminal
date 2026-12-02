@@ -14,6 +14,8 @@
       var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if ((saved || sys) === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     } catch (e) {}
+    // Tanda "sudah di Home" untuk sesi ini: terminal tidak mengalihkan ke Home lagi (lihat acct-nav.js).
+    try { sessionStorage.setItem('es_home_boot', '1'); } catch (e) {}
     // Home khusus HP & tablet. PC (mouse/trackpad) memakai terminal penuh: arahkan ke /dashboard.
     try { if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) location.replace('/dashboard'); } catch (e) {}
   })();

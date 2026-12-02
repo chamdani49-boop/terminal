@@ -31,3 +31,10 @@ Menggantikan bagian "sementara hanya admin" di `handoff-2026-12-01-home-hp.md`.
   `/headlines.json` hanya cadangan.
 - Heatmap, Seasonality, Top Rekom, dan grafik IHSG membutuhkan `data.json` / `top-rec-stats.json`; user tanpa paket
   melihat kotak "untuk pelanggan" + tautan ke /billing.
+
+## Home sebagai awal default (HP & tablet)
+- `public/login.html`: tujuan setelah login (`next`) default `/home` (sebelumnya `/`). PC diteruskan ke `/dashboard` oleh home.html.
+- `public/manifest.json`: `start_url` = `/home?utm_source=pwa` (`id` tetap `/dashboard` supaya identitas PWA yang sudah terpasang tidak berubah).
+- `public/acct-nav.js`: buka terminal (`/` atau `/dashboard`, tanpa `#go=`) pertama kali dalam satu sesi tab di HP/tablet → `location.replace('/home')`.
+  Tanda sesi `sessionStorage['es_home_boot']` (juga dipasang home.html) mencegah refresh atau kembali dari Home mental ke Home lagi.
+- Pengalihan ini berjalan setelah index.html selesai dimuat (skrip `defer`). Versi lebih cepat butuh 1 skrip di `<head>` index.html (area terkunci).

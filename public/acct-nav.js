@@ -11,6 +11,19 @@
 (function () {
   'use strict';
 
+  // ── Awal default: Home di HP & tablet ──
+  // Buka terminal pertama kali dalam satu sesi tab (tanpa tautan dalam #go=…) → ke /home.
+  // Refresh dan pindah halaman di sesi yang sama tidak dialihkan lagi. PC (mouse/trackpad) tetap
+  // di terminal. Tanda sesi juga dipasang oleh home.html supaya kembali ke terminal tidak mental ke Home.
+  try {
+    if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches && !location.hash &&
+        !sessionStorage.getItem('es_home_boot')) {
+      sessionStorage.setItem('es_home_boot', '1');
+      location.replace('/home');
+      return;
+    }
+  } catch (_) { /* abaikan, tetap tampilkan terminal */ }
+
   // type: 'click' → klik elemen selector · 'scroll' → scroll ke elemen
   var MENU = [
     { page: 'pasar', label: 'Pasar Live', ico: '📡', subs: [
