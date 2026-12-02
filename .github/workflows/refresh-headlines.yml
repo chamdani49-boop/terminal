@@ -5,7 +5,9 @@ name: Refresh Headlines (berita pasar)
 # Bloomberg Technoz, EmitenNews, InvestorTrust, Stockwatch, IDX Channel,
 # IDX/BEI, dll.) via Google News
 # RSS, lalu tulis/gabung ke public/headlines.json (retensi 3 hari, maks 300).
-# Frontend (Pasar Live → Headlines) membaca file ini via jsDelivr CDN.
+# Frontend (Pasar Live → Headlines, Home → Berita) membaca file ini via jsDelivr CDN.
+#
+# Selain berita, workflow ini juga membangun public/home-notif.json (notifikasi Home).
 #
 # Tidak memakai Gemini/Telegram — murni fetch + tulis JSON.
 # ═══════════════════════════════════════════════════════════════════════
@@ -42,17 +44,23 @@ jobs:
       - name: Build headlines.json
         run: python scripts/fetch_headlines.py
 
+      # Bahan notifikasi lonceng di Home (tampil untuk semua user). Ringkasan kecil dari
+      # data.json & valuation/index.json; gagal tidak boleh menghentikan refresh berita.
+      - name: Build home-notif.json
+        continue-on-error: true
+        run: node scripts/build-home-notif.js
+
       - name: Commit & push if changed
         id: commit
         run: |
-          if git diff --quiet -- public/headlines.json; then
-            echo "⏭  No headline changes — skipping commit."
+          if [ -z "$(git status --porcelain -- public/headlines.json public/home-notif.json)" ]; then
+            echo "⏭  No headline/notif changes — skipping commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name  "headlines-refresh[bot]"
           git config user.email "headlines-refresh@economstock.local"
-          git add public/headlines.json
+          git add public/headlines.json public/home-notif.json
           git commit -m "headlines: refresh $(date -u +%FT%TZ) [skip ci]"
 
           pushed=false

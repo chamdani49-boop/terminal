@@ -96,12 +96,12 @@ export default {
       if (path === '/dashboard') return assetFor(env, url, '/index.html', request);
       if (path === '/admin') return assetFor(env, url, '/admin.html', request);
 
-      // Home (beta, tampilan HP) — sementara HANYA admin. Dicek di server supaya
-      // /home.html tidak bisa dibuka langsung oleh user biasa.
+      // Home (tampilan HP & tablet) — terbuka untuk semua user yang login. Dicek di server
+      // supaya /home.html tidak bisa dibuka tanpa sesi. Isi menu & data menyesuaikan paket
+      // user (lihat home.html); PC dialihkan ke /dashboard oleh skrip di home.html.
       if (path === '/home' || path === '/home.html') {
         const session = await getSession(request, env);
         if (!session) return redirect('/login', 302);
-        if (!adminList(env).includes((session.email || '').toLowerCase())) return redirect('/dashboard', 302);
         return await serveHomeAsset(env, url, request);
       }
 
