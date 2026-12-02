@@ -11,12 +11,12 @@
 (function () {
   'use strict';
 
-  // ── Awal default: Home di HP & tablet ──
+  // ── Awal default: Home di layar sempit (HP & tablet, lebar ≤ 1024px) ──
   // Buka terminal pertama kali dalam satu sesi tab (tanpa tautan dalam #go=…) → ke /home.
-  // Refresh dan pindah halaman di sesi yang sama tidak dialihkan lagi. PC (mouse/trackpad) tetap
-  // di terminal. Tanda sesi juga dipasang oleh home.html supaya kembali ke terminal tidak mental ke Home.
+  // Refresh dan pindah halaman di sesi yang sama tidak dialihkan lagi. Layar lebar tetap di terminal.
+  // Tanda sesi juga dipasang oleh home.html supaya kembali ke terminal tidak mental ke Home.
   try {
-    if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches && !location.hash &&
+    if (window.matchMedia('(max-width:1024px)').matches && !location.hash &&
         !sessionStorage.getItem('es_home_boot')) {
       sessionStorage.setItem('es_home_boot', '1');
       location.replace('/home');
@@ -283,10 +283,10 @@
     })();
   }
 
-  // ── Home (HP & tablet) + Pasar Live (khusus PC) ──
-  // PC = perangkat dengan mouse/trackpad (hover + pointer halus). HP & tablet = sentuh.
-  // Home dan Pasar Live bertukar tempat: di HP/tablet Home menggantikan Pasar Live di
-  // bilah menu (atas = tablet, bawah = HP) dan di menu avatar; di PC sebaliknya.
+  // ── Home (layar sempit) + Pasar Live (layar lebar) ──
+  // Layar sempit = lebar ≤ 1024px (HP & tablet). Layar lebar = di atasnya (PC/laptop).
+  // Home dan Pasar Live bertukar tempat: di layar sempit Home menggantikan Pasar Live di
+  // bilah menu (atas / bawah) dan di menu avatar; di layar lebar sebaliknya. Ikut berubah saat layar diputar.
   // Dipasang dari sini (bukan di index.html) dan hanya mengubah tampilan lewat CSS.
   // Akses halaman tetap dijaga server (src/index.js) dan paket user (lihat showPage di index.html).
   function injectDeviceCss() {
@@ -294,8 +294,8 @@
     var st = document.createElement('style');
     st.id = 'esDeviceCss';
     st.textContent =
-      '@media (hover:hover) and (pointer:fine){.es-mobile-only{display:none !important}}' +
-      '@media not all and (hover:hover) and (pointer:fine){.es-pc-only{display:none !important}}' +
+      '@media (min-width:1025px){.es-mobile-only{display:none !important}}' +
+      '@media (max-width:1024px){.es-pc-only{display:none !important}}' +
       // Tab Home tidak ikut meredup/bergembok pada paket Tracker (itu hanya untuk menu terkunci)
       'body.scope-tracker .nav-tabs .nav-tab.es-home-tab{opacity:1 !important}' +
       'body.scope-tracker .nav-tabs .nav-tab.es-home-tab::before{content:none !important}' +

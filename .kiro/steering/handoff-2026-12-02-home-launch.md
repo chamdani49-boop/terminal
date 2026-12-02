@@ -6,10 +6,11 @@ inclusion: manual
 
 Menggantikan bagian "sementara hanya admin" di `handoff-2026-12-01-home-hp.md`.
 
-## Perangkat
-- **PC** = perangkat dengan mouse/trackpad: `(hover:hover) and (pointer:fine)`. **HP & tablet** = selain itu.
-- Home hanya untuk HP & tablet. `/home` di PC dialihkan ke `/dashboard` (skrip di `<head>` home.html).
-- Pasar Live hanya untuk PC. Di HP & tablet, Home menggantikan Pasar Live di bilah atas (tablet), bilah bawah (HP), dan menu avatar.
+## Layar sempit vs lebar (revisi: berdasarkan lebar layar, bukan jenis input)
+- **Layar sempit** = lebar ≤ 1024px (HP & tablet). **Layar lebar** = > 1024px (PC/laptop).
+- Home hanya untuk layar sempit. `/home` di layar lebar dialihkan ke `/dashboard` (skrip di `<head>` home.html).
+- Pasar Live hanya untuk layar lebar. Di layar sempit, Home menggantikan Pasar Live di bilah atas, bilah bawah, dan menu avatar
+  (CSS media query, ikut berubah saat layar diputar).
 - Semua lewat `public/acct-nav.js` (kelas `es-pc-only` / `es-mobile-only` + CSS media query). `index.html` tidak diubah,
   jadi halaman Pasar Live-nya sendiri tetap ada (hanya menunya yang disembunyikan di HP/tablet).
 
@@ -43,3 +44,8 @@ Menggantikan bagian "sementara hanya admin" di `handoff-2026-12-01-home-hp.md`.
 - Ikon Screener 🎯 (sebelumnya 🔎 yang mirip 🔍 Consensus), di Home dan bilah samping terminal (`smartmoney.js`).
 - Tabel Top Rekom di Home: kolom sama lebar, isi rata tengah, muat di layar HP tanpa geser.
 - Bilah bawah terminal (layar sempit): item Consensus disembunyikan (CSS di `acct-nav.js`); Consensus dibuka lewat menu avatar.
+
+## Grafik IHSG (1B jadi garis lurus)
+- Penyebab: candle harian (`/ihsg-ohlc.json`) tidak termuat → grafik memakai data bulanan, rentang 1B hanya 2 titik.
+- Sekarang: bila `/ihsg-ohlc.json` gagal, home.html mencoba salinan jsDelivr dari repo. Bila tetap hanya data bulanan,
+  rentang pendek menampilkan pesan, bukan garis lurus.
