@@ -14,6 +14,8 @@
       var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if ((saved || sys) === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     } catch (e) {}
+    // Home khusus HP & tablet. PC (mouse/trackpad) memakai terminal penuh: arahkan ke /dashboard.
+    try { if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) location.replace('/dashboard'); } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════════════════════════════
- * Halaman Home (tampilan HP) — HANYA ADMIN (dijaga di src/index.js).
+ * Halaman Home (tampilan HP & tablet) — semua user yang login (dijaga di src/index.js).
+ * PC dialihkan ke /dashboard (skrip di <head>). Menu terbuka/terkunci mengikuti paket user.
  * Berdiri sendiri: tidak menyentuh index.html / menu inti. Token warna,
  * font, kartu, pencarian, dan bottom-nav menyalin gaya terminal
  * (public/index.html :root / [data-theme="dark"]).
@@ -122,6 +125,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .it .bd.up{background:var(--green-bg);color:var(--green)}
 .it .bd.dn{background:var(--red-bg);color:var(--red)}
 .it .bd.ph{visibility:hidden}
+.it .ic{position:relative}
+.it.lock .ic{opacity:.6}
+.it.lock .nm{color:var(--text2)}
+.it .lk{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--card);border:1px solid var(--border);font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center}
+.lockbox a{color:var(--accent);font-weight:700}
+.notif-lock{margin-left:4px;font-size:10px}
 
 /* ── IHSG ── */
 .price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -553,14 +562,14 @@ body.hub-lock{overflow:hidden}
     </section>
   </main>
 
-  <p class="note">Home (beta) · hanya terlihat oleh admin</p>
+  <p class="note">Home · Economstock Terminal</p>
 
   <nav class="bottom-nav" aria-label="Navigasi utama">
     <a class="bottom-nav-item active" href="/home" aria-current="page"><span class="bn-icon" aria-hidden="true">🏠</span>Home</a>
-    <a class="bottom-nav-item" href="/dashboard#go=pasar"><span class="bn-icon" aria-hidden="true">📡</span>Pasar</a>
     <a class="bottom-nav-item" href="/dashboard#go=dashboard"><span class="bn-icon" aria-hidden="true">📊</span>Dashboard</a>
     <a class="bottom-nav-item" href="/dashboard#go=valuasi"><span class="bn-icon" aria-hidden="true">🧮</span>Valuasi</a>
     <a class="bottom-nav-item" href="/dashboard#go=tracker"><span class="bn-icon" aria-hidden="true">📈</span>Tracker</a>
+    <a class="bottom-nav-item" href="/dashboard#go=smartmoney"><span class="bn-icon" aria-hidden="true">💰</span>Smart $</a>
   </nav>
 </div>
 
@@ -571,24 +580,52 @@ body.hub-lock{overflow:hidden}
   // ───────────── Menu (ikon & label sama dengan menu terminal) ─────────────
   // go = nilai hash untuk /dashboard#go=… (dibaca acct-nav.js)
   var MENU = [
-    { id: 'stockpro',  label: 'StockPro',    ico: '⚡', go: 'smartmoney/StockPro' },
-    { id: 'dashboard', label: 'Dashboard',   ico: '📊', go: 'dashboard' },
-    { id: 'valuasi',   label: 'Valuasi',     ico: '🧮', go: 'valuasi' },
-    { id: 'consensus', label: 'Consensus',   ico: '🔍', go: 'consensus' },
-    { id: 'tracker',   label: 'Tracker',     ico: '📈', go: 'tracker' },
-    { id: 'smart',     label: 'Smart Money', ico: '💰', go: 'smartmoney' },
-    { id: 'screener',  label: 'Screener',    ico: '🔎', go: 'smartmoney/Screener' },
-    { id: 'sim',       label: 'Simulasi',    ico: '💼', go: 'dashboard/Simulasi Investasi' }
+    { id: 'stockpro',  label: 'StockPro',    ico: '⚡', go: 'smartmoney/StockPro', lk: 'stockpro' },
+    { id: 'dashboard', label: 'Dashboard',   ico: '📊', go: 'dashboard', lk: 'dashboard' },
+    { id: 'valuasi',   label: 'Valuasi',     ico: '🧮', go: 'valuasi', lk: 'valuasi' },
+    { id: 'consensus', label: 'Consensus',   ico: '🔍', go: 'consensus', lk: 'consensus' },
+    { id: 'tracker',   label: 'Tracker',     ico: '📈', go: 'tracker', lk: 'tracker' },
+    { id: 'smart',     label: 'Smart Money', ico: '💰', go: 'smartmoney', lk: 'smartmoney' },
+    { id: 'screener',  label: 'Screener',    ico: '🔎', go: 'smartmoney/Screener', lk: 'screener' },
+    { id: 'sim',       label: 'Simulasi',    ico: '💼', go: 'dashboard/Simulasi Investasi', lk: 'dashboard' }
   ];
+
+  // ───────────── Akses menu sesuai paket user (sama dengan terminal, lihat index.html: isLockedPage) ─────────────
+  // Dihitung dari /api/me. Menu terkunci TETAP tampil (dengan 🔒); kliknya membuka halaman terminal yang
+  // menampilkan preview + ajakan upgrade, jadi kuncinya tetap dijaga terminal & server.
+  //   admin / paket Full : semua terbuka
+  //   paket Tracker      : Tracker + Smart Money (Broker, Insider, Kepemilikan) terbuka
+  //   belum berlangganan : hanya Smart Money (bila dibuka admin) terbuka
+  //   Screener & StockPro: butuh akses penuh (admin / paket Full)
+  var ACCESS = { known: false };
+  function computeAccess(p) {
+    var sub = p.subscription, smm = p.smartmoney || {}, admin = !!p.is_admin;
+    ACCESS = {
+      known: true, admin: admin,
+      scope: admin ? 'full' : (sub && sub.active ? (sub.scope || 'full') : 'none'),
+      smmAllowed: admin || !!smm.allowed,
+      smmFull: admin || !!smm.full
+    };
+  }
+  function isLocked(key) {
+    if (!ACCESS.known || ACCESS.admin) return false;
+    if (key === 'smartmoney') return !ACCESS.smmAllowed;
+    if (key === 'screener' || key === 'stockpro') return !(ACCESS.smmAllowed && ACCESS.smmFull);
+    if (key === 'tracker') return ACCESS.scope === 'none';
+    return ACCESS.scope !== 'full';   // dashboard, valuasi, consensus
+  }
+  // Tautan saham: user tanpa akses Dashboard dibawa ke halaman Dashboard (preview terkunci), bukan ke saham.
+  function stockUrl(code) { return isLocked('dashboard') ? '/dashboard#go=dashboard' : '/dashboard#go=dashboard&stock=' + encodeURIComponent(code); }
+  function lockedBox(what) {
+    return '<div class="neu hub-empty lockbox">🔒 <b>' + what + ' untuk pelanggan</b><br>Berlangganan untuk membuka. <a href="/billing">Lihat paket</a></div>';
+  }
   // Menu yang sudah tidak ada di Akses cepat, tetap bisa dicari.
   var SEARCH_EXTRA = [
-    { label: 'Pasar Live', ico: '📡', go: 'pasar' },
     { label: 'Screening',  ico: '🎯', go: 'screening' }
   ];
   // Sub-menu tambahan hanya untuk pencarian.
   var SUBS = [
-    ['Market Chart', 'pasar/Market Chart'], ['Heatmap Sektor', 'pasar/Heatmap Sektor'],
-    ['Seasonality', 'pasar/Seasonality'], ['Headlines', 'pasar/Headlines'],
+    ['Broker Activity', 'smartmoney/Broker Activity'], ['Insider', 'smartmoney/Insider'], ['Kepemilikan', 'smartmoney/Kepemilikan'],
     ['Statistik Deskriptif', 'dashboard/Statistik Deskriptif'], ['Watchlist', 'dashboard/Watchlist'],
     ['Price Target', 'dashboard/Price Target'], ['Consensus Analyst', 'dashboard/Consensus Analyst'],
     ['Dividen', 'valuasi/Dividen'], ['Fundamental', 'valuasi/Fundamental'],
@@ -625,9 +662,9 @@ body.hub-lock{overflow:hidden}
   // ───────────── Akses cepat ─────────────
   function renderQuick() {
     $('quick').innerHTML = MENU.map(function (m, i) {
-      var b = badges[m.id];
-      return '<a class="it' + (i === 0 ? ' on' : '') + '" href="' + esc(href(m.go)) + '">' +
-        '<div class="ic" aria-hidden="true">' + m.ico + '</div>' +
+      var lk = isLocked(m.lk);
+      return '<a class="it' + (i === 0 ? ' on' : '') + (lk ? ' lock' : '') + '" href="' + esc(href(m.go)) + '"' + (lk ? ' title="Perlu upgrade paket"' : '') + '>' +
+        '<div class="ic" aria-hidden="true">' + m.ico + (lk ? '<span class="lk">🔒</span>' : '') + '</div>' +
         '<div class="nm">' + esc(m.label) + '</div></a>';
     }).join('');
   }
@@ -917,7 +954,10 @@ body.hub-lock{overflow:hidden}
         'Naik / turun / flat = harga close dibanding open di hari rekomendasi itu saja. Winrate = hari naik ÷ ' + s.window.days + ' hari bursa (' +
         fmtDate(s.window.from) + ' – ' + fmtDate(s.window.to) + ').</p>';
       recState = 2;
-    }).catch(function () { $('rec').innerHTML = '<div class="neu hub-empty">Data rekomendasi gagal dimuat.</div>'; recState = 0; });
+    }).catch(function (e) {
+      if (/→ 40[123]$/.test(e.message)) { $('rec').innerHTML = lockedBox('Top Rekom'); recState = 2; return; }
+      $('rec').innerHTML = '<div class="neu hub-empty">Data rekomendasi gagal dimuat.</div>'; recState = 0;
+    });
   }
   $('hubTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) setHubTab(b.getAttribute('data-t')); });
   function setHubMax(on) {
@@ -957,7 +997,7 @@ body.hub-lock{overflow:hidden}
       var avg = arr.reduce(function (t, x) { return t + x.chg; }, 0) / arr.length;
       return '<div class="hm-sec"><div class="hm-name">' + esc(n) + '<span class="cnt">' + arr.length + '</span><span class="avg ' + cls(avg) + '">' + (avg >= 0 ? '+' : '') + avg.toFixed(2) + '%</span></div><div class="hm-grid">' +
         arr.map(function (t) {
-          return '<a class="hm-tile" style="background:' + heatColor(t.chg) + '" href="/dashboard#go=dashboard&stock=' + encodeURIComponent(t.code) + '" title="' + esc(nameOf[t.code] || t.code) + '">' +
+          return '<a class="hm-tile" style="background:' + heatColor(t.chg) + '" href="' + stockUrl(t.code) + '" title="' + esc(nameOf[t.code] || t.code) + '">' +
             '<span class="tc">' + esc(t.code) + '</span><span class="tp">' + (t.chg >= 0 ? '+' : '') + t.chg.toFixed(2) + '%</span></a>';
         }).join('') + '</div></div>';
     }).join('');
@@ -1105,7 +1145,7 @@ body.hub-lock{overflow:hidden}
       if (c.indexOf(q) === 0) code.push(s); else if (c.indexOf(q) > 0 || n.indexOf(q) >= 0) name.push(s);
     }
     code.concat(name).slice(0, 8).forEach(function (s) {
-      res.push({ c: s.code, t: s.name || '', tag: s.sector || 'Saham', url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(s.code) });
+      res.push({ c: s.code, t: s.name || '', tag: s.sector || 'Saham', url: stockUrl(s.code) });
     });
     drop.innerHTML = res.length
       ? res.slice(0, 12).map(function (r) {
@@ -1132,30 +1172,29 @@ body.hub-lock{overflow:hidden}
   // Menu bilah samping: sama dengan menu avatar di terminal (public/acct-nav.js + smartmoney.js).
   // Label sub-menu HARUS sama persis dengan acct-nav.js karena dipakai sebagai tautan dalam /dashboard#go=<halaman>/<label>.
   var NAV = [
-    { key: 'pasar', label: 'Pasar Live', ico: '📡', subs: ['Market Chart', 'Heatmap Sektor', 'Seasonality', 'Headlines'] },
-    { key: 'dashboard', label: 'Dashboard', ico: '📊', subs: ['Statistik Deskriptif', 'Grafik Harga', 'Rekomendasi Analis', 'Price Target', 'Consensus Analyst', 'Watchlist', 'Simulasi Investasi'] },
-    { key: 'valuasi', label: 'Valuasi', ico: '💎', subs: ['Ringkasan', 'Fundamental', 'Dividen', 'Perbandingan'] },
-    { key: 'consensus', label: 'Consensus', ico: '🔍', subs: ['Overview', 'Per Saham', 'Per Firm'] },
-    { key: 'tracker', label: 'Tracker', ico: '📈', subs: ['Overview', 'Live', 'Analisis', 'Analis', 'Performa'] },
-    { key: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Kepemilikan'] },
-    { key: 'screener', label: 'Screener', ico: '🔎', go: 'smartmoney/Screener', pro: true },
-    { key: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro', pro: true }
+    { key: 'dashboard', lk: 'dashboard', label: 'Dashboard', ico: '📊', subs: ['Statistik Deskriptif', 'Grafik Harga', 'Rekomendasi Analis', 'Price Target', 'Consensus Analyst', 'Watchlist', 'Simulasi Investasi'] },
+    { key: 'valuasi', lk: 'valuasi', label: 'Valuasi', ico: '💎', subs: ['Ringkasan', 'Fundamental', 'Dividen', 'Perbandingan'] },
+    { key: 'consensus', lk: 'consensus', label: 'Consensus', ico: '🔍', subs: ['Overview', 'Per Saham', 'Per Firm'] },
+    { key: 'tracker', lk: 'tracker', label: 'Tracker', ico: '📈', subs: ['Overview', 'Live', 'Analisis', 'Analis', 'Performa'] },
+    { key: 'smartmoney', lk: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Kepemilikan'] },
+    { key: 'screener', lk: 'screener', label: 'Screener', ico: '🔎', go: 'smartmoney/Screener' },
+    { key: 'stockpro', lk: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro' }
   ];
   var NAV_OPEN_KEY = 'es_nav_open';   // dipakai bersama terminal
   function navOpenState() { try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function renderNav() {
     var st = navOpenState();
     var html = '<div class="acct-nav-title">Menu</div>' +
-      '<div class="acct-nav-group is-active" data-home="1"><button type="button" class="acct-nav-page" data-home-go="1"><span class="acct-nav-ico" aria-hidden="true">🏠</span>Home (beta)</button></div>';
+      '<div class="acct-nav-group is-active" data-home="1"><button type="button" class="acct-nav-page" data-home-go="1"><span class="acct-nav-ico" aria-hidden="true">🏠</span>Home</button></div>';
     NAV.forEach(function (g) {
-      var lock = g.pro ? ' <span class="acct-lock" data-pro-lock hidden>🔒</span>' : '';
+      var lock = ' <span class="acct-lock" data-lock="' + g.lk + '"' + (isLocked(g.lk) ? '' : ' hidden') + '>🔒</span>';
       if (!g.subs) {
         html += '<div class="acct-nav-group" data-page="' + esc(g.key) + '"><a class="acct-nav-page" href="' + esc(href(g.go)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a></div>';
         return;
       }
       var open = !!st[g.key];
       html += '<div class="acct-nav-group' + (open ? ' open' : '') + '" data-page="' + esc(g.key) + '"><div class="acct-nav-head">' +
-        '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + '</a>' +
+        '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a>' +
         '<button type="button" class="acct-nav-tgl" data-tgl="' + esc(g.key) + '" aria-expanded="' + open + '" aria-label="Tampilkan/sembunyikan sub-menu ' + esc(g.label) + '" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button>' +
         '</div><div class="acct-nav-subs">' +
         g.subs.map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
@@ -1251,8 +1290,11 @@ body.hub-lock{overflow:hidden}
       $('acctExpiry').textContent = sub ? fmtExp(sub.expires_at) : '—';
     }
     // Gembok pada Screener / StockPro bila akses penuh Smart Money belum ada (sama dengan terminal)
-    var full = !!p.is_admin || !!(p.smartmoney && p.smartmoney.full);
-    document.querySelectorAll('#acctNav [data-pro-lock]').forEach(function (el) { el.hidden = full; });
+    computeAccess(p);
+    document.querySelectorAll('#acctNav [data-lock]').forEach(function (el) { el.hidden = !isLocked(el.getAttribute('data-lock')); });
+    renderQuick();
+    renderNotif();
+    if (DATA) { heatDone = false; if (hubTab === 'heat') renderHeat(); }   // tautan saham mengikuti akses Dashboard
     var adm = $('acctAdminLink'); if (adm) adm.style.display = p.is_admin ? 'block' : 'none';
     acctWrap.style.display = 'inline-block';
     loadReferral();
@@ -1295,9 +1337,11 @@ body.hub-lock{overflow:hidden}
   var ihsgReq = get('/ihsg-ohlc.json').catch(function () { return null; });
 
   // ───────────── Notifikasi (lonceng) ─────────────
-  // Sumber: rilis stockpick (tracker-releases.json, jam submit), konsensus
-  // sekuritas (data.json → consensus_slim, hanya tanggal), laporan keuangan
-  // baru (valuation/index.json → fin_latest/fin_at, jam data diambil).
+  // Tampil untuk SEMUA user. Hanya saat diklik yang mengikuti paket user: menu terkunci
+  // membuka preview + ajakan upgrade di terminal (lk = kunci menu, lihat isLocked()).
+  // Sumber: rilis stockpick (tracker-releases.json, jam submit), konsensus sekuritas dan laporan
+  // keuangan baru (home-notif.json, ringkasan tanpa angka berbayar, dibangun scripts/build-home-notif.js),
+  // insider (/api/smartmoney/insider-recent, hanya bila akun punya akses Smart Money).
   var NOTIF = { tracker: null, consensus: null, val: null, insider: null };
   var NOTIF_DAYS = 14, NOTIF_MAX = 50, NOTIF_SEEN_KEY = 'es_notif_seen';
   function notifCutoff() { return Date.now() - NOTIF_DAYS * 86400000; }
@@ -1305,31 +1349,21 @@ body.hub-lock{overflow:hidden}
   function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
   function notifFromTracker(t) {
     return ((t && t.items) || []).map(function (g) {
-      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', url: '/dashboard#go=tracker',
+      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', url: '/dashboard#go=tracker', lk: 'tracker',
         html: '<b>' + esc(g.firm) + '</b> merilis stockpick ' + esc(listTickers(g.tickers || [])) + ', <span class="notif-go">cek Tracker</span>' };
     });
   }
-  function notifFromConsensus(slim) {
-    var groups = {}, cut = notifCutoff();
-    Object.keys(slim || {}).forEach(function (code) {
-      (slim[code] || []).forEach(function (r) {
-        if (!r || !r.firm || !/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return;
-        if (wibDate(r.date) < cut) return;
-        var k = r.firm + '|' + r.date;
-        var g = groups[k] || (groups[k] = { firm: r.firm, date: r.date, tickers: [] });
-        if (g.tickers.indexOf(code) < 0) g.tickers.push(code);
-      });
-    });
-    return Object.keys(groups).map(function (k) {
-      var g = groups[k];
-      return { ts: wibDate(g.date), hasTime: false, ico: '🔍',
-        url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(g.tickers[0]),
+  function notifFromConsensus(list) {
+    var cut = notifCutoff();
+    return (list || []).filter(function (g) { return g && g.firm && g.tickers && g.tickers.length && /^\d{4}-\d{2}-\d{2}$/.test(g.date || '') && wibDate(g.date) >= cut; }).map(function (g) {
+      return { ts: wibDate(g.date), hasTime: false, ico: '🔍', lk: 'dashboard',
+        url: '/dashboard#go=dashboard&stock=' + encodeURIComponent(g.tickers[0]), lockUrl: '/dashboard#go=dashboard',
         html: '<b>' + esc(g.firm) + '</b> merilis consensus ' + esc(listTickers(g.tickers)) + ', <span class="notif-go">cek Dashboard</span>' };
     });
   }
   function notifFromValuation(list) {
-    return (list || []).filter(function (s) { return s.fin_latest && s.fin_at; }).map(function (s) {
-      return { ts: Date.parse(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi',
+    return (list || []).filter(function (s) { return s && s.code && s.fin_latest && s.fin_at; }).map(function (s) {
+      return { ts: Date.parse(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi', lk: 'valuasi',
         html: '<b>' + esc(s.code) + '</b> merilis laporan keuangan ' + esc(s.fin_latest) + ', <span class="notif-go">cek valuasinya</span>' };
     });
   }
@@ -1340,11 +1374,11 @@ body.hub-lock{overflow:hidden}
     if (v >= 1e6) return 'Rp ' + (v / 1e6).toFixed(1).replace('.', ',') + ' jt';
     return 'Rp ' + Math.round(v).toLocaleString('id-ID');
   }
-  // Insider: hanya tersedia bagi pengguna dengan akses Smart Money. Bila tidak (401/402), dilewati.
+  // Insider: hanya tersedia bagi akun dengan akses Smart Money. Bila tidak (401/402/403), dilewati.
   function notifFromInsider(d) {
     return ((d && d.items) || []).filter(function (g) { return g && g.c && /^\d{4}-\d{2}-\d{2}$/.test(g.d || ''); }).map(function (g) {
       var buy = g.a !== 'S', who = (g.n || []).join(', ') + (g.np > (g.n || []).length ? ' +' + (g.np - g.n.length) + ' lainnya' : '');
-      return { ts: wibDate(g.d), hasTime: false, ico: buy ? '🟢' : '🔴', url: '/dashboard#go=smartmoney',
+      return { ts: wibDate(g.d), hasTime: false, ico: buy ? '🟢' : '🔴', url: '/dashboard#go=smartmoney', lk: 'smartmoney',
         html: 'Insider <b>' + esc(g.c) + '</b> ' + (buy ? 'membeli' : 'menjual') + (who ? ' (' + esc(who) + ')' : '') +
           (g.v ? ' ' + esc(fmtRp(g.v)) : '') + ', <span class="notif-go">cek Smart Money</span>' };
     });
@@ -1370,8 +1404,10 @@ body.hub-lock{overflow:hidden}
     b.hidden = !unread;
     b.textContent = unread > 9 ? '9+' : String(unread);
     $('notifList').innerHTML = items.length ? items.map(function (n) {
-      return '<a class="notif-item' + (n.ts > seen ? ' new' : '') + '" href="' + n.url + '"><span class="notif-ico" aria-hidden="true">' + n.ico + '</span>' +
-        '<span class="notif-txt">' + n.html + '<span class="notif-time">' + esc(fmtNotifTime(n)) + '</span></span></a>';
+      var lk = n.lk && isLocked(n.lk), url = lk ? (n.lockUrl || n.url) : n.url;
+      return '<a class="notif-item' + (n.ts > seen ? ' new' : '') + '" href="' + esc(url) + '"><span class="notif-ico" aria-hidden="true">' + n.ico + '</span>' +
+        '<span class="notif-txt">' + n.html + (lk ? '<span class="notif-lock" title="Perlu upgrade paket" aria-label="Perlu upgrade paket">🔒</span>' : '') +
+        '<span class="notif-time">' + esc(fmtNotifTime(n)) + '</span></span></a>';
     }).join('') : '<div class="notif-empty">' + (loading ? 'Memuat…' : 'Belum ada notifikasi ' + NOTIF_DAYS + ' hari terakhir.') + '</div>';
   }
   (function initNotif() {
@@ -1390,6 +1426,10 @@ body.hub-lock{overflow:hidden}
     document.addEventListener('click', function (e) { if (!pop.contains(e.target) && e.target !== btn) { if (pop.classList.contains('open')) { close(); renderNotif(); } } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('open')) { close(); renderNotif(); btn.focus(); } });
   })();
+  get('/home-notif.json').then(function (n) {
+    NOTIF.consensus = notifFromConsensus(n && n.consensus);
+    NOTIF.val = notifFromValuation(n && n.val);
+  }).catch(function () { NOTIF.consensus = []; NOTIF.val = []; }).then(renderNotif);
   get('/tracker-releases.json').then(function (t) { NOTIF.tracker = notifFromTracker(t); })
     .catch(function () { NOTIF.tracker = []; }).then(renderNotif);
   get('/api/smartmoney/insider-recent').then(function (d) { NOTIF.insider = notifFromInsider(d); })
@@ -1398,8 +1438,6 @@ body.hub-lock{overflow:hidden}
   get('/data.json').then(function (d) {
     DATA = d;
     stocks = d.stock_list || [];
-    try { NOTIF.consensus = notifFromConsensus(d.consensus_slim); } catch (_) { NOTIF.consensus = []; }
-    renderNotif();
     var live = d.live || {}, up5 = 0;
     Object.keys(live).forEach(function (k) { if (k !== 'IHSG' && live[k] && +live[k].change_pct > 0.05) up5++; });
     var f = ihsgFrac();
@@ -1422,19 +1460,37 @@ body.hub-lock{overflow:hidden}
       drawChart();
     });
   }).catch(function (e) {
-    if (NOTIF.consensus === null) { NOTIF.consensus = []; renderNotif(); }
+    if (/→ 40[123]$/.test(e.message)) {   // paket user tidak termasuk data pasar (belum berlangganan)
+      $('chart').innerHTML = lockedBox('Grafik IHSG');
+      $('xl').textContent = '';
+      var lb = lockedBox('Data pasar');
+      $('heat').innerHTML = lb; $('seas').innerHTML = lb;
+      return;
+    }
     showErr('Data pasar gagal dimuat (' + e.message + ').');
   });
 
   get('/valuation/index.json').then(function (v) {
     var list = v.stocks || v.list || [];
-    NOTIF.val = notifFromValuation(list);
-    renderNotif();
     var n = list.filter(function (s) { return s.applicable && +s.potential_pct > 20; }).length;
     if (n) { badges.valuasi = { t: n + ' upside' }; renderQuick(); }
-  }).catch(function () { if (NOTIF.val === null) { NOTIF.val = []; renderNotif(); } });
+  }).catch(function () { /* paket tanpa Valuasi: lencana upside tidak ditampilkan */ });
 
-  get('/headlines.json').then(function (n) { NEWS = n; syncSources((n && n.items) || []); renderNews(); })
+  // Berita gratis untuk semua paket: ambil dari CDN publik dulu (sama seperti Pasar Live di terminal);
+  // /headlines.json (berbayar) hanya cadangan untuk yang punya akses.
+  function loadHeadlines() {
+    var v = Math.floor(Date.now() / 300000);   // cache-bust tiap 5 menit
+    var srcs = ['https://cdn.jsdelivr.net/gh/chamdani49-boop/terminal@main/public/headlines.json?v=' + v, '/headlines.json'];
+    return srcs.reduce(function (chain, u) {
+      return chain.catch(function () {
+        return fetch(u, { credentials: u.charAt(0) === '/' ? 'same-origin' : 'omit', cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error(u + ' → ' + r.status);
+          return r.json();
+        }).then(function (d) { if (!d || !Array.isArray(d.items)) throw new Error('bukan feed berita'); return d; });
+      });
+    }, Promise.reject(new Error('mulai')));
+  }
+  loadHeadlines().then(function (n) { NEWS = n; syncSources((n && n.items) || []); renderNews(); })
     .catch(function () { $('news').innerHTML = '<div class="neu" style="font-size:12px">Berita gagal dimuat.</div>'; });
 })();
 </script>

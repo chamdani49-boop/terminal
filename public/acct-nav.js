@@ -138,7 +138,7 @@
     if (!box) return;
     var html = '<div class="acct-nav-title">Menu</div>';
     MENU.forEach(function (g, gi) {
-      html += '<div class="acct-nav-group" data-page="' + esc(g.page) + '">' +
+      html += '<div class="acct-nav-group' + (g.page === 'pasar' ? ' es-pc-only' : '') + '" data-page="' + esc(g.page) + '">' +
         '<div class="acct-nav-head">' +
           '<button type="button" class="acct-nav-page" data-g="' + gi + '">' +
             '<span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) +
@@ -270,31 +270,75 @@
     })();
   }
 
-  // Tautan "Home (beta)" di menu avatar — HANYA admin (window.__ES_IS_ADMIN diisi dari /api/me).
-  // Akses sebenarnya dijaga di server (src/index.js), ini hanya soal tampilan.
-  function addHomeLink() {
-    var tries = 0;
-    (function wait() {
-      if (window.__ES_IS_ADMIN === true) {
-        var box = document.getElementById('acctNav');
-        if (!box || box.querySelector('[data-es-home]')) return;
-        var d = document.createElement('div');
-        d.setAttribute('data-es-home', '1');
-        d.innerHTML = '<button type="button" class="acct-nav-page" style="margin-bottom:6px">' +
-          '<span class="acct-nav-ico" aria-hidden="true">🏠</span>Home (beta)</button>';
-        d.firstChild.addEventListener('click', function (e) {
-          e.preventDefault(); e.stopPropagation();
-          location.href = '/home';
-        });
-        var title = box.querySelector('.acct-nav-title');
-        if (title && title.nextSibling) box.insertBefore(d, title.nextSibling); else box.appendChild(d);
-        return;
-      }
-      if (tries++ < 50) setTimeout(wait, 300);   // maks ±15 dtk
-    })();
+  // ── Home (HP & tablet) + Pasar Live (khusus PC) ──
+  // PC = perangkat dengan mouse/trackpad (hover + pointer halus). HP & tablet = sentuh.
+  // Home dan Pasar Live bertukar tempat: di HP/tablet Home menggantikan Pasar Live di
+  // bilah menu (atas = tablet, bawah = HP) dan di menu avatar; di PC sebaliknya.
+  // Dipasang dari sini (bukan di index.html) dan hanya mengubah tampilan lewat CSS.
+  // Akses halaman tetap dijaga server (src/index.js) dan paket user (lihat showPage di index.html).
+  function injectDeviceCss() {
+    if (document.getElementById('esDeviceCss')) return;
+    var st = document.createElement('style');
+    st.id = 'esDeviceCss';
+    st.textContent =
+      '@media (hover:hover) and (pointer:fine){.es-mobile-only{display:none !important}}' +
+      '@media not all and (hover:hover) and (pointer:fine){.es-pc-only{display:none !important}}' +
+      // Tab Home tidak ikut meredup/bergembok pada paket Tracker (itu hanya untuk menu terkunci)
+      'body.scope-tracker .nav-tabs .nav-tab.es-home-tab{opacity:1 !important}' +
+      'body.scope-tracker .nav-tabs .nav-tab.es-home-tab::before{content:none !important}' +
+      'body.scope-tracker .bottom-nav-item#bn-home{opacity:1 !important}';
+    document.head.appendChild(st);
   }
 
-  function boot() { init(); deepLink(); addHomeLink(); }
+  function goHome(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    location.href = '/home';
+  }
+
+  function setupDeviceMenus() {
+    injectDeviceCss();
+
+    // Pasar Live: hanya PC
+    var pasarTab = navTabFor('pasar');
+    if (pasarTab) pasarTab.classList.add('es-pc-only');
+    var pasarBn = document.getElementById('bn-pasar');
+    if (pasarBn) pasarBn.classList.add('es-pc-only');
+
+    // Home: tab di bilah atas (tablet), paling kiri
+    var tabs = document.querySelector('.nav-tabs');
+    if (tabs && !tabs.querySelector('.es-home-tab')) {
+      var t = document.createElement('div');
+      t.className = 'nav-tab es-home-tab es-mobile-only';
+      t.setAttribute('role', 'link');
+      t.textContent = 'Home';
+      t.addEventListener('click', goHome);
+      tabs.insertBefore(t, tabs.firstChild);
+    }
+    // Home: tombol di bilah bawah (HP), paling kiri
+    var bn = document.getElementById('bottomNav');
+    if (bn && !document.getElementById('bn-home')) {
+      var b = document.createElement('button');
+      b.className = 'bottom-nav-item es-mobile-only';
+      b.id = 'bn-home'; b.type = 'button';
+      b.innerHTML = '<span class="bn-icon">🏠</span>Home';
+      b.addEventListener('click', goHome);
+      bn.insertBefore(b, bn.firstChild);
+    }
+    // Home: baris pertama di menu avatar (semua user)
+    var box = document.getElementById('acctNav');
+    if (box && !box.querySelector('[data-es-home]')) {
+      var d = document.createElement('div');
+      d.setAttribute('data-es-home', '1');
+      d.className = 'es-mobile-only';
+      d.innerHTML = '<button type="button" class="acct-nav-page" style="margin-bottom:6px">' +
+        '<span class="acct-nav-ico" aria-hidden="true">🏠</span>Home</button>';
+      d.firstChild.addEventListener('click', goHome);
+      var title = box.querySelector('.acct-nav-title');
+      if (title && title.nextSibling) box.insertBefore(d, title.nextSibling); else box.appendChild(d);
+    }
+  }
+
+  function boot() { init(); setupDeviceMenus(); deepLink(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
