@@ -252,6 +252,50 @@ function buildInsiderRecent(dir, codes, days = 30, max = 200) {
   return { v: 1, updated: nowIso, items };
 }
 
+// Feed transaksi insider PER TRANSAKSI (tidak digabung) untuk Smart Money › Insider Activity (sementara admin saja).
+// Tiap item memuat semua kolom kartu: saham, tanggal transaksi, investor, aksi, lembar & % yang diperdagangkan,
+// kepemilikan sesudah/sebelum, broker, nilai, tipe investor (D/A), sumber. `at` = saat transaksi itu PERTAMA KALI
+// terbaca mesin kita (dibawa dari insider-feed.prev.json, salinan R2 sebelumnya); tanpa file itu `at` tidak diisi.
+function buildInsiderFeed(dir, codes, days = 30, max = 400) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const nowIso = new Date().toISOString();
+  const prev = readJson(path.join(dir, 'insider-feed.prev.json'));
+  const havePrev = !!(prev && Array.isArray(prev.items));
+  const prevAt = {};
+  if (havePrev) prev.items.forEach(p => { if (p && p.id) prevAt[p.id] = p.at || null; });
+  const seen = {}, items = [];
+  codes.forEach(code => {
+    const I = readJson(path.join(dir, 'insider', code + '.json'));
+    const so = I ? num(I.sharesOut) : 0;
+    ((I && I.trades) || []).forEach(r => {
+      const d = isoOf(r.date); if (!d || d < cutoff) return;
+      const act = /^S|JUAL/i.test(String(r.action || '')) ? 'S' : 'B';
+      const sh = Math.abs(num(r.shares)), price = num(r.price), value = num(r.value) || sh * price;
+      let pv = r.prev != null ? num(r.prev) : null, cu = r.cur != null ? num(r.cur) : null;
+      if (pv == null && cu != null) pv = act === 'B' ? cu - sh : cu + sh;
+      if (cu == null && pv != null) cu = act === 'B' ? pv + sh : pv - sh;
+      const pct = (given, v) => given != null ? num(given) : (so && v != null ? v / so * 100 : null);
+      const name = String(r.name || '-').trim();
+      const base = [code, d, name, act, sh, cu == null ? '' : cu].join('|');
+      const n = seen[base] = (seen[base] || 0) + 1;
+      const id = n > 1 ? base + '#' + n : base;
+      const it = {
+        id, c: code, d, nm: name, ro: String(r.role || '').trim(), a: act, sh, pr: price, v: Math.round(value),
+        pv, cu, pp: pct(r.prevPct, pv), cp: pct(r.curPct, cu),
+        br: r.broker ? String(r.broker).toUpperCase() : '',
+        ty: String(r.type || 'D').toUpperCase().charAt(0) === 'A' ? 'A' : 'D',
+        tj: r.tujuan ? String(r.tujuan) : '',
+        sr: String(r.src || '').toUpperCase() === 'KSEI' ? 'KSEI' : 'IDX'
+      };
+      if (prevAt[id]) it.at = prevAt[id]; else if (havePrev && !(id in prevAt)) it.at = nowIso;
+      items.push(it);
+    });
+  });
+  const tm = it => it.at ? Date.parse(it.at) : Date.parse(it.d + 'T00:00:00+07:00');
+  items.sort((x, y) => (tm(y) - tm(x)) || (y.v - x.v));
+  return { v: 1, updated: nowIso, items: items.slice(0, max) };
+}
+
 function main() {
   const dir = arg('dir');
   if (!dir || dir === true) { console.error('Pakai: node scripts/build-smartmoney-screener.js --dir <folder smartmoney> [--out file] [--upload]'); process.exit(1); }
@@ -305,6 +349,11 @@ function main() {
   fs.writeFileSync(irf, JSON.stringify(ir));
   files.push(['insider-recent.json', irf]);
   console.log(`OK insider-recent: ${ir.items.length} grup transaksi → ${irf}`);
+  const iff = path.join(dir, 'insider-feed.json');
+  const ifd = buildInsiderFeed(dir, codes);
+  fs.writeFileSync(iff, JSON.stringify(ifd));
+  files.push(['insider-feed.json', iff]);
+  console.log(`OK insider-feed: ${ifd.items.length} transaksi → ${iff}`);
   console.log(`OK indeks: ${Object.keys(ix.brokers).length} broker, ${Object.keys(ix.people).length} nama → ${bkDir}, ${pf}`);
 
   if (arg('upload')) {
@@ -318,4 +367,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildStock, buildIndexes, buildInsiderRecent };
+module.exports = { buildStock, buildIndexes, buildInsiderRecent, buildInsiderFeed };

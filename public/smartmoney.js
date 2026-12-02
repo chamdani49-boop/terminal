@@ -1058,6 +1058,24 @@
     '}',
     // Screener punya pencarian sendiri → bilah Smart Money tidak ditampilkan di sana.
     '#page-smartmoney[data-smm-sub="screener"] #smmBar,#page-smartmoney[data-smm-sub="screener"] #smmBarSentry{display:none!important}',
+    // Insider Activity: feed kartu; pencarian ada di halamannya sendiri.
+    '#page-smartmoney[data-smm-sub="activity"] .smm-bar-pick,#page-smartmoney[data-smm-sub="activity"] #smmActive{display:none!important}',
+    '.smm-act-wrap{max-width:680px;margin:0 auto}',
+    '.smm-act-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}',
+    '.smm-act-bar .smm-input{flex:1 1 200px;min-width:0}',
+    '.smm-act-side{display:inline-flex;gap:4px}',
+    '.smm-act-side .smm-btn.on{background:var(--grad);color:#fff;border-color:transparent}',
+    '.smm-act-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--text2)}',
+    '.smm-fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px}',
+    '.smm-fc .fh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:11.5px;color:var(--text3);font-weight:600}',
+    '.smm-fc .fh b{color:var(--text2);font-weight:800}',
+    '.smm-fc .fl{font-size:14.5px;margin-bottom:6px;font-weight:700}',
+    '.smm-fc .fl .tk{color:var(--green,#059669);cursor:pointer}',
+    '.smm-fc .fr{font-size:13.5px;line-height:1.55;color:var(--text)}',
+    '.smm-fc .fr .k{font-weight:700}',
+    '.smm-fc .fr .nm{color:var(--accent);font-weight:700;cursor:pointer}',
+    '.smm-fc .fr .bk{color:var(--accent);font-weight:700;cursor:pointer}',
+    '.smm-fc .fr .ro{color:var(--text3);font-size:11.5px;margin-left:6px}',
     '@media (max-width:480px){.smm-tbl .lot{display:none}.smm-tbl td:nth-child(5){padding-left:6px}}',
     '@media (max-width:360px){.smm-sum,.smm-ins-sum{grid-template-columns:1fr}.smm-verdict{flex-direction:column;align-items:flex-start}}'
   ].join('\n');
@@ -1458,6 +1476,7 @@
           '<button role="tab" data-act="sub" data-v="broker" aria-label="Broker Activity" title="Broker Activity">📊 <span class="l">Broker Activity</span><span class="s">Broker</span></button>' +
           '<button role="tab" data-act="sub" data-v="insider" aria-label="Insider" title="Insider">🕵️ <span>Insider</span></button>' +
           '<button role="tab" data-act="sub" data-v="holder" aria-label="Kepemilikan" title="Kepemilikan">🏛️ <span class="l">Kepemilikan</span><span class="s">Pemilik</span></button>' +
+          (window.__ES_IS_ADMIN === true ? '<button role="tab" data-act="sub" data-v="activity" aria-label="Insider Activity" title="Insider Activity (sementara admin)">📰 <span class="l">Insider Activity</span><span class="s">Aktivitas</span></button>' : '') +
         '</div>' +
       '</div>' +
       '<div class="smm-active" id="smmActive" hidden></div>' +
@@ -1628,6 +1647,9 @@
 
       // ═════════ HALAMAN 4: SCREENER (modul terpisah: smartmoney-screener.js) ═════════
       '<div class="smm-pg" id="smmPgScreener" hidden></div>' +
+
+      // ═════════ HALAMAN 5: INSIDER ACTIVITY (feed transaksi insider, sementara admin saja) ═════════
+      '<div class="smm-pg" id="smmPgActivity" hidden></div>' +
 
       // Disclaimer edukasi: tampil di semua sub-halaman Smart Money (Broker, Insider, Kepemilikan, Screener, StockPro)
       '<div class="dm-disclaimer" style="margin:8px 0 0;max-width:none">' + 'Konten ini murni informasi <b>edukasi</b> dan <b>bukan</b> ajakan/rekomendasi membeli atau menjual saham. <b>Data Economstock Terminal</b> adalah rangkuman ringkas yang dikumpulkan untuk keperluan analisis edukatif — kami <b>tidak menyalin, mereproduksi, maupun menyebarluaskan</b> laporan asli. <b>Hak cipta atas laporan penuh tetap milik sekuritas penerbitnya</b>. Selalu lakukan riset secara mandiri dan pastikan kamu memahami risikonya sebelum mengambil keputusan investasi.' + '</div>' +
@@ -4267,8 +4289,78 @@
     ensureScreener().then(function () { if (S.sub === 'screener') window.SmartMoneyScreener.show(pg, screenerApi); })
       .catch(function () { pg.innerHTML = '<div class="smm-card" style="text-align:center;padding:40px 16px;color:var(--red)">Screener gagal dimuat. Periksa koneksi lalu buka lagi tab ini.</div>'; });
   }
+  // ─────────────── Insider Activity (sementara hanya admin) ───────────────
+  // Feed transaksi insider terbaru lintas saham, berbentuk kartu seperti stream insider.
+  // Sumber: R2 insider-feed.json lewat /api/admin/smartmoney/insider-feed (server menolak non-admin).
+  // Jam kartu = `at`, yaitu saat transaksi itu PERTAMA KALI terbaca mesin kita (bukan tanggal transaksi).
+  var ACT = { items: null, state: 'loading', q: '', side: 'all', n: 20 };
+  function actIsAdmin() { return window.__ES_IS_ADMIN === true; }
+  function actAtLabel(it) {
+    if (!it.at) return fmtDate(it.d, true);
+    try {
+      return new Date(it.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':') + ' WIB';
+    } catch (_) { return fmtDate(it.d, true); }
+  }
+  function actRow(k, v) { return '<div class="fr"><span class="k">' + k + '</span>: ' + v + '</div>'; }
+  function actCard(it) {
+    var buy = it.a === 'B', cls = buy ? 'smm-up' : 'smm-dn', sg = buy ? '+' : '−';
+    var dPct = it.cp != null && it.pp != null ? Math.abs(it.cp - it.pp) : null;
+    var pc = function (x) { return x == null ? '' : ' (' + nf(x, 2) + '%)'; };
+    return '<div class="smm-fc">' +
+      '<div class="fh"><b>Insider Activity</b><span>' + esc(actAtLabel(it)) + '</span></div>' +
+      '<div class="fl"><span class="tk" data-act="feedstock" data-v="' + esc(it.c) + '" role="button">$' + esc(it.c) + '</span> <span>' + esc(fmtDate(it.d, true)) + '</span></div>' +
+      actRow('Investor', '<span class="nm" data-act="person" data-v="' + esc(it.nm) + '" role="button">' + esc(it.nm) + '</span>' + (it.ro ? '<span class="ro">' + esc(it.ro) + '</span>' : '')) +
+      actRow('Action', '<b class="' + cls + '">' + (buy ? 'BUY' : 'SELL') + '</b>') +
+      actRow('Shares Traded', '<b class="' + cls + '">' + sg + nf(it.sh) + (dPct != null ? ' (' + sg + nf(dPct, 4) + '%)' : '') + '</b>') +
+      (it.cu != null ? actRow('Current', nf(it.cu) + pc(it.cp)) : '') +
+      (it.pv != null ? actRow('Previous', nf(it.pv) + pc(it.pp)) : '') +
+      (it.br ? actRow('Broker', '<span class="bk" data-act="bkpop" data-v="' + esc(it.br) + '" role="button">' + esc(it.br) + '</span>') : '') +
+      actRow('Est. Value', esc(fmtVal(it.v, true))) +
+      actRow('Investor Type', it.ty === 'A' ? 'Foreign' : 'Domestic') +
+      actRow('Source', esc(it.sr)) +
+      '</div>';
+  }
+  function actSyncSide() {
+    root.querySelectorAll('.smm-act-side .smm-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === ACT.side); });
+  }
+  function actList() {
+    var list = document.getElementById('smmActList'), info = document.getElementById('smmActInfo'), more = document.getElementById('smmActMore');
+    if (!list) return;
+    var msg = function (t) { list.innerHTML = '<div class="smm-card" style="text-align:center;padding:28px 16px;color:var(--text2)">' + t + '</div>'; info.textContent = ''; more.style.display = 'none'; };
+    if (ACT.state === 'loading' && !ACT.items) { msg('Memuat feed insider…'); return; }
+    if (ACT.state === 'error') { msg('Feed insider gagal dimuat. Coba buka lagi tab ini.'); return; }
+    if (ACT.state === 'missing') { msg('Feed insider belum dibuat. Jalankan workflow <b>Bangun indeks Smart Money</b> sekali.'); return; }
+    var q = ACT.q.trim().toLowerCase();
+    var all = (ACT.items || []).filter(function (it) {
+      return (ACT.side === 'all' || it.a === ACT.side) && (!q || it.c.toLowerCase().indexOf(q) >= 0 || it.nm.toLowerCase().indexOf(q) >= 0);
+    });
+    if (!all.length) { msg('Tidak ada transaksi untuk filter ini.'); return; }
+    list.innerHTML = all.slice(0, ACT.n).map(actCard).join('');
+    info.textContent = 'Menampilkan ' + Math.min(ACT.n, all.length) + ' dari ' + all.length + ' transaksi · 30 hari terakhir · jam = saat pertama terbaca';
+    more.style.display = all.length > ACT.n ? '' : 'none';
+  }
+  function showActivity() {
+    var pg = document.getElementById('smmPgActivity');
+    if (!actIsAdmin()) { pg.innerHTML = '<div class="smm-card" style="text-align:center;padding:36px 16px;color:var(--text2)">🔒 Menu ini sementara hanya untuk admin.</div>'; return; }
+    if (!document.getElementById('smmActQ')) {
+      pg.innerHTML = '<div class="smm-act-wrap">' +
+        '<div class="smm-act-bar"><input class="smm-input" id="smmActQ" maxlength="40" autocomplete="off" placeholder="Cari kode saham atau nama investor" aria-label="Cari kode saham atau nama investor">' +
+        '<span class="smm-act-side">' + [['all', 'Semua'], ['B', 'Beli'], ['S', 'Jual']].map(function (x) { return '<button type="button" class="smm-btn" data-act="actside" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
+        '<div class="smm-desc" style="margin-bottom:10px"><span class="smm-act-tag">Admin saja</span> <span id="smmActInfo"></span></div>' +
+        '<div id="smmActList"></div>' +
+        '<button type="button" class="smm-btn" id="smmActMore" data-act="actmore" style="display:none;width:100%;margin:4px 0 10px">Muat lebih banyak</button></div>';
+      document.getElementById('smmActQ').addEventListener('input', function () { ACT.q = this.value; ACT.n = 20; actList(); });
+    }
+    actSyncSide(); actList();
+    cachedJson('/api/admin/smartmoney/insider-feed').then(function (j) {
+      if (!j || j.ok === false) { if (!ACT.items) ACT.state = 'error'; }
+      else if (j.missing) { ACT.state = 'missing'; ACT.items = null; }
+      else { ACT.items = Array.isArray(j.items) ? j.items : []; ACT.state = 'ok'; }
+      if (S.sub === 'activity') actList();
+    });
+  }
   function setSub(v, noScroll) {
-    if (v !== 'broker' && v !== 'insider' && v !== 'holder' && v !== 'screener') v = 'broker';
+    if (v !== 'broker' && v !== 'insider' && v !== 'holder' && v !== 'screener' && !(v === 'activity' && actIsAdmin())) v = 'broker';
     if (v === 'screener' && !smmFull()) {
       var pv = window.__smmScrPending; window.__smmScrPending = null;
       if (smmLocked(pv && pv.view === 'stk' ? 'stockpro' : 'screener')) return;
@@ -4280,10 +4372,12 @@
     document.getElementById('smmPgInsider').hidden = v !== 'insider';
     document.getElementById('smmPgHolder').hidden = v !== 'holder';
     document.getElementById('smmPgScreener').hidden = v !== 'screener';
+    document.getElementById('smmPgActivity').hidden = v !== 'activity';
     root.setAttribute('data-smm-sub', v);
     syncControls();
     updateCompact();
     if (v === 'screener') showScreener();
+    if (v === 'activity') showActivity();
     if (v === 'broker' && _dirty.broker) renderBroker();
     else if (v === 'broker') renderSankey();
     if (v === 'insider' && _dirty.insider) renderInsider();
@@ -4353,6 +4447,9 @@
     var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
     switch (act) {
       case 'sub': setSub(v); break;
+      case 'feedstock': shareCode(v); setCode(v); setSub('insider'); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+      case 'actside': ACT.side = v; ACT.n = 20; actSyncSide(); actList(); break;
+      case 'actmore': ACT.n += 20; actList(); break;
       case 'load': closeSuggest(); doSearch(document.getElementById('smmCode').value); break;
       case 'person': e.stopPropagation(); openPerson(v); break;
       case 'bkpop': e.stopPropagation(); openBroker(v); break;
@@ -4549,7 +4646,7 @@
       _built = true;
       // Screener hanya dibuka dari menu samping → tidak dipulihkan saat halaman dibuka biasa.
       // Pengecualian: saat halaman dimuat ulang (restore()), Screener ikut dipulihkan.
-      try { var sv = localStorage.getItem('smm_sub'); S.sub = sv === 'insider' || sv === 'holder' || (_resume && sv === 'screener') ? sv : 'broker'; } catch (_) {}
+      try { var sv = localStorage.getItem('smm_sub'); S.sub = sv === 'insider' || sv === 'holder' || (sv === 'activity' && actIsAdmin()) || (_resume && sv === 'screener') ? sv : 'broker'; } catch (_) {}
       // 1) Cache lokal → isi langsung tampil (tanpa layar loading)
       var C = readCache(), hyd = false;
       if (C) {
@@ -4652,6 +4749,7 @@
         }, 80);
       };
       var subs = [['Broker Activity', 'broker'], ['Insider', 'insider'], ['Kepemilikan', 'holder']];
+      if (window.__ES_IS_ADMIN === true) subs.push(['Insider Activity', 'activity']);   // sementara admin saja
       var grp = document.createElement('div');
       grp.className = 'acct-nav-group open'; grp.setAttribute('data-page', 'smartmoney');
       // Sub-menu tampil bawaan di semua perangkat (bisa ditutup lewat ▾). acct-nav.js membaca status

@@ -66,6 +66,12 @@ def main():
         except Exception as e:
             print('[sync-smartmoney] insider-recent.json lama tidak ada / gagal diunduh (%s): waktu "pertama muncul" mulai dari run ini.' % type(e).__name__)
 
+        # 1c. insider-feed.json versi sebelumnya: untuk mempertahankan `at` tiap transaksi (menu Insider Activity).
+        try:
+            s3.download_file(bucket, 'insider-feed.json', os.path.join(work, 'insider-feed.prev.json'))
+        except Exception as e:
+            print('[sync-smartmoney] insider-feed.json lama tidak ada / gagal diunduh (%s): waktu "pertama muncul" mulai dari run ini.' % type(e).__name__)
+
         # 2. Bangun ringkasan + indeks
         subprocess.run(['node', os.path.join(ROOT, 'scripts', 'build-smartmoney-screener.js'), '--dir', work], check=True)
 
@@ -76,6 +82,7 @@ def main():
             out += [('brokers/' + f, os.path.join(bdir, f)) for f in sorted(os.listdir(bdir)) if f.endswith('.json')]
         out.append(('people.json', os.path.join(work, 'people.json')))
         out.append(('insider-recent.json', os.path.join(work, 'insider-recent.json')))   # lonceng notifikasi Home
+        out.append(('insider-feed.json', os.path.join(work, 'insider-feed.json')))   # menu Insider Activity (admin)
 
         # Jalur 1: token R2 (S3). Jalur 2 (bila token R2 hanya-baca): wrangler + CLOUDFLARE_API_TOKEN.
         def up(item):

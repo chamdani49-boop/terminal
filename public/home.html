@@ -1220,6 +1220,7 @@ body.hub-lock{overflow:hidden}
     { key: 'screener', lk: 'screener', label: 'Screener', ico: '🎯', go: 'smartmoney/Screener' },
     { key: 'stockpro', lk: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro' }
   ];
+  var NAV_ADMIN = false;   // sub-menu Smart Money › Insider Activity: sementara hanya admin (diisi saat profil dimuat)
   var NAV_OPEN_KEY = 'es_nav_open';   // dipakai bersama terminal
   function navOpenState() { try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function renderNav() {
@@ -1237,7 +1238,7 @@ body.hub-lock{overflow:hidden}
         '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a>' +
         '<button type="button" class="acct-nav-tgl" data-tgl="' + esc(g.key) + '" aria-expanded="' + open + '" aria-label="Tampilkan/sembunyikan sub-menu ' + esc(g.label) + '" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button>' +
         '</div><div class="acct-nav-subs">' +
-        g.subs.map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
+        (g.key === 'smartmoney' && NAV_ADMIN ? g.subs.concat(['Insider Activity']) : g.subs).map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
         '</div></div>';
     });
     $('acctNav').innerHTML = html;
@@ -1316,6 +1317,10 @@ body.hub-lock{overflow:hidden}
     $('acctName').textContent = name;
     $('acctEmail').textContent = p.email || '';
     $('acctTip').textContent = p.email || '';
+    if (p.is_admin && !NAV_ADMIN) {   // buka sub-menu khusus admin (menu + pencarian)
+      NAV_ADMIN = true; renderNav();
+      SUBS.push(['Insider Activity', 'smartmoney/Insider Activity']);
+    }
     if (p.is_admin) {
       st.textContent = 'Admin'; st.className = 'acct-val badge-aktif';
       $('acctPlan').textContent = 'Permanen';
