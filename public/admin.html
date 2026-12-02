@@ -169,6 +169,13 @@ tbody tr:hover{background:var(--bg2)}
 .feat-row:first-of-type{border-top:none}
 .feat-name{font-weight:700;font-size:14px}
 .feat-desc{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.45}
+.ad-slots{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.ad-slot{width:120px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);overflow:hidden;display:flex;flex-direction:column}
+.ad-slot img{display:block;width:100%;height:120px;object-fit:cover;background:var(--bg3)}
+.ad-slot-bar{display:flex;justify-content:space-between;gap:2px;padding:4px}
+.ad-slot-bar button{flex:1;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:6px;font-size:13px;line-height:1;padding:5px 0;cursor:pointer}
+.ad-slot-bar button:disabled{opacity:.35;cursor:default}
+.ad-slot-bar button.del{color:var(--red)}
 .switch{position:relative;display:inline-block;width:48px;height:26px;flex:0 0 auto}
 .switch input{opacity:0;width:0;height:0}
 .switch .slider{position:absolute;cursor:pointer;inset:0;background:var(--bg2);border:1px solid var(--border);border-radius:999px;transition:.2s}
@@ -457,6 +464,54 @@ table.ut{min-width:0;table-layout:auto}
       </div>
       <div class="bill-actions" style="margin-top:4px">
         <span class="bill-msg" id="featMsg"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- IKLAN POP-UP (1–3 gambar, bisa digeser) — default tersembunyi -->
+  <section class="bill-card" id="adCard" style="display:none">
+    <div class="bill-head" id="adHead">
+      <div class="usage-title">📢 Iklan Pop-up <span class="plan-badge" id="adBadge">nonaktif</span></div>
+      <button class="bill-toggle" id="adToggle" type="button">Tampilkan ▼</button>
+    </div>
+    <div class="bill-body collapsed" id="adBody">
+      <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:6px">
+        Pop-up iklan di <b>Home</b> dan <b>Dashboard</b>. Muncul lagi setelah selang waktu di bawah (dihitung per perangkat). Upload 1–3 gambar; kalau lebih dari 1, pengunjung bisa menggesernya. Perubahan berlaku ±1 menit tanpa deploy.
+      </p>
+      <div class="feat-row">
+        <div class="feat-info">
+          <div class="feat-name">Tampilkan iklan</div>
+          <div class="feat-desc">Butuh minimal 1 gambar.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="feat-state" id="adState">—</span>
+          <label class="switch"><input type="checkbox" id="adEnabled"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-info">
+          <div class="feat-name">Muncul setiap</div>
+          <div class="feat-desc">Jarak waktu antar kemunculan di perangkat yang sama.</div>
+        </div>
+        <select id="adInterval" style="font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text)">
+          <option value="10">10 menit</option>
+          <option value="30">30 menit</option>
+          <option value="60">1 jam</option>
+          <option value="180">3 jam</option>
+          <option value="300">5 jam</option>
+        </select>
+      </div>
+      <div class="feat-row" style="display:block">
+        <div class="feat-name">Gambar <span id="adCount" style="color:var(--text3);font-weight:400">(0/3)</span></div>
+        <div class="feat-desc">JPG/PNG/WebP, otomatis dikecilkan (maks. lebar 1080 px). Urutan di sini = urutan geser.</div>
+        <div class="ad-slots" id="adSlots"></div>
+        <input type="file" id="adFile" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+      </div>
+      <div class="bill-actions" style="margin-top:4px;gap:10px;flex-wrap:wrap">
+        <button class="bill-toggle" id="adAdd" type="button">+ Tambah gambar</button>
+        <button class="bill-toggle" id="adPreview" type="button">👁 Pratinjau</button>
+        <button class="bill-toggle" id="adSave" type="button" style="background:var(--grad,var(--accent));color:#fff;border-color:transparent">💾 Simpan</button>
+        <span class="bill-msg" id="adMsg"></span>
       </div>
     </div>
   </section>
@@ -1390,6 +1445,112 @@ document.getElementById('featHead').addEventListener('click',function(e){
 });
 loadFeatures();
 
+// ── Iklan pop-up (aktif, interval, 1–3 gambar) ──
+var AD_MAX=3;
+var adSlots=[];   // [{src:url|dataURL, slot:n (gambar tersimpan) | data:dataURL (baru)}]
+var AD_INTERVALS={10:'10 menit',30:'30 menit',60:'1 jam',180:'3 jam',300:'5 jam'};
+function adMsg(t,cls){ var m=document.getElementById('adMsg'); m.className='bill-msg'+(cls?' '+cls:''); m.textContent=t||''; }
+function adState(){
+  var on=document.getElementById('adEnabled').checked, s=document.getElementById('adState');
+  s.textContent=on?'AKTIF':'NONAKTIF'; s.style.color=on?'var(--green)':'var(--text3)';
+  var iv=parseInt(document.getElementById('adInterval').value,10);
+  document.getElementById('adBadge').textContent=on?('tiap '+(AD_INTERVALS[iv]||iv+' mnt')):'nonaktif';
+}
+function adRender(){
+  document.getElementById('adCount').textContent='('+adSlots.length+'/'+AD_MAX+')';
+  document.getElementById('adAdd').style.display=adSlots.length<AD_MAX?'':'none';
+  var box=document.getElementById('adSlots'); box.innerHTML='';
+  adSlots.forEach(function(s,i){
+    var d=document.createElement('div'); d.className='ad-slot';
+    var img=document.createElement('img'); img.alt='Gambar '+(i+1); img.src=s.src;
+    var bar=document.createElement('div'); bar.className='ad-slot-bar';
+    function btn(txt,label,cls,fn,dis){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; b.title=label; b.setAttribute('aria-label',label); if(cls) b.className=cls; b.disabled=!!dis; b.addEventListener('click',fn); bar.appendChild(b); }
+    btn('◀','Geser ke kiri','',function(){ var t=adSlots[i]; adSlots[i]=adSlots[i-1]; adSlots[i-1]=t; adRender(); },i===0);
+    btn('🗑','Hapus','del',function(){ adSlots.splice(i,1); adRender(); });
+    btn('▶','Geser ke kanan','',function(){ var t=adSlots[i]; adSlots[i]=adSlots[i+1]; adSlots[i+1]=t; adRender(); },i===adSlots.length-1);
+    d.appendChild(img); d.appendChild(bar); box.appendChild(d);
+  });
+}
+// Kecilkan di browser: sisi terpanjang <= 1080×1350, JPEG; turunkan kualitas/ukuran sampai <= ±600 KB.
+function adShrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){
+      URL.revokeObjectURL(url);
+      var scale=Math.min(1,1080/im.naturalWidth,1350/im.naturalHeight), q=0.85, out='';
+      for(var tries=0;tries<8;tries++){
+        var c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.naturalWidth*scale)); c.height=Math.max(1,Math.round(im.naturalHeight*scale));
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<=800000) return res(out);
+        if(q>0.6) q-=0.12; else scale*=0.8;
+      }
+      rej(new Error('Gambar terlalu besar, pakai gambar yang lebih kecil'));
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('File bukan gambar yang valid')); };
+    im.src=url;
+  });
+}
+async function adAddFiles(files){
+  var room=AD_MAX-adSlots.length, list=Array.prototype.slice.call(files,0,room);
+  if(files.length>room) adMsg('Maksimal '+AD_MAX+' gambar — sisanya diabaikan.','err');
+  else adMsg('Memproses gambar…');
+  for(var i=0;i<list.length;i++){
+    try{ var data=await adShrink(list[i]); adSlots.push({src:data,data:data}); }
+    catch(e){ adMsg('Gagal: '+(e.message||e),'err'); }
+  }
+  adRender();
+  if(list.length && document.getElementById('adMsg').textContent==='Memproses gambar…') adMsg('Klik Simpan untuk menerapkan.');
+}
+async function loadAds(){
+  var card=document.getElementById('adCard');
+  try{
+    var r=await fetch('/api/admin/ads',{headers:{'Accept':'application/json'}});
+    if(!r.ok){ card.style.display='none'; return; }
+    var a=((await r.json())||{}).ads||{};
+    document.getElementById('adEnabled').checked=!!a.enabled;
+    document.getElementById('adInterval').value=String(a.interval_min||30);
+    adSlots=(a.images||[]).map(function(u,i){ return {src:u,slot:i+1}; });
+    adState(); adRender();
+    card.style.display='block';
+  }catch(e){ card.style.display='none'; }
+}
+async function saveAds(){
+  var btn=document.getElementById('adSave');
+  if(document.getElementById('adEnabled').checked && !adSlots.length){ adMsg('Upload minimal 1 gambar dulu.','err'); return; }
+  btn.disabled=true; adMsg('Menyimpan…');
+  try{
+    var body={enabled:document.getElementById('adEnabled').checked,interval_min:parseInt(document.getElementById('adInterval').value,10),
+      images:adSlots.map(function(s){ return s.data?{data:s.data}:{slot:s.slot}; })};
+    var r=await fetch('/api/admin/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+    var a=d.ads||{};
+    adSlots=(a.images||[]).map(function(u,i){ return {src:u,slot:i+1}; });
+    document.getElementById('adEnabled').checked=!!a.enabled;
+    adState(); adRender();
+    adMsg('✓ Tersimpan. Berlaku ±1 menit.','ok');
+    setTimeout(function(){ var m=document.getElementById('adMsg'); if(m.classList.contains('ok')) m.textContent=''; },4000);
+  }catch(e){ adMsg('Gagal: '+(e.message||e),'err'); }
+  btn.disabled=false;
+}
+document.getElementById('adHead').addEventListener('click',function(e){
+  if(e.target.closest('.switch')) return;
+  var hidden=document.getElementById('adBody').classList.toggle('collapsed');
+  document.getElementById('adToggle').textContent=hidden?'Tampilkan ▼':'Sembunyikan ▲';
+});
+document.getElementById('adEnabled').addEventListener('change',adState);
+document.getElementById('adInterval').addEventListener('change',adState);
+document.getElementById('adAdd').addEventListener('click',function(){ document.getElementById('adFile').click(); });
+document.getElementById('adFile').addEventListener('change',function(e){ var f=e.target.files; if(f&&f.length) adAddFiles(f); e.target.value=''; });
+document.getElementById('adSave').addEventListener('click',saveAds);
+document.getElementById('adPreview').addEventListener('click',function(){
+  if(!adSlots.length){ adMsg('Belum ada gambar untuk dipratinjau.','err'); return; }
+  if(window.EsAdPopup) window.EsAdPopup.show(adSlots.map(function(s){ return s.src; }));
+});
+loadAds();
+
 // ── Anti-abuse: panel aktivitas mencurigakan ──
 function abuseTimeAgo(ts){
   if(!ts) return '—';
@@ -1487,5 +1648,6 @@ document.getElementById('tgTestBtn').addEventListener('click',async function(e){
 loadAbuse();
 </script>
 <script src="/refresh-btn.js?v=20261117" defer></script>
+<script src="/ad-popup.js" defer></script>
 </body>
 </html>
