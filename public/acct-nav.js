@@ -299,7 +299,9 @@
       // Tab Home tidak ikut meredup/bergembok pada paket Tracker (itu hanya untuk menu terkunci)
       'body.scope-tracker .nav-tabs .nav-tab.es-home-tab{opacity:1 !important}' +
       'body.scope-tracker .nav-tabs .nav-tab.es-home-tab::before{content:none !important}' +
-      'body.scope-tracker .bottom-nav-item#bn-home{opacity:1 !important}';
+      'body.scope-tracker .bottom-nav-item#bn-home{opacity:1 !important}' +
+      // Layar sempit: Consensus tidak di bilah bawah, dibuka lewat menu avatar (bilah samping)
+      '.bottom-nav #bn-consensus{display:none !important}';
     document.head.appendChild(st);
   }
 

@@ -38,3 +38,8 @@ Menggantikan bagian "sementara hanya admin" di `handoff-2026-12-01-home-hp.md`.
 - `public/acct-nav.js`: buka terminal (`/` atau `/dashboard`, tanpa `#go=`) pertama kali dalam satu sesi tab di HP/tablet → `location.replace('/home')`.
   Tanda sesi `sessionStorage['es_home_boot']` (juga dipasang home.html) mencegah refresh atau kembali dari Home mental ke Home lagi.
 - Pengalihan ini berjalan setelah index.html selesai dimuat (skrip `defer`). Versi lebih cepat butuh 1 skrip di `<head>` index.html (area terkunci).
+
+## Penyesuaian tampilan
+- Ikon Screener 🎯 (sebelumnya 🔎 yang mirip 🔍 Consensus), di Home dan bilah samping terminal (`smartmoney.js`).
+- Tabel Top Rekom di Home: kolom sama lebar, isi rata tengah, muat di layar HP tanpa geser.
+- Bilah bawah terminal (layar sempit): item Consensus disembunyikan (CSS di `acct-nav.js`); Consensus dibuka lewat menu avatar.

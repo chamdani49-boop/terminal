@@ -351,12 +351,12 @@ a.acct-nav-page{text-decoration:none}
 .rk-src .tag{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:var(--radius-pill);background:var(--grad);color:#fff}
 [data-theme="dark"] .rk-src .tag{color:#1a0f3c}
 .rk-h{font-size:13px;font-weight:800;margin:2px 0 8px}
-.rk-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
-.rk-t{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}
-.rk-t th,.rk-t td{padding:11px 10px;text-align:left;border-right:1px solid var(--border2);border-bottom:1px solid var(--border2);white-space:nowrap}
+.rk-wrap{overflow:hidden;border:1px solid var(--border);border-radius:var(--radius)}
+.rk-t{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.rk-t th,.rk-t td{padding:11px 4px;text-align:center;border-right:1px solid var(--border2);border-bottom:1px solid var(--border2)}
 .rk-t th:last-child,.rk-t td:last-child{border-right:0}
 .rk-t tbody tr:last-child td{border-bottom:0}
-.rk-t th{background:var(--bg2);font-size:12px;font-weight:700;color:var(--text2)}
+.rk-t th{background:var(--bg2);font-size:12px;font-weight:700;color:var(--text2);line-height:1.25}
 .rk-t td{color:var(--text2);font-variant-numeric:tabular-nums}
 .rk-t tr.top td{color:var(--text)}
 .rk-t td.u{font-weight:800;color:var(--text)}
@@ -588,7 +588,7 @@ body.hub-lock{overflow:hidden}
     { id: 'consensus', label: 'Consensus',   ico: '🔍', go: 'consensus', lk: 'consensus' },
     { id: 'tracker',   label: 'Tracker',     ico: '📈', go: 'tracker', lk: 'tracker' },
     { id: 'smart',     label: 'Smart Money', ico: '💰', go: 'smartmoney', lk: 'smartmoney' },
-    { id: 'screener',  label: 'Screener',    ico: '🔎', go: 'smartmoney/Screener', lk: 'screener' },
+    { id: 'screener',  label: 'Screener',    ico: '🎯', go: 'smartmoney/Screener', lk: 'screener' },
     { id: 'sim',       label: 'Simulasi',    ico: '💼', go: 'dashboard/Simulasi Investasi', lk: 'dashboard' }
   ];
 
@@ -1179,7 +1179,7 @@ body.hub-lock{overflow:hidden}
     { key: 'consensus', lk: 'consensus', label: 'Consensus', ico: '🔍', subs: ['Overview', 'Per Saham', 'Per Firm'] },
     { key: 'tracker', lk: 'tracker', label: 'Tracker', ico: '📈', subs: ['Overview', 'Live', 'Analisis', 'Analis', 'Performa'] },
     { key: 'smartmoney', lk: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Kepemilikan'] },
-    { key: 'screener', lk: 'screener', label: 'Screener', ico: '🔎', go: 'smartmoney/Screener' },
+    { key: 'screener', lk: 'screener', label: 'Screener', ico: '🎯', go: 'smartmoney/Screener' },
     { key: 'stockpro', lk: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro' }
   ];
   var NAV_OPEN_KEY = 'es_nav_open';   // dipakai bersama terminal
