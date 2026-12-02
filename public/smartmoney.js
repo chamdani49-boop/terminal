@@ -4668,7 +4668,7 @@
       grp.addEventListener('click', go);
       var scr = document.createElement('div');
       scr.className = 'acct-nav-group'; scr.setAttribute('data-page', 'smm-screener');
-      scr.innerHTML = '<button type="button" class="acct-nav-page" data-smm-sub="screener" data-smm-go=""><span class="acct-nav-ico" aria-hidden="true">🔎</span>Screener' + (smmFull() ? '' : ' 🔒') + '</button>';
+      scr.innerHTML = '<button type="button" class="acct-nav-page" data-smm-sub="screener" data-smm-go=""><span class="acct-nav-ico" aria-hidden="true">🎯</span>Screener' + (smmFull() ? '' : ' 🔒') + '</button>';
       an.appendChild(scr);
       scr.addEventListener('click', go);
       // StockPro: halaman Per Saham dipisah dari Screener. Hanya di bilah samping.
