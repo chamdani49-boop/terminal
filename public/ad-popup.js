@@ -1,5 +1,5 @@
 /* ───────────────────────────────────────────────────────────────────────
- * Economstock Terminal — Iklan pop-up (1–3 gambar, bisa digeser).
+ * Economstock Terminal — Iklan pop-up (1–5 gambar, bisa digeser).
  * Diatur dari Admin → "Iklan Pop-up" (aktif/nonaktif, interval, gambar).
  *
  *  - Konfigurasi dibaca dari GET /api/ads (publik).
@@ -27,13 +27,13 @@
     s.textContent =
       '.es-ad-ov{position:fixed;inset:0;z-index:10000;background:rgba(8,4,24,.62);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .2s}' +
       '.es-ad-ov.in{opacity:1}' +
-      '.es-ad-box{position:relative;width:min(420px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);background:var(--card,#fff);border:1px solid var(--border,#d4ccf0);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;transform:translateY(8px) scale(.98);transition:transform .2s}' +
+      '.es-ad-box{position:relative;width:min(100%,480px,calc((100vh - 76px) * var(--es-r,1)));width:min(100%,480px,calc((100dvh - 76px) * var(--es-r,1)));background:var(--card,#fff);border:1px solid var(--border,#d4ccf0);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;transform:translateY(8px) scale(.98);transition:transform .2s}' +
       '.es-ad-ov.in .es-ad-box{transform:none}' +
-      '.es-ad-view{overflow:hidden;touch-action:pan-y}' +
-      '.es-ad-track{display:flex;transition:transform .3s ease;will-change:transform}' +
+      '.es-ad-view{overflow:hidden;touch-action:pan-y;aspect-ratio:var(--es-r,1)}' +
+      '.es-ad-track{display:flex;height:100%;transition:transform .3s ease;will-change:transform}' +
       '.es-ad-track.drag{transition:none}' +
       '.es-ad-slide{flex:0 0 100%;display:flex;align-items:center;justify-content:center;background:var(--bg2,#ede9fe)}' +
-      '.es-ad-slide img{display:block;width:100%;height:auto;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);object-fit:contain;user-select:none;-webkit-user-drag:none}' +
+      '.es-ad-slide img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}' +
       '.es-ad-x{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:32px;cursor:pointer}' +
       '.es-ad-x:hover{background:rgba(0,0,0,.75)}' +
       '.es-ad-nav{position:absolute;top:50%;z-index:2;width:34px;height:34px;margin-top:-17px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:34px;cursor:pointer}' +
@@ -70,12 +70,25 @@
     else if (e.key === 'ArrowRight') root.querySelector('.es-ad-next').click();
   }
 
-  function show(urls) {
+  // Bingkai mengikuti rasio gambar pertama (dibatasi 0,6 … 1,8). Gambar lain ditampilkan utuh di dalam bingkai.
+  function show(urls, onShown) {
     if (root || !urls || !urls.length) return;
+    var probe = new Image();
+    probe.onload = function () {
+      if (root) return;
+      var r = probe.naturalWidth && probe.naturalHeight ? probe.naturalWidth / probe.naturalHeight : 1;
+      build(urls, Math.max(0.6, Math.min(1.8, r)));
+      if (onShown) onShown();
+    };
+    probe.src = urls[0];
+  }
+
+  function build(urls, ratio) {
     css();
-    n = Math.min(urls.length, 3); idx = 0;
+    n = Math.min(urls.length, 5); idx = 0;
     var ov = document.createElement('div');
     ov.className = 'es-ad-ov';
+    ov.style.setProperty('--es-r', String(ratio));
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Iklan');
     var slides = '', dots = '';
     for (var i = 0; i < n; i++) {
@@ -147,14 +160,7 @@
 
   function tick() {
     if (root || document.hidden || !due()) return;
-    // Pastikan gambar pertama sudah termuat sebelum pop up tampil (hindari kotak kosong).
-    var first = new Image();
-    first.onload = function () {
-      if (root || document.hidden || !due()) return;
-      markShown();
-      show(cfg.images);
-    };
-    first.src = cfg.images[0];
+    show(cfg.images, markShown);   // kotak kosong dihindari: pop up dibangun setelah gambar pertama termuat
   }
 
   window.EsAdPopup = { show: show, close: close };

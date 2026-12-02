@@ -468,7 +468,7 @@ table.ut{min-width:0;table-layout:auto}
     </div>
   </section>
 
-  <!-- IKLAN POP-UP (1–3 gambar, bisa digeser) — default tersembunyi -->
+  <!-- IKLAN POP-UP (1–5 gambar, bisa digeser) — default tersembunyi -->
   <section class="bill-card" id="adCard" style="display:none">
     <div class="bill-head" id="adHead">
       <div class="usage-title">📢 Iklan Pop-up <span class="plan-badge" id="adBadge">nonaktif</span></div>
@@ -476,7 +476,7 @@ table.ut{min-width:0;table-layout:auto}
     </div>
     <div class="bill-body collapsed" id="adBody">
       <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:6px">
-        Pop-up iklan di <b>Home</b> dan <b>Dashboard</b>. Muncul lagi setelah selang waktu di bawah (dihitung per perangkat). Upload 1–3 gambar; kalau lebih dari 1, pengunjung bisa menggesernya. Perubahan berlaku ±1 menit tanpa deploy.
+        Pop-up iklan di <b>Home</b> dan <b>Dashboard</b>. Muncul lagi setelah selang waktu di bawah (dihitung per perangkat). Upload 1–5 gambar; kalau lebih dari 1, pengunjung bisa menggesernya. Perubahan berlaku ±1 menit tanpa deploy.
       </p>
       <div class="feat-row">
         <div class="feat-info">
@@ -502,8 +502,13 @@ table.ut{min-width:0;table-layout:auto}
         </select>
       </div>
       <div class="feat-row" style="display:block">
-        <div class="feat-name">Gambar <span id="adCount" style="color:var(--text3);font-weight:400">(0/3)</span></div>
-        <div class="feat-desc">JPG/PNG/WebP, otomatis dikecilkan (maks. lebar 1080 px). Urutan di sini = urutan geser.</div>
+        <div class="feat-name">Gambar <span id="adCount" style="color:var(--text3);font-weight:400">(0/5)</span></div>
+        <div class="feat-desc">
+          JPG/PNG/WebP, otomatis dikecilkan (maks. 1080×1350 px). Urutan di sini = urutan geser.<br>
+          <b>Ukuran yang disarankan:</b> <b>1080×1080 px (kotak 1:1)</b>, aman di HP, tablet, dan PC. Alternatif potret <b>1080×1350 px (4:5)</b>. Pakai ukuran yang sama untuk semua gambar.<br>
+          Bingkai pop-up mengikuti <b>gambar pertama</b>; gambar lain yang rasionya beda ditampilkan utuh (tidak terpotong). Di HP lebarnya penuh layar (kiri-kanan ±16 px), di tablet/PC maksimal 480 px dan tidak pernah lebih tinggi dari layar.<br>
+          Taruh teks penting di tengah dengan jarak ≥8% dari tepi (pojok kanan atas tertutup tombol ×). Ukuran file ideal &lt; 500 KB.
+        </div>
         <div class="ad-slots" id="adSlots"></div>
         <input type="file" id="adFile" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
       </div>
@@ -1446,7 +1451,7 @@ document.getElementById('featHead').addEventListener('click',function(e){
 loadFeatures();
 
 // ── Iklan pop-up (aktif, interval, 1–3 gambar) ──
-var AD_MAX=3;
+var AD_MAX=5;
 var adSlots=[];   // [{src:url|dataURL, slot:n (gambar tersimpan) | data:dataURL (baru)}]
 var AD_INTERVALS={10:'10 menit',30:'30 menit',60:'1 jam',180:'3 jam',300:'5 jam'};
 function adMsg(t,cls){ var m=document.getElementById('adMsg'); m.className='bill-msg'+(cls?' '+cls:''); m.textContent=t||''; }

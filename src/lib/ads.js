@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-// ads.js — iklan pop-up (1–3 gambar, bisa digeser) yang diatur dari panel admin.
+// ads.js — iklan pop-up (1–5 gambar, bisa digeser) yang diatur dari panel admin.
 //
 // Penyimpanan di D1 tabel `app_settings` (tanpa migrasi baru):
 //   key 'popup_ad'        → {"enabled":bool,"interval_min":30,"count":2,"v":<unix>}
@@ -17,7 +17,7 @@ import { json, badRequest } from './util.js';
 
 const KEY = 'popup_ad';
 const IMG_KEY = (n) => `popup_ad_img_${n}`;
-const MAX_IMAGES = 3;
+const MAX_IMAGES = 5;
 const INTERVALS = [10, 30, 60, 180, 300];            // menit: 10 mnt, 30 mnt, 1 jam, 3 jam, 5 jam
 const MAX_DATA_URL_CHARS = 900000;                    // ±650 KB per gambar (batas baris D1 2 MB)
 const DATA_URL_RE = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
