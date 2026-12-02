@@ -724,5 +724,10 @@
   }
 
   W.Panduan = { start: launch, finish: finish };
+  // Tur DISEMBUNYIKAN sementara (permintaan user, 2 Des 2026): tidak ada tur otomatis untuk user baru,
+  // ?panduan=1 diabaikan, dan tombol "Panduan Terminal" di Billing disembunyikan.
+  // Untuk mengaktifkan lagi: ubah HIDDEN jadi false dan hapus display:none pada #guideBtn di billing.html.
+  var HIDDEN = true;
+  if (HIDDEN) return;
   if (IS_DASH) initDash(); else if (IS_BILL) initBill();
 })();
