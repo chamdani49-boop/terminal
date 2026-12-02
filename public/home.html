@@ -16,8 +16,8 @@
     } catch (e) {}
     // Tanda "sudah di Home" untuk sesi ini: terminal tidak mengalihkan ke Home lagi (lihat acct-nav.js).
     try { sessionStorage.setItem('es_home_boot', '1'); } catch (e) {}
-    // Home khusus HP & tablet. PC (mouse/trackpad) memakai terminal penuh: arahkan ke /dashboard.
-    try { if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) location.replace('/dashboard'); } catch (e) {}
+    // Home khusus layar sempit (≤ 1024px: HP & tablet). Layar lebar memakai terminal penuh: arahkan ke /dashboard.
+    try { if (window.matchMedia('(min-width:1025px)').matches) location.replace('/dashboard'); } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
 <style>
 /* ══════════════════════════════════════════════════════════════════
  * Halaman Home (tampilan HP & tablet) — semua user yang login (dijaga di src/index.js).
- * PC dialihkan ke /dashboard (skrip di <head>). Menu terbuka/terkunci mengikuti paket user.
+ * Layar lebar (> 1024px) dialihkan ke /dashboard (skrip di <head>). Menu terbuka/terkunci mengikuti paket user.
  * Berdiri sendiri: tidak menyentuh index.html / menu inti. Token warna,
  * font, kartu, pencarian, dan bottom-nav menyalin gaya terminal
  * (public/index.html :root / [data-theme="dark"]).
@@ -756,6 +756,8 @@ body.hub-lock{overflow:hidden}
     var host = $('chart');
     var pts = sliceRange(currentRange);
     if (pts.length < 2) { host.innerHTML = '<div class="fb">Data grafik IHSG belum tersedia.</div>'; $('xl').innerHTML = ''; return; }
+    // Hanya data bulanan (candle harian gagal dimuat): rentang pendek cuma 2 titik → jangan gambar garis lurus.
+    if (!SERIES_DAILY && pts.length < 4) { host.innerHTML = '<div class="fb">Grafik harian IHSG belum termuat. Coba muat ulang, atau pilih 1T / 5T.</div>'; $('xl').innerHTML = ''; CH = null; return; }
     var W = host.clientWidth || 320, H = host.clientHeight || 190, padT = 12, padB = 10, padR = 2;
     var vals = pts.map(function (p) { return p[1]; });
     var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
@@ -1336,7 +1338,14 @@ body.hub-lock{overflow:hidden}
   setHubTab(hubTab);
   renderQuick();
 
-  var ihsgReq = get('/ihsg-ohlc.json').catch(function () { return null; });
+  // Candle harian IHSG. Bila /ihsg-ohlc.json gagal (mis. cache/deploy belum ada), coba salinan jsDelivr
+  // yang sama dari repo. Tanpa candle, grafik turun ke data bulanan dan rentang 1B jadi garis lurus.
+  function okCandles(o) { if (!o || !Array.isArray(o.candles) || o.candles.length < 2) throw new Error('candle kosong'); return o; }
+  var ihsgReq = get('/ihsg-ohlc.json').then(okCandles).catch(function () {
+    var v = Math.floor(Date.now() / 300000);
+    return fetch('https://cdn.jsdelivr.net/gh/chamdani49-boop/terminal@main/public/ihsg-ohlc.json?v=' + v, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('cdn ' + r.status); return r.json(); }).then(okCandles);
+  }).catch(function () { return null; });
 
   // ───────────── Notifikasi (lonceng) ─────────────
   // Tampil untuk SEMUA user. Hanya saat diklik yang mengikuti paket user: menu terkunci
