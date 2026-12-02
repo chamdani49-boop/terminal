@@ -7635,6 +7635,16 @@ body.is-mobile-device.force-desktop .pl-col-main{
 #tr-view-live .tlc-lvl.sl em{color:var(--red)}
 #tr-view-live .tlc-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text3)}
 #tr-view-live .tlc-ft b{color:var(--text);font-family:'IBM Plex Mono',monospace}
+/* Kedip terang saat harga live berubah: kartu + angka harga/floating P&L */
+#tr-view-live .tlc.tlc-flash-up{animation:tlcCardUp 1.3s ease-out}
+#tr-view-live .tlc.tlc-flash-dn{animation:tlcCardDn 1.3s ease-out}
+#tr-view-live .tlc.tlc-flash-up :is(.tlc-tip,.tr-live-card-float,.tlc-ft span:first-child b:last-child,.tr-live-card-meta>div:nth-child(2) .v){animation:tlcNumUp 1.3s ease-out;border-radius:6px}
+#tr-view-live .tlc.tlc-flash-dn :is(.tlc-tip,.tr-live-card-float,.tlc-ft span:first-child b:last-child,.tr-live-card-meta>div:nth-child(2) .v){animation:tlcNumDn 1.3s ease-out;border-radius:6px}
+@keyframes tlcCardUp{0%,20%{box-shadow:0 0 0 2px rgba(52,211,153,.9),0 0 22px rgba(52,211,153,.55);border-color:rgba(52,211,153,.95)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes tlcCardDn{0%,20%{box-shadow:0 0 0 2px rgba(248,113,113,.9),0 0 22px rgba(248,113,113,.55);border-color:rgba(248,113,113,.95)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes tlcNumUp{0%,25%{background:rgba(52,211,153,.6);color:#fff;text-shadow:0 0 10px rgba(52,211,153,.95)}100%{background:transparent;text-shadow:0 0 0 transparent}}
+@keyframes tlcNumDn{0%,25%{background:rgba(248,113,113,.6);color:#fff;text-shadow:0 0 10px rgba(248,113,113,.95)}100%{background:transparent;text-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){#tr-view-live .tlc.tlc-flash-up,#tr-view-live .tlc.tlc-flash-dn,#tr-view-live .tlc[class*="tlc-flash"] *{animation-duration:.01s}}
 #tr-view-live .tlc-rr{background:var(--bg2);border:1px solid var(--border);padding:2px 8px;border-radius:8px;font-weight:700;color:var(--text2)}
 #tr-view-live .tlc .tr-live-card-date{margin-top:8px;padding-top:8px}
 #tr-view-live .tlc.unfilled .tlc-live,#tr-view-live .tlc.unfilled .tlc-tip,#tr-view-live .tlc.unfilled .tlc-trk .fl{opacity:.55}
@@ -13877,6 +13887,27 @@ body.is-mobile-device.force-desktop .pl-col-main{
       return Math.abs(+a.distanceToEntryPct || 0) - Math.abs(+b.distanceToEntryPct || 0);
     });
     el.innerHTML = sorted.map(renderCard).join('');
+    flashChangedCards(el, sorted);
+  }
+
+  // Kedip kartu saham yang harga live-nya berubah sejak render sebelumnya.
+  // Hijau = harga naik, merah = turun. Render pertama (belum ada harga pembanding) tidak berkedip.
+  var trPrevPx = {};
+  function flashChangedCards(el, list){
+    var next = {};
+    list.forEach(function(o){
+      var px = +o.lastPrice;
+      if (!Number.isFinite(px) || px <= 0) return;
+      var key = String(o.id || (o.ticker + '|' + o.firm + '|' + o.openDate));
+      next[key] = px;
+      var prev = trPrevPx[key];
+      if (prev == null || prev === px) return;
+      var card = null, cards = el.querySelectorAll('.tr-live-card');
+      for (var i = 0; i < cards.length; i++){ if (cards[i].getAttribute('data-recid') === String(o.id || '')) { card = cards[i]; break; } }
+      if (!card) return;
+      card.classList.add(px > prev ? 'tlc-flash-up' : 'tlc-flash-dn');
+    });
+    trPrevPx = next;
   }
 
   function renderGrid(data){

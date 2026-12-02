@@ -143,6 +143,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .price .big{font-size:32px;font-weight:600;letter-spacing:-.5px;color:var(--text)}
 .price .pct{font-weight:600;font-size:15px}
 .price .chg{font-size:12px}
+/* Kedip terang saat harga/persen IHSG berubah (live) */
+.price .fl-up{animation:flUp 1.2s ease-out}
+.price .fl-dn{animation:flDn 1.2s ease-out}
+@keyframes flUp{0%,25%{background:rgba(52,211,153,.55);color:#eafff5;text-shadow:0 0 12px rgba(52,211,153,.95);border-radius:8px}100%{background:transparent;text-shadow:0 0 0 transparent}}
+@keyframes flDn{0%,25%{background:rgba(248,113,113,.55);color:#fff0f0;text-shadow:0 0 12px rgba(248,113,113,.95);border-radius:8px}100%{background:transparent;text-shadow:0 0 0 transparent}}
+.chart .endpulse{transform-box:fill-box;transform-origin:center;animation:endPulse 1.2s ease-out}
+@keyframes endPulse{0%{transform:scale(1);opacity:1}30%{transform:scale(2.6);opacity:.9}100%{transform:scale(1);opacity:1}}
+.chart.fl-up{animation:chUp 1.2s ease-out}
+.chart.fl-dn{animation:chDn 1.2s ease-out}
+@keyframes chUp{0%,20%{box-shadow:inset 0 0 28px rgba(52,211,153,.45)}100%{box-shadow:inset 0 0 0 transparent}}
+@keyframes chDn{0%,20%{box-shadow:inset 0 0 28px rgba(248,113,113,.45)}100%{box-shadow:inset 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.price .fl-up,.price .fl-dn,.chart.fl-up,.chart.fl-dn,.chart .endpulse{animation-duration:.01s}}
 .chips{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
 .chip{font-size:11px;font-weight:700;border-radius:var(--radius-pill);padding:4px 10px;background:var(--bg2);color:var(--text2)}
 .chip b{font-family:'IBM Plex Mono',monospace;font-weight:600;margin-left:4px}
@@ -684,6 +696,13 @@ body.hub-lock{overflow:hidden}
     if (st && isFinite(st.change_pct_live)) return +st.change_pct_live;   // fraksi (0.0082 = 0,82%)
     return live && isFinite(live.change_pct) ? +live.change_pct : null;
   }
+  var ihsgPrev = { px: null, f: null };
+  function flash(el, dir) {
+    if (!el) return;
+    el.classList.remove('fl-up', 'fl-dn');
+    void el.offsetWidth;   // mulai ulang animasi bila kedip beruntun
+    el.classList.add('fl-' + dir);
+  }
   function renderIhsg() {
     var live = DATA.live && DATA.live.IHSG;
     var st = DATA.stats && DATA.stats.IHSG;
@@ -691,9 +710,17 @@ body.hub-lock{overflow:hidden}
     var f = ihsgFrac() || 0;
     var px = +live.price;
     var chg = px - px / (1 + f);
-    $('ihsgPx').textContent = fmt(px, 2);
-    var p = $('ihsgPct'); p.textContent = pct(f); p.className = 'mono pct ' + cls(f);
+    var pxTxt = fmt(px, 2), pctTxt = pct(f);
+    var pxEl = $('ihsgPx'), pEl = $('ihsgPct');
+    // Kedip hanya bila angka berubah dari tampilan sebelumnya (bukan saat render pertama).
+    var pxDir = ihsgPrev.px != null && pxEl.textContent !== pxTxt ? (px >= ihsgPrev.px ? 'up' : 'dn') : null;
+    var pctDir = ihsgPrev.f != null && pEl.textContent !== pctTxt ? (f >= ihsgPrev.f ? 'up' : 'dn') : null;
+    pxEl.textContent = pxTxt;
+    var p = pEl; p.textContent = pctTxt; p.className = 'mono pct ' + cls(f);
     var c = $('ihsgChg'); c.textContent = '(' + (chg > 0 ? '+' : chg < 0 ? '−' : '') + fmt(Math.abs(chg), 2) + ')'; c.className = 'mono chg ' + cls(f);
+    if (pxDir) flash(pxEl, pxDir);
+    if (pctDir) flash(p, pctDir);
+    ihsgPrev.px = px; ihsgPrev.f = f;
     $('ihsgAsof').textContent = live.intraday_date ? fmtDate(live.intraday_date) : '';
 
     var chips = [];
@@ -706,6 +733,7 @@ body.hub-lock{overflow:hidden}
     setRangeLabel(currentRange);
   }
 
+  var IHSG_CANDLES = null;   // candle harian mentah (untuk menyusun ulang seri saat harga live berubah)
   var currentRange = '3M';
   var SERIES = null;        // [[unixDaySec, close], ...] harian dari Yahoo (+ titik live hari ini)
   var SERIES_DAILY = false; // false = fallback bulanan dari data.json
@@ -759,6 +787,7 @@ body.hub-lock{overflow:hidden}
   }
 
   var CH = null;   // state grafik untuk tooltip
+  var pulseEnd = false;   // true sesaat setelah harga live berubah → titik akhir grafik berdenyut
   function drawChart() {
     var host = $('chart');
     var pts = sliceRange(currentRange);
@@ -796,7 +825,7 @@ body.hub-lock{overflow:hidden}
         '<path d="' + d + '" fill="none" stroke="' + line + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
         '<line id="chX" x1="0" x2="0" y1="0" y2="' + H + '" stroke="' + line + '" stroke-width="1" stroke-dasharray="2 3" style="display:none"/>' +
         '<circle id="chDot" r="4" fill="' + line + '" stroke="var(--card)" stroke-width="2" style="display:none"/>' +
-        '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4.5" fill="' + dot + '" stroke="var(--card)" stroke-width="2.5"/>' +
+        '<circle' + (pulseEnd ? ' class="endpulse"' : '') + ' cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4.5" fill="' + dot + '" stroke="var(--card)" stroke-width="2.5"/>' +
       '</svg>' + labels + '<div class="tip mono" id="chTip"></div>';
 
     // Label sumbu-X: 4 titik merata
@@ -1354,6 +1383,76 @@ body.hub-lock{overflow:hidden}
       .then(function (r) { if (!r.ok) throw new Error('cdn ' + r.status); return r.json(); }).then(okCandles);
   }).catch(function () { return null; });
 
+  // ───────────── IHSG live (sumber sama dengan halaman Dashboard) ─────────────
+  // Worker `terminal-live` /live.json, token dari /api/live-token (butuh langganan; tanpa token → tetap data.json).
+  // Interval 60 dtk dan jam bursa WIB 08:50–16:30 Sen–Jum, sama seperti polling di terminal.
+  var LIVE_URL = 'https://terminal-live.chamdani49.workers.dev/live.json';
+  var LIVE_MS = 60000, liveToken = null, liveTokenExp = 0, liveBusy = false;
+  function wibNow() { return new Date(Date.now() + 7 * 3600 * 1000); }   // getUTC* = jam dinding WIB
+  function marketOpen() {
+    var d = wibNow(), dow = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return dow >= 1 && dow <= 5 && m >= 8 * 60 + 50 && m <= 16 * 60 + 30;
+  }
+  function getLiveToken() {
+    var t = Math.floor(Date.now() / 1000);
+    if (liveToken && liveTokenExp - t > 60) return Promise.resolve(liveToken);
+    return fetch('/api/live-token', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error('token ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.token) throw new Error('token kosong');
+      liveToken = j.token; liveTokenExp = j.exp || 0; return liveToken;
+    });
+  }
+  function applyLiveIhsg(lv) {
+    if (!DATA || !lv || !isFinite(lv.price) || lv.price <= 0) return;
+    DATA.live = DATA.live || {};
+    var prev = DATA.live.IHSG || {};
+    var date = lv.intraday_date || prev.intraday_date || null;
+    if (marketOpen()) date = wibNow().toISOString().slice(0, 10);   // bursa buka → titik live = hari ini
+    DATA.live.IHSG = {
+      price: +lv.price,
+      change_pct: isFinite(lv.change_pct) ? +lv.change_pct : (prev.change_pct != null ? prev.change_pct : null),
+      intraday_date: date
+    };
+    var st = DATA.stats && DATA.stats.IHSG;
+    if (st) {
+      st.current = +lv.price;
+      if (isFinite(lv.change_pct)) st.change_pct_live = +lv.change_pct;
+    }
+    var before = ihsgPrev.px;
+    renderIhsg();
+    if (before == null || before === +lv.price) return;   // harga sama → grafik tidak perlu digambar ulang
+    // Grafik: susun ulang seri dengan harga terbaru, lalu denyutkan titik akhir. Lewati bila sedang disentuh.
+    if (SERIES) {
+      SERIES = SERIES_DAILY && IHSG_CANDLES ? buildSeries(IHSG_CANDLES) : monthlySeries();
+      setRangeLabel(currentRange);
+      var tip = $('chTip');
+      if (!tip || tip.style.display !== 'block') {
+        pulseEnd = true; drawChart(); pulseEnd = false;
+        var ch = $('chart'), dir = +lv.price >= before ? 'up' : 'dn';
+        ch.classList.remove('fl-up', 'fl-dn'); void ch.offsetWidth; ch.classList.add('fl-' + dir);
+      }
+    }
+  }
+  function pollLive(force) {
+    if (liveBusy || document.hidden || !DATA) return;
+    if (!force && !marketOpen()) return;
+    liveBusy = true;
+    getLiveToken().then(function (tok) {
+      var cb = Math.floor(Date.now() / 60000);   // jendela 60 dtk, sama dengan terminal (cache edge dibagi semua user)
+      return fetch(LIVE_URL + '?token=' + encodeURIComponent(tok) + '&_cb=' + cb, { cache: 'default' });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('live ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (j && j.ok === true && j.live && j.live.IHSG) applyLiveIhsg(j.live.IHSG);
+    }).catch(function () { /* tanpa token/langganan atau feed gagal: tetap tampil data.json */ })
+      .then(function () { liveBusy = false; });
+  }
+  setInterval(function () { pollLive(false); }, LIVE_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollLive(false); });
+
   // ───────────── Notifikasi (lonceng) ─────────────
   // Tampil untuk SEMUA user. Hanya saat diklik yang mengikuti paket user: menu terkunci
   // membuka preview + ajakan upgrade di terminal (lk = kunci menu, lihat isLocked()).
@@ -1470,12 +1569,14 @@ body.hub-lock{overflow:hidden}
     if (hubTab === 'seas') renderSeas();
     return ihsgReq.then(function (o) {
       if (o && Array.isArray(o.candles) && o.candles.length > 1) {
+        IHSG_CANDLES = o.candles;
         SERIES = buildSeries(o.candles); SERIES_DAILY = true;
       } else {
         SERIES = monthlySeries(); SERIES_DAILY = false;
       }
       setRangeLabel(currentRange);
       drawChart();
+      pollLive(true);   // harga live pertama segera (walau bursa tutup → penutupan terakhir)
     });
   }).catch(function (e) {
     if (/→ 40[123]$/.test(e.message)) {   // paket user tidak termasuk data pasar (belum berlangganan)
