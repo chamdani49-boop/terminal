@@ -33,6 +33,8 @@
       '.es-ad-track{display:flex;height:100%;transition:transform .3s ease;will-change:transform}' +
       '.es-ad-track.drag{transition:none}' +
       '.es-ad-slide{flex:0 0 100%;display:flex;align-items:center;justify-content:center;background:var(--bg2,#ede9fe)}' +
+      '.es-ad-a{display:block;width:100%;height:100%;cursor:default;-webkit-tap-highlight-color:transparent}' +
+      '.es-ad-a.lnk{cursor:pointer}' +
       '.es-ad-slide img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}' +
       '.es-ad-x{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:32px;cursor:pointer}' +
       '.es-ad-x:hover{background:rgba(0,0,0,.75)}' +
@@ -71,19 +73,19 @@
   }
 
   // Bingkai mengikuti rasio gambar pertama (dibatasi 0,6 … 1,8). Gambar lain ditampilkan utuh di dalam bingkai.
-  function show(urls, onShown) {
+  function show(urls, onShown, links) {
     if (root || !urls || !urls.length) return;
     var probe = new Image();
     probe.onload = function () {
       if (root) return;
       var r = probe.naturalWidth && probe.naturalHeight ? probe.naturalWidth / probe.naturalHeight : 1;
-      build(urls, Math.max(0.6, Math.min(1.8, r)));
+      build(urls, Math.max(0.6, Math.min(1.8, r)), links || []);
       if (onShown) onShown();
     };
     probe.src = urls[0];
   }
 
-  function build(urls, ratio) {
+  function build(urls, ratio, links) {
     css();
     n = Math.min(urls.length, 5); idx = 0;
     var ov = document.createElement('div');
@@ -92,7 +94,7 @@
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Iklan');
     var slides = '', dots = '';
     for (var i = 0; i < n; i++) {
-      slides += '<div class="es-ad-slide"><img alt="Iklan ' + (i + 1) + ' dari ' + n + '" draggable="false"></div>';
+      slides += '<div class="es-ad-slide"><a class="es-ad-a" draggable="false"><img alt="Iklan ' + (i + 1) + ' dari ' + n + '" draggable="false"></a></div>';
       dots += '<button class="es-ad-dot" type="button" aria-label="Gambar ' + (i + 1) + '"></button>';
     }
     ov.innerHTML =
@@ -104,7 +106,21 @@
       '</div>';
     // src diisi lewat properti (bukan innerHTML) supaya URL tidak perlu di-escape.
     var imgs = ov.querySelectorAll('.es-ad-slide img');
-    for (var j = 0; j < n; j++) imgs[j].src = urls[j];
+    var anchors = ov.querySelectorAll('.es-ad-a');
+    for (var j = 0; j < n; j++) {
+      imgs[j].src = urls[j];
+      // Link tujuan (opsional) per gambar. Hanya http(s) atau path situs; selain itu gambar tidak bisa diklik.
+      var lk = String(links[j] || '');
+      if (/^(https?:\/\/|\/(?!\/))/i.test(lk)) {
+        anchors[j].href = lk;
+        if (/^https?:/i.test(lk)) { anchors[j].target = '_blank'; anchors[j].rel = 'noopener noreferrer sponsored'; }
+        anchors[j].classList.add('lnk');
+        anchors[j].addEventListener('click', function () { markShown(); });
+      }
+    }
+    // Setelah menggeser, klik yang menyusul jangan membuka link.
+    var moved = false;
+    ov.addEventListener('click', function (e) { if (moved && e.target.closest && e.target.closest('.es-ad-a')) { e.preventDefault(); } moved = false; }, true);
 
     var track = ov.querySelector('.es-ad-track'), view = ov.querySelector('.es-ad-view');
     var dotEls = ov.querySelectorAll('.es-ad-dot');
@@ -124,22 +140,27 @@
       for (var d = 0; d < dotEls.length; d++) (function (k) { dotEls[k].addEventListener('click', function () { go(k, track, dotEls); }); })(d);
 
       // Geser: pointer events (sentuh + mouse). Ambang 40px atau 15% lebar.
-      var sx = 0, dx = 0, dragging = false, pid = null;
+      var sx = 0, dx = 0, dragging = false, pid = null, captured = false;
       view.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         dragging = true; sx = e.clientX; dx = 0; pid = e.pointerId;
-        track.classList.add('drag');
-        try { view.setPointerCapture(pid); } catch (_) {}
+        captured = false;
       });
       view.addEventListener('pointermove', function (e) {
         if (!dragging) return;
         dx = e.clientX - sx;
+        if (Math.abs(dx) > 6) {
+          moved = true;
+          // Tangkap pointer & matikan transisi HANYA saat benar-benar menggeser, supaya ketukan biasa tetap sampai ke link.
+          if (!captured) { captured = true; track.classList.add('drag'); try { view.setPointerCapture(pid); } catch (_) {} }
+        }
+        if (!captured) return;
         track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + dx + 'px))';
       });
       var end = function () {
         if (!dragging) return;
         dragging = false; track.classList.remove('drag');
-        try { view.releasePointerCapture(pid); } catch (_) {}
+        if (captured) { try { view.releasePointerCapture(pid); } catch (_) {} }
         var th = Math.max(40, (view.clientWidth || 0) * 0.15);
         go(dx <= -th ? idx + 1 : dx >= th ? idx - 1 : idx, track, dotEls);
       };
@@ -160,7 +181,7 @@
 
   function tick() {
     if (root || document.hidden || !due()) return;
-    show(cfg.images, markShown);   // kotak kosong dihindari: pop up dibangun setelah gambar pertama termuat
+    show(cfg.images, markShown, cfg.links);   // kotak kosong dihindari: pop up dibangun setelah gambar pertama termuat
   }
 
   window.EsAdPopup = { show: show, close: close };
