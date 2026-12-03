@@ -2190,15 +2190,21 @@ async function main() {
 // di Home). File kecil terpisah supaya Home tidak perlu memuat tracker.json (±4 MB).
 // `ts` = jam submit rilis (kolom timestamp sheet), paling akhir dalam grup.
 const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
+// Kolom timestamp sheet berisi jam dinding WIB, tetapi gvizTableToItems membacanya lewat Date.UTC
+// sehingga `_ts` terlambat-label "UTC" (jam 09.20 WIB terbaca 09:20Z, lalu tampil 16.20 WIB di Home).
+// Geser -7 jam agar `at` menjadi waktu UTC yang benar. `_ts` sendiri tidak diubah (dipakai untuk identitas rec).
+const SHEET_TZ_OFFSET_MS = 7 * 3600000;
 function writeReleases(recs) {
   const cutoff = Date.now() - 30 * 86400000;
   const groups = new Map();
   for (const r of recs) {
-    if (!r._ts || r._ts < cutoff || !r.firm) continue;
+    if (!r._ts || !r.firm) continue;
+    const realTs = r._ts - SHEET_TZ_OFFSET_MS;
+    if (realTs < cutoff) continue;
     const key = r.firm + '|' + r.openDate;
     let g = groups.get(key);
     if (!g) { g = { firm: r.firm, date: r.openDate, ts: 0, tickers: [] }; groups.set(key, g); }
-    if (r._ts > g.ts) g.ts = r._ts;
+    if (realTs > g.ts) g.ts = realTs;
     if (!g.tickers.includes(r.ticker)) g.tickers.push(r.ticker);
   }
   const items = [...groups.values()]
