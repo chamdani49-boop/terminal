@@ -2891,24 +2891,50 @@
     return out.sort(function (a, b) { return (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct); });
   }
 
-  // Simpul & garis graf (maks 10 saham, 5 pemegang lain per saham)
+  // Simpul & garis graf (maks 10 saham, 5 pemegang lain per saham).
+  // Ukuran: simpul tengah (nama yang dibuka) paling besar. Semua saham yang dipegangnya sama kecil
+  // (logo kecil + % kepemilikan). Pemegang lain = gelembung yang besarnya mengikuti % terbesarnya.
+  var NET_RC = 14, NET_RS = 9;
+  function netBubble(pct) { return clamp(3.5 + 7 * Math.sqrt((pct || 0) / 20), 4, 11); }
   function netGraph(F, N, hold) {
-    var me = F.ix[N], nodes = [{ k: 'p' + me, t: 'c', i: me, label: F.names[me] }], edges = [], at = {};
+    var me = F.ix[N], nodes = [{ k: 'p' + me, t: 'c', i: me, label: F.names[me], r: NET_RC }], edges = [], at = {};
     at['p' + me] = 0;
     var stocks = hold.filter(function (h) { return h.pct != null; }).slice(0, 10);
     stocks.forEach(function (h) {
-      var si = nodes.length; nodes.push({ k: 's' + h.c, t: 's', c: h.c, label: h.c, pct: h.pct });
-      edges.push([0, si, 92]);
+      var si = nodes.length; nodes.push({ k: 's' + h.c, t: 's', c: h.c, label: h.c, pct: h.pct, r: NET_RS });
+      edges.push([0, si, 96]);
       (F.s[h.c] || []).filter(function (r) { return r[1] != null && r[0] !== me; }).slice(0, 5).forEach(function (r) {
         var k = 'p' + r[0], ni = at[k];
-        if (ni === undefined) { ni = at[k] = nodes.length; nodes.push({ k: k, t: 'p', i: r[0], label: F.names[r[0]] }); }
-        edges.push([si, ni, 70]);
+        if (ni === undefined) { ni = at[k] = nodes.length; nodes.push({ k: k, t: 'p', i: r[0], label: F.names[r[0]], pct: 0 }); }
+        if (r[1] > nodes[ni].pct) nodes[ni].pct = r[1];
+        edges.push([si, ni, 74]);
       });
     });
+    nodes.forEach(function (nd) { if (nd.t === 'p') nd.r = netBubble(nd.pct); });
     return { nodes: nodes, edges: edges };
+  }
+  // Label nama panjang dipecah jadi maks 2 baris (dipakai untuk simpul tengah).
+  function netWrap(t, n) {
+    var w = String(t || '').toUpperCase().split(/\s+/), out = [''];
+    w.forEach(function (x) {
+      var cur = out[out.length - 1];
+      if (!cur) out[out.length - 1] = x;
+      else if ((cur + ' ' + x).length <= n) out[out.length - 1] = cur + ' ' + x;
+      else out.push(x);
+    });
+    if (out.length > 2) out = [out[0], netCut(out.slice(1).join(' '), n)];
+    return out;
+  }
+  // Kotak yang dipakai simpul + labelnya (unit viewBox), untuk mencegah label saling menimpa.
+  function netBox(nd) {
+    var fs = nd.t === 'c' ? 8.5 : 7, txt = nd.t === 'c' ? netWrap(nd.label, 18) : [nd.t === 's' ? nd.c : netCut(nd.label.toUpperCase(), 24)];
+    var chars = txt.reduce(function (m, x) { return Math.max(m, x.length); }, 0);
+    var lh = nd.t === 'c' ? txt.length * 10 + 6 : 18;
+    return { w: Math.max(2 * nd.r, chars * fs * 0.56) + 6, h: 2 * nd.r + lh, oy: lh / 2 };
   }
   // Tata letak gaya-pegas sederhana, deterministik (tanpa acak) agar posisi stabil saat dirender ulang.
   function netLayout(G, W, H) {
+    var BX = G.nodes.map(netBox);
     var n = G.nodes.length, cx = W / 2, cy = H / 2, P = [], adj = {};
     G.edges.forEach(function (e) { (adj[e[1]] = adj[e[1]] || []).push(e[0]); });
     var ns = G.nodes.filter(function (x) { return x.t === 's'; }).length || 1, si = 0, pk = {};
@@ -2923,7 +2949,15 @@
       var al = 1 - it / 280, F = P.map(function () { return [0, 0]; });
       for (var a1 = 0; a1 < n; a1++) for (var b1 = a1 + 1; b1 < n; b1++) {
         var dx = P[a1][0] - P[b1][0], dy = P[a1][1] - P[b1][1], d2 = dx * dx + dy * dy || 0.01, d = Math.sqrt(d2);
-        var f = Math.min(1400 / d2, 6), fx = dx / d * f, fy = dy / d * f;
+        var na = G.nodes[a1], nb = G.nodes[b1], f = Math.min(1800 / d2, 7);
+        if (na.t === 's' && nb.t === 's') f += Math.min(9000 / d2, 9);   // sesama saham saling menjauh
+        var fx = dx / d * f, fy = dy / d * f;
+        // Tabrakan kotak (simpul + label): dorong keluar di sumbu yang tumpang-tindihnya paling kecil.
+        var A = BX[a1], B = BX[b1], ddx = dx, ddy = (P[a1][1] + A.oy) - (P[b1][1] + B.oy);
+        var ox = (A.w + B.w) / 2 + 4 - Math.abs(ddx), oy = (A.h + B.h) / 2 + 4 - Math.abs(ddy);
+        if (ox > 0 && oy > 0) {
+          if (ox < oy) fx += (ddx >= 0 ? 1 : -1) * ox * 0.5; else fy += (ddy >= 0 ? 1 : -1) * oy * 0.5;
+        }
         F[a1][0] += fx; F[a1][1] += fy; F[b1][0] -= fx; F[b1][1] -= fy;
       }
       G.edges.forEach(function (e) {
@@ -2935,6 +2969,37 @@
         P[k][0] = clamp(P[k][0] + F[k][0] * al, 34, W - 34); P[k][1] = clamp(P[k][1] + F[k][1] * al, 18, H - 22);
       }
     }
+    // Tahap akhir: pisahkan kotak label yang masih menimpa (tanpa peredaman), simpul tengah tetap.
+    for (var pass = 0; pass < 120; pass++) {
+      var any = false;
+      for (var u = 0; u < n; u++) for (var v = u + 1; v < n; v++) {
+        var Bu = BX[u], Bv = BX[v], qx = P[u][0] - P[v][0], qy = (P[u][1] + Bu.oy) - (P[v][1] + Bv.oy);
+        var px = (Bu.w + Bv.w) / 2 + 3 - Math.abs(qx), py = (Bu.h + Bv.h) / 2 + 3 - Math.abs(qy);
+        if (px <= 0 || py <= 0) continue;
+        any = true;
+        var mvx = 0, mvy = 0;
+        if (px < py) mvx = (qx >= 0 ? 1 : -1) * px / 2; else mvy = (qy >= 0 ? 1 : -1) * py / 2;
+        var wu = u === 0 ? 0 : v === 0 ? 2 : 1, wv = v === 0 ? 0 : u === 0 ? 2 : 1;
+        P[u][0] = clamp(P[u][0] + mvx * wu, 34, W - 34); P[u][1] = clamp(P[u][1] + mvy * wu, 18, H - 22);
+        P[v][0] = clamp(P[v][0] - mvx * wv, 34, W - 34); P[v][1] = clamp(P[v][1] - mvy * wv, 18, H - 22);
+      }
+      if (!any) break;
+    }
+    // Graf kecil → regangkan agar memenuhi kotak (ukuran simpul & huruf tetap, hanya jaraknya).
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    P.forEach(function (p, i) {
+      var b = BX[i];
+      x0 = Math.min(x0, p[0] - b.w / 2); x1 = Math.max(x1, p[0] + b.w / 2);
+      y0 = Math.min(y0, p[1] - G.nodes[i].r); y1 = Math.max(y1, p[1] - G.nodes[i].r + b.h);
+    });
+    var m = 10, sc = Math.min((W - 2 * m) / Math.max(1, x1 - x0), (H - 2 * m) / Math.max(1, y1 - y0), 1.8);
+    if (sc > 1.02) {
+      var bx = (x0 + x1) / 2, by = (y0 + y1) / 2;
+      P = P.map(function (p, i) {
+        var b = BX[i];
+        return [clamp(W / 2 + (p[0] - bx) * sc, b.w / 2 + 4, W - b.w / 2 - 4), clamp(H / 2 + (p[1] - by) * sc, G.nodes[i].r + 4, H - (b.h - G.nodes[i].r) - 4)];
+      });
+    }
     return P;
   }
   function netSvg(F, G, P, W, H, sel, z) {
@@ -2945,23 +3010,29 @@
     var lines = G.edges.map(function (e) {
       var on = sel != null && (e[0] === sel || e[1] === sel);
       return '<line x1="' + P[e[0]][0].toFixed(1) + '" y1="' + P[e[0]][1].toFixed(1) + '" x2="' + P[e[1]][0].toFixed(1) + '" y2="' + P[e[1]][1].toFixed(1) +
-        '" stroke="' + (on ? 'var(--accent)' : 'var(--text3)') + '" stroke-opacity="' + (on ? '.9' : '.22') + '" stroke-width="' + (on ? '1.4' : '.8') + '"/>';
+        '" stroke="' + (on ? 'var(--accent)' : 'var(--text3)') + '" stroke-opacity="' + (on ? '.9' : '.3') + '" stroke-width="' + (on ? '1.4' : '.8') + '"' + (e[0] !== 0 ? ' stroke-dasharray="3 3"' : '') + '/>';
     }).join('');
     var dots = G.nodes.map(function (nd, i) {
       var x = P[i][0].toFixed(1), y = P[i][1].toFixed(1), g = '<g class="nd" data-act="ppnode" data-v="' + i + '" role="button" aria-label="' + esc(nd.label) + '"' + dim(i) + '>';
+      var R = nd.r || 6, yy = +y;
       if (nd.t === 's') {
-        return g + '<clipPath id="smmNc' + i + '"><circle cx="' + x + '" cy="' + y + '" r="12"/></clipPath>' +
-          '<circle cx="' + x + '" cy="' + y + '" r="13" fill="var(--card)" stroke="var(--border)" stroke-width="1"/>' +
-          '<text x="' + x + '" y="' + (+y + 3) + '" text-anchor="middle" font-size="7" font-weight="800" fill="var(--text2)">' + esc(nd.c.slice(0, 4)) + '</text>' +
-          '<image href="/logos/' + encodeURIComponent(nd.c) + '.png" x="' + (x - 12) + '" y="' + (y - 12) + '" width="24" height="24" clip-path="url(#smmNc' + i + ')" preserveAspectRatio="xMidYMid slice"/>' +
-          '<text x="' + x + '" y="' + (+y + 23) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text)">' + esc(nd.c) + '</text>' +
-          '<text x="' + x + '" y="' + (+y + 32) + '" text-anchor="middle" font-size="7" fill="var(--text3)">' + nf(nd.pct, 2) + '%</text></g>';
+        var li = R - 1;
+        return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 8) + '" fill="transparent"/>' +
+          '<clipPath id="smmNc' + i + '"><circle cx="' + x + '" cy="' + y + '" r="' + li + '"/></clipPath>' +
+          '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="var(--card)" stroke="var(--border)" stroke-width="1"/>' +
+          '<text x="' + x + '" y="' + (yy + 2) + '" text-anchor="middle" font-size="5.5" font-weight="800" fill="var(--text2)">' + esc(nd.c.slice(0, 4)) + '</text>' +
+          '<image href="/logos/' + encodeURIComponent(nd.c) + '.png" x="' + (x - li) + '" y="' + (yy - li) + '" width="' + 2 * li + '" height="' + 2 * li + '" clip-path="url(#smmNc' + i + ')" preserveAspectRatio="xMidYMid slice"/>' +
+          '<text x="' + x + '" y="' + (yy + R + 9) + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--text)">' + esc(nd.c) + '</text>' +
+          '<text x="' + x + '" y="' + (yy + R + 17) + '" text-anchor="middle" font-size="6.5" fill="var(--text3)">' + nf(nd.pct, 2) + '%</text></g>';
       }
-      var r = nd.t === 'c' ? 8 : 5, c = col(nd);
-      return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 9) + '" fill="transparent"/>' +
-        (nd.t === 'c' ? '<circle cx="' + x + '" cy="' + y + '" r="13" fill="none" stroke="' + c + '" stroke-opacity=".45" stroke-width="3"/>' : '') +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>' +
-        '<text x="' + x + '" y="' + (+y + r + 10) + '" text-anchor="middle" font-size="' + (nd.t === 'c' ? '8.5' : '7') + '" font-weight="' + (nd.t === 'c' ? '800' : '600') + '" fill="' + (nd.t === 'c' ? 'var(--text)' : 'var(--text3)') + '">' + esc(netCut(nd.label.toUpperCase(), nd.t === 'c' ? 30 : 24)) + '</text></g>';
+      var c = col(nd), isC = nd.t === 'c';
+      return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 8) + '" fill="transparent"/>' +
+        (isC ? '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 5) + '" fill="none" stroke="' + c + '" stroke-opacity=".4" stroke-width="3" stroke-dasharray="3 3"/>' : '') +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="' + c + '"' + (isC ? '' : ' fill-opacity=".9"') + '/>' +
+        (isC
+          ? netWrap(nd.label, 18).map(function (ln, j) { return '<text x="' + x + '" y="' + (yy + R + 15 + j * 10) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text)">' + esc(ln) + '</text>'; }).join('')
+          : '<text x="' + x + '" y="' + (yy + R + 9) + '" text-anchor="middle" font-size="7" font-weight="600" fill="var(--text2)">' + esc(netCut(nd.label.toUpperCase(), 24)) + '</text>') +
+        (!isC && nd.pct ? '<text x="' + x + '" y="' + (yy + R + 17) + '" text-anchor="middle" font-size="6.5" fill="var(--text3)">' + nf(nd.pct, 2) + '%</text>' : '') + '</g>';
     }).join('');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Investor network"><g class="zg" transform="translate(' + z.x.toFixed(1) + ' ' + z.y.toFixed(1) + ') scale(' + z.s.toFixed(3) + ')">' + lines + dots + '</g></svg>';
   }
@@ -3023,7 +3094,8 @@
       '<div class="smm-desc" style="margin:2px 0 4px"><b>Kepemilikan &gt;1%</b> · ' + now.length + ' saham' + (F.prev ? ' · ΔMoM dibanding ' + netMonthLbl(F.prev) : '') + '</div>' +
       '<div class="smm-pp-list">' + rows + '</div>';
     if (!now.length) return html + note('Tidak ada kepemilikan >1% di bulan ini, jadi network tidak ditampilkan.');
-    var W = 360, H = 400, key = N + '|' + m, G = netGraph(F, N, hold), P = NET.lay[key];
+    var G = netGraph(F, N, hold), W = 360, H = netHeight(G.nodes.length), key = N + '|' + m + '|' + H, P = NET.lay[key];
+    NET_H = H;   // dipakai batas geser/zoom
     if (!P || P.length !== G.nodes.length) P = NET.lay[key] = netLayout(G, W, H);
     var sel = _pp.nsel != null && _pp.nsel < G.nodes.length ? _pp.nsel : null;
     var z = _pp.nz || { s: 1, x: 0, y: 0 };
@@ -3037,6 +3109,8 @@
   // Zoom/geser graf HANYA di dalam kotak network (halaman tidak ikut membesar).
   // HP: cubit dua jari = zoom, satu jari = geser saat diperbesar. PC: Ctrl/⌘ + scroll = zoom, seret = geser.
   var NET_W = 360, NET_H = 400, NET_ZMAX = 4;
+  // Graf ramai (banyak saham/pemegang) → kotak lebih tinggi agar label tidak saling menimpa.
+  function netHeight(n) { return n > 20 ? Math.min(760, 400 + (n - 20) * 9) : 400; }
   function netZClamp(z) {
     z.s = clamp(z.s, 1, NET_ZMAX);
     if (z.s <= 1.001) { z.s = 1; z.x = 0; z.y = 0; return z; }
