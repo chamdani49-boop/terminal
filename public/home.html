@@ -1480,9 +1480,11 @@ body.hub-lock{overflow:hidden}
         html: '<b>' + esc(g.firm) + '</b> merilis consensus ' + esc(listTickers(g.tickers)) + ', <span class="notif-go">cek Dashboard</span>' };
     });
   }
+  // fin_at ditulis tanpa zona waktu dan isinya jam WIB; tanpa ini browser di luar WIB menggesernya.
+  function finAtMs(v) { v = String(v || ''); return /(Z|[+-]\d\d:?\d\d)$/i.test(v) ? Date.parse(v) : Date.parse(v.replace(' ', 'T') + '+07:00'); }
   function notifFromValuation(list) {
     return (list || []).filter(function (s) { return s && s.code && s.fin_latest && s.fin_at; }).map(function (s) {
-      return { ts: Date.parse(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi', lk: 'valuasi',
+      return { ts: finAtMs(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi', lk: 'valuasi',
         html: '<b>' + esc(s.code) + '</b> merilis laporan keuangan ' + esc(s.fin_latest) + ', <span class="notif-go">cek valuasinya</span>' };
     });
   }

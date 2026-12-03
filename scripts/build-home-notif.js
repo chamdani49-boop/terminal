@@ -36,6 +36,8 @@ function readJson(p) {
 }
 
 function wibMs(iso) { return Date.parse(iso + 'T00:00:00+07:00'); }
+// fin_at (waktu scrape laporan keuangan) ditulis tanpa zona waktu, isinya jam WIB.
+function finAtMs(v) { v = String(v || ''); return /(Z|[+-]\d\d:?\d\d)$/i.test(v) ? Date.parse(v) : Date.parse(v.replace(' ', 'T') + '+07:00'); }
 
 function main() {
   const data = readJson(path.join(PUB, 'data.json'));
@@ -82,7 +84,7 @@ function main() {
 
   const list = (vidx && (vidx.stocks || vidx.list)) || [];
   const val = list
-    .filter((s) => s && s.code && s.fin_latest && s.fin_at && Date.parse(s.fin_at) >= cut)
+    .filter((s) => s && s.code && s.fin_latest && s.fin_at && finAtMs(s.fin_at) >= cut)
     .map((s) => ({ code: s.code, fin_latest: s.fin_latest, fin_at: s.fin_at }))
     .sort((a, b) => (a.fin_at < b.fin_at ? 1 : a.fin_at > b.fin_at ? -1 : a.code.localeCompare(b.code)))
     .slice(0, MAX_EACH);
