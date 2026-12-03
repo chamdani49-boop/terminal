@@ -189,12 +189,24 @@ function buildIndexes(dir, codes) {
   const P = (name) => { const k = normName(name); if (!k || k === '-') return null; return people[k] = people[k] || { n: String(name).trim(), t: [], h: [], b: [], o: [] }; };
   codes.forEach(code => {
     const I = readJson(path.join(dir, 'insider', code + '.json'));
+    const so = I ? num(I.sharesOut) : 0;
     ((I && I.trades) || []).forEach(r => {
       const p = P(r.name); if (!p) return;
       const d = isoOf(r.date); if (!d) return;
       const act = /^S|JUAL/i.test(String(r.action || '')) ? 'S' : 'B';
       const sh = Math.abs(num(r.shares)), pr = num(r.price), v = num(r.value) || sh * pr;
-      p.t.push([code, d, String(r.role || '').trim() || '-', act, sh, pr, Math.round(v)]);
+      // Detail untuk baris yang dibuka di popup nama: kepemilikan sebelum/sesudah (lembar & %),
+      // broker, tipe investor (D/A), sumber, tujuan. null/'' bila tidak ada di data sumber.
+      let pv = r.prev != null ? num(r.prev) : null, cu = r.cur != null ? num(r.cur) : null;
+      if (pv == null && cu != null) pv = act === 'B' ? cu - sh : cu + sh;
+      if (cu == null && pv != null) cu = act === 'B' ? pv + sh : pv - sh;
+      const pc = (given, x) => given != null ? +num(given).toFixed(4) : (so && x != null ? +(x / so * 100).toFixed(4) : null);
+      p.t.push([code, d, String(r.role || '').trim() || '-', act, sh, pr, Math.round(v),
+        pv, cu, pc(r.prevPct, pv), pc(r.curPct, cu),
+        r.broker ? String(r.broker).toUpperCase() : '',
+        String(r.type || 'D').toUpperCase().charAt(0) === 'A' ? 'A' : 'D',
+        String(r.src || '').toUpperCase() === 'KSEI' ? 'KSEI' : 'IDX',
+        r.tujuan ? String(r.tujuan) : '']);
     });
     const H = readJson(path.join(dir, 'holder', code + '.json'));
     if (!H) return;
@@ -250,6 +262,74 @@ function buildInsiderRecent(dir, codes, days = 30, max = 200) {
       return o;
     });
   return { v: 1, updated: nowIso, items };
+}
+
+// Investor Network (popup nama di Smart Money): pemegang >1% (KSEI) per saham per BULAN.
+// Satu file per bulan supaya popup hanya mengunduh bulan yang dipilih:
+//   network/index.json   → { v, months: ['YYYY-MM', ...] }  (maks 12 bulan terakhir)
+//   network/YYYY-MM.json → { v, m, prev, names: [...], ty: ['D'|'A'], cat: [...], s: { KODE: [[iNama, pct|null, pctBulanLalu|null]] } }
+// pct null = keluar dari daftar >1% bulan ini (masih ada bulan lalu). ty: Domestik/Asing dari field kebangsaan
+// di data KSEI bila ada, lalu dari tipe transaksi insider nama tsb, lalu tebakan dari bentuk badan usaha asing.
+const FOREIGN_RX = /\b(PTE\.?|LTD\.?|LIMITED|INC\.?|CORP(ORATION)?\.?|LLC|L\.?P\.?|PLC|GMBH|AG|S\.?A\.?|B\.?V\.?|N\.?V\.?|SDN\.?\s*BHD|BHD|CO\.?,?\s*LTD|PUBLIC COMPANY|HOLDINGS? LIMITED|INVESTMENTS? LIMITED|S\.?A\.?R\.?L|K\.?K\.?)\b/;
+function holderNat(x) {
+  for (const k of ['nationality', 'nat', 'domicile', 'lf', 'local_foreign', 'status', 'origin']) {
+    const v = String(x[k] == null ? '' : x[k]).trim().toUpperCase(); if (!v) continue;
+    if (/^(A|F|ASING|FOREIGN|LUAR|NON[-\s]?RESIDENT)/.test(v)) return 'A';
+    if (/^(D|L|LOKAL|LOCAL|DOMESTI|INDONESIA|RESIDENT)/.test(v)) return 'D';
+  }
+  if (x.foreign === true || x.foreign === 1) return 'A';
+  if (x.foreign === false || x.foreign === 0) return 'D';
+  return '';
+}
+function buildNetwork(dir, codes, maxMonths = 12) {
+  const tradeTy = {};   // normName → 'D'|'A' dari transaksi insider
+  const rows = [];      // [code, month, name, pct, type, nat]
+  const mset = {};
+  codes.forEach(code => {
+    const I = readJson(path.join(dir, 'insider', code + '.json'));
+    ((I && I.trades) || []).forEach(r => {
+      const k = normName(r.name); if (!k || k === '-' || tradeTy[k]) return;
+      tradeTy[k] = String(r.type || 'D').toUpperCase().charAt(0) === 'A' ? 'A' : 'D';
+    });
+    const H = readJson(path.join(dir, 'holder', code + '.json'));
+    ((H && H.movement) || []).forEach(x => {
+      const m = String(x.month || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return;
+      const nm = String(x.name || '').trim(); if (!nm || nm === '-') return;
+      const so = H && num(H.sharesOut);
+      const pct = num(x.pct) || (so ? num(x.shares) / so * 100 : 0); if (!(pct > 0)) return;
+      mset[m] = 1; rows.push([code, m, nm, pct, String(x.type || '').trim(), holderNat(x)]);
+    });
+  });
+  const months = Object.keys(mset).sort().slice(-maxMonths);
+  const allMonths = Object.keys(mset).sort();
+  const byM = {};   // month → code → normName → { nm, pct, type, nat }
+  rows.forEach(([c, m, nm, pct, type, nat]) => {
+    const k = normName(nm); if (!k || k === '-') return;
+    const cm = ((byM[m] = byM[m] || {})[c] = byM[m][c] || {});
+    const o = cm[k];
+    if (o) { o.pct += pct; if (!o.nat && nat) o.nat = nat; } else cm[k] = { nm, pct, type, nat };
+  });
+  const files = {};
+  months.forEach(m => {
+    const pi = allMonths.indexOf(m), prev = pi > 0 ? allMonths[pi - 1] : null;
+    const cur = byM[m] || {}, pre = (prev && byM[prev]) || {};
+    const names = [], ty = [], cat = [], idx = {}, s = {};
+    const ni = (k, o) => {
+      if (idx[k] !== undefined) return idx[k];
+      idx[k] = names.length; names.push(o.nm);
+      let t = o.nat || tradeTy[k] || (FOREIGN_RX.test(k) ? 'A' : 'D');
+      ty.push(t); cat.push(o.type || ''); return idx[k];
+    };
+    Object.keys(cur).concat(Object.keys(pre)).forEach(c => {
+      if (s[c]) return;
+      const a = cur[c] || {}, b = pre[c] || {}, list = [];
+      Object.keys(a).forEach(k => list.push([ni(k, a[k]), +a[k].pct.toFixed(3), b[k] ? +b[k].pct.toFixed(3) : null]));
+      Object.keys(b).forEach(k => { if (!a[k]) list.push([ni(k, b[k]), null, +b[k].pct.toFixed(3)]); });
+      if (list.length) s[c] = list.sort((x, y) => (y[1] == null ? -1 : y[1]) - (x[1] == null ? -1 : x[1]));
+    });
+    files[m] = { v: 1, m, prev, names, ty, cat, s };
+  });
+  return { index: { v: 1, months }, files };
 }
 
 // Feed transaksi insider PER TRANSAKSI (tidak digabung) untuk Smart Money › Insider Activity (sementara admin saja).
@@ -354,6 +434,17 @@ function main() {
   fs.writeFileSync(iff, JSON.stringify(ifd));
   files.push(['insider-feed.json', iff]);
   console.log(`OK insider-feed: ${ifd.items.length} transaksi → ${iff}`);
+  const nw = buildNetwork(dir, codes), nwDir = path.join(dir, 'network');
+  fs.mkdirSync(nwDir, { recursive: true });
+  Object.keys(nw.files).forEach(m => {
+    const f = path.join(nwDir, m + '.json');
+    fs.writeFileSync(f, JSON.stringify(nw.files[m]));
+    files.push(['network/' + m + '.json', f]);
+  });
+  const nwi = path.join(nwDir, 'index.json');
+  fs.writeFileSync(nwi, JSON.stringify(nw.index));
+  files.push(['network/index.json', nwi]);
+  console.log(`OK network: ${nw.index.months.length} bulan (${nw.index.months.join(', ')}) → ${nwDir}`);
   console.log(`OK indeks: ${Object.keys(ix.brokers).length} broker, ${Object.keys(ix.people).length} nama → ${bkDir}, ${pf}`);
 
   if (arg('upload')) {
@@ -367,4 +458,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildStock, buildIndexes, buildInsiderRecent, buildInsiderFeed };
+module.exports = { buildStock, buildIndexes, buildInsiderRecent, buildInsiderFeed, buildNetwork };

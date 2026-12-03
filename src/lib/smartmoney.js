@@ -55,6 +55,21 @@ export async function handleSmartMoneyApi(request, env, url) {
     }
   }
 
+  // Investor Network (popup nama): daftar bulan, atau pemegang >1% semua saham untuk 1 bulan.
+  if (p === '/network') {
+    const m = String(url.searchParams.get('m') || '').trim();
+    if (m && !/^\d{4}-\d{2}$/.test(m)) return badRequest('Bulan tidak valid');
+    const key = m ? `network/${m}.json` : 'network/index.json';
+    try {
+      const obj = await env.SMARTMONEY.get(key);
+      if (!obj) return json({ ok: true, missing: true }, 200, NO_STORE);
+      return new Response(obj.body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...NO_STORE } });
+    } catch (e) {
+      console.warn('[smartmoney] gagal baca', key, e && e.message);
+      return json({ ok: true, missing: true }, 200, NO_STORE);
+    }
+  }
+
   // Feed transaksi insider (menu Smart Money › Insider Activity). Sementara HANYA admin:
   // hanya bisa lewat /api/admin/smartmoney/insider-feed (dijaga requireAdmin di admin.js).
   // Lewat /api/smartmoney/insider-feed (user biasa) selalu ditolak.

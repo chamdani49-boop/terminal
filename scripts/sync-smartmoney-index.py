@@ -83,6 +83,9 @@ def main():
         out.append(('people.json', os.path.join(work, 'people.json')))
         out.append(('insider-recent.json', os.path.join(work, 'insider-recent.json')))   # lonceng notifikasi Home
         out.append(('insider-feed.json', os.path.join(work, 'insider-feed.json')))   # menu Insider Activity (admin)
+        ndir = os.path.join(work, 'network')   # Investor Network di popup nama (per bulan)
+        if os.path.isdir(ndir):
+            out += [('network/' + f, os.path.join(ndir, f)) for f in sorted(os.listdir(ndir)) if f.endswith('.json')]
 
         # Jalur 1: token R2 (S3). Jalur 2 (bila token R2 hanya-baca): wrangler + CLOUDFLARE_API_TOKEN.
         def up(item):

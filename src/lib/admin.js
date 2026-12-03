@@ -219,7 +219,7 @@ export async function handleAdminApi(request, env, url) {
   }
 
   // ── Smart Money (data broker & insider dari bucket R2 `smartmoney`) ──
-  if (path === '/api/admin/smartmoney' || path === '/api/admin/smartmoney/index' || path === '/api/admin/smartmoney/screener' || path === '/api/admin/smartmoney/broker' || path === '/api/admin/smartmoney/people' || path === '/api/admin/smartmoney/insider-feed') {
+  if (path === '/api/admin/smartmoney' || path === '/api/admin/smartmoney/index' || path === '/api/admin/smartmoney/screener' || path === '/api/admin/smartmoney/broker' || path === '/api/admin/smartmoney/people' || path === '/api/admin/smartmoney/insider-feed' || path === '/api/admin/smartmoney/network') {
     return handleSmartMoneyApi(request, env, url);
   }
 
