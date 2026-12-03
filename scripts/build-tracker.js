@@ -2190,6 +2190,7 @@ async function main() {
 // di Home). File kecil terpisah supaya Home tidak perlu memuat tracker.json (±4 MB).
 // `ts` = jam submit rilis (kolom timestamp sheet), paling akhir dalam grup.
 const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
+const WIB_OFFSET_MS = 7 * 3600 * 1000;
 function writeReleases(recs) {
   const cutoff = Date.now() - 30 * 86400000;
   const groups = new Map();
@@ -2204,7 +2205,9 @@ function writeReleases(recs) {
   const items = [...groups.values()]
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 100)
-    .map(g => ({ firm: g.firm, date: g.date, at: new Date(g.ts).toISOString(), tickers: g.tickers }));
+    // _ts berasal dari "Date(...)" gviz = jam dinding sheet (WIB) yang dibaca sebagai UTC.
+    // Kurangi 7 jam supaya `at` jadi waktu UTC yang benar (Home menampilkannya dalam WIB).
+    .map(g => ({ firm: g.firm, date: g.date, at: new Date(g.ts - WIB_OFFSET_MS).toISOString(), tickers: g.tickers }));
   const out = { items };
   fs.writeFileSync(RELEASES_PATH, JSON.stringify(out));
   console.log(`✓ Wrote ${RELEASES_PATH} (${items.length} rilis)`);

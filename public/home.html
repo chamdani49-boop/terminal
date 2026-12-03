@@ -1463,6 +1463,8 @@ body.hub-lock{overflow:hidden}
   var NOTIF_DAYS = 14, NOTIF_PER_SRC = 15, NOTIF_MAX = 60, NOTIF_SEEN_KEY = 'es_notif_seen';
   function notifCutoff() { return Date.now() - NOTIF_DAYS * 86400000; }
   function wibDate(iso) { return new Date(iso + 'T00:00:00+07:00').getTime(); }
+  // Waktu tanpa zona (mis. "2026-11-29T18:14:13") dibaca sebagai WIB, bukan zona HP pengguna.
+  function wibTime(s) { s = String(s || ''); return Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(s) || s.length <= 10 ? s : s + '+07:00'); }
   function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
   function notifFromTracker(t) {
     return ((t && t.items) || []).map(function (g) {
@@ -1482,7 +1484,7 @@ body.hub-lock{overflow:hidden}
   }
   function notifFromValuation(list) {
     return (list || []).filter(function (s) { return s && s.code && s.fin_latest && s.fin_at; }).map(function (s) {
-      return { ts: Date.parse(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi', lk: 'valuasi',
+      return { ts: wibTime(s.fin_at), hasTime: true, ico: '🧮', url: '/dashboard#go=valuasi', lk: 'valuasi',
         html: '<b>' + esc(s.code) + '</b> merilis laporan keuangan ' + esc(s.fin_latest) + ', <span class="notif-go">cek valuasinya</span>' };
     });
   }
