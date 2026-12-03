@@ -646,7 +646,7 @@ body.hub-lock{overflow:hidden}
   ];
   // Sub-menu tambahan hanya untuk pencarian.
   var SUBS = [
-    ['Broker Activity', 'smartmoney/Broker Activity'], ['Insider', 'smartmoney/Insider'], ['Kepemilikan', 'smartmoney/Kepemilikan'],
+    ['Broker Activity', 'smartmoney/Broker Activity'], ['Insider', 'smartmoney/Insider'], ['Insider Activity', 'smartmoney/Insider Activity'], ['Kepemilikan', 'smartmoney/Kepemilikan'],
     ['Statistik Deskriptif', 'dashboard/Statistik Deskriptif'], ['Watchlist', 'dashboard/Watchlist'],
     ['Price Target', 'dashboard/Price Target'], ['Consensus Analyst', 'dashboard/Consensus Analyst'],
     ['Dividen', 'valuasi/Dividen'], ['Fundamental', 'valuasi/Fundamental'],
@@ -1216,11 +1216,10 @@ body.hub-lock{overflow:hidden}
     { key: 'valuasi', lk: 'valuasi', label: 'Valuasi', ico: '💎', subs: ['Ringkasan', 'Fundamental', 'Dividen', 'Perbandingan'] },
     { key: 'consensus', lk: 'consensus', label: 'Consensus', ico: '🔍', subs: ['Overview', 'Per Saham', 'Per Firm'] },
     { key: 'tracker', lk: 'tracker', label: 'Tracker', ico: '📈', subs: ['Overview', 'Live', 'Analisis', 'Analis', 'Performa'] },
-    { key: 'smartmoney', lk: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Kepemilikan'] },
+    { key: 'smartmoney', lk: 'smartmoney', label: 'Smart Money', ico: '💰', subs: ['Broker Activity', 'Insider', 'Insider Activity', 'Kepemilikan'] },
     { key: 'screener', lk: 'screener', label: 'Screener', ico: '🎯', go: 'smartmoney/Screener' },
     { key: 'stockpro', lk: 'stockpro', label: 'StockPro', ico: '⚡', go: 'smartmoney/StockPro' }
   ];
-  var NAV_ADMIN = false;   // sub-menu Smart Money › Insider Activity: sementara hanya admin (diisi saat profil dimuat)
   var NAV_OPEN_KEY = 'es_nav_open';   // dipakai bersama terminal
   function navOpenState() { try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function renderNav() {
@@ -1238,7 +1237,7 @@ body.hub-lock{overflow:hidden}
         '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a>' +
         '<button type="button" class="acct-nav-tgl" data-tgl="' + esc(g.key) + '" aria-expanded="' + open + '" aria-label="Tampilkan/sembunyikan sub-menu ' + esc(g.label) + '" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button>' +
         '</div><div class="acct-nav-subs">' +
-        (g.key === 'smartmoney' && NAV_ADMIN ? g.subs.concat(['Insider Activity']) : g.subs).map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
+        g.subs.map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
         '</div></div>';
     });
     $('acctNav').innerHTML = html;
@@ -1317,10 +1316,6 @@ body.hub-lock{overflow:hidden}
     $('acctName').textContent = name;
     $('acctEmail').textContent = p.email || '';
     $('acctTip').textContent = p.email || '';
-    if (p.is_admin && !NAV_ADMIN) {   // buka sub-menu khusus admin (menu + pencarian)
-      NAV_ADMIN = true; renderNav();
-      SUBS.push(['Insider Activity', 'smartmoney/Insider Activity']);
-    }
     if (p.is_admin) {
       st.textContent = 'Admin'; st.className = 'acct-val badge-aktif';
       $('acctPlan').textContent = 'Permanen';

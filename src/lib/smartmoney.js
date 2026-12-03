@@ -70,11 +70,9 @@ export async function handleSmartMoneyApi(request, env, url) {
     }
   }
 
-  // Feed transaksi insider (menu Smart Money › Insider Activity). Sementara HANYA admin:
-  // hanya bisa lewat /api/admin/smartmoney/insider-feed (dijaga requireAdmin di admin.js).
-  // Lewat /api/smartmoney/insider-feed (user biasa) selalu ditolak.
+  // Feed transaksi insider (menu Smart Money › Insider Activity). Untuk semua user yang punya
+  // akses Smart Money (dicek smartMoneyAccess di index.js sebelum fungsi ini) dan admin.
   if (p === '/insider-feed') {
-    if (!url.pathname.startsWith('/api/admin/')) return json({ error: 'Forbidden' }, 403, NO_STORE);
     try {
       const obj = await env.SMARTMONEY.get('insider-feed.json');
       if (!obj) return json({ ok: true, missing: true }, 200, NO_STORE);
