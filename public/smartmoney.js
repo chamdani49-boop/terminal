@@ -1058,6 +1058,16 @@
     '}',
     // Screener punya pencarian sendiri → bilah Smart Money tidak ditampilkan di sana.
     '#page-smartmoney[data-smm-sub="screener"] #smmBar,#page-smartmoney[data-smm-sub="screener"] #smmBarSentry{display:none!important}',
+    // Detail transaksi yang dibuka di bawah barisnya (popup nama › Transaksi)
+    '.smm-pp-tx.open{background:var(--bg2);border-radius:10px 10px 0 0}',
+    '.smm-pp-txd{background:var(--bg2);border:1px solid var(--border2);border-top:0;border-radius:0 0 10px 10px;padding:8px 12px 12px;margin:0 0 6px}',
+    '.smm-pp-txd .r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--border2);font-size:12.5px}',
+    '.smm-pp-txd .r span{color:var(--text3)}',
+    '.smm-pp-txd .r b{font-weight:700;text-align:right;color:var(--text);font-family:"IBM Plex Mono",monospace;font-size:12px}',
+    '.smm-pp-txd .r b span{color:inherit}.smm-pp-txd .r b .smm-up{color:var(--green)}.smm-pp-txd .r b .smm-dn{color:var(--red)}',
+    '.smm-pp-txd .r .bk{color:var(--accent);cursor:pointer}',
+    '.smm-pp-txd .nt{font-size:11px;color:var(--text3);margin-top:8px}',
+    '.smm-pp-txd .smm-btn{width:100%;margin-top:10px}',
     // Investor Network + pilihan bulan (popup nama)
     '.smm-net-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}',
     '.smm-net-mrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}',
@@ -2786,13 +2796,20 @@
   // Gabungan indeks (semua saham) + saham yang sudah dimuat (riwayat lengkap)
   function personData(name) {
     var N = normName(name), tx = [], hold = [], seen = {};
-    var addTx = function (c, d, role, act, sh, pr, val) {
+    // x = detail opsional { pv, cu, pp, cp, br, ty, sr, tj } untuk baris yang dibuka di tab Transaksi.
+    var addTx = function (c, d, role, act, sh, pr, val, x) {
       var k = c + '|' + d + '|' + act + '|' + Math.round(sh) + '|' + Math.round(pr);
       if (seen[k]) return; seen[k] = 1;
-      tx.push({ c: c, d: d, role: role, act: act, sh: sh, pr: pr, val: val || sh * pr });
+      var o = { k: k, c: c, d: d, role: role, act: act, sh: sh, pr: pr, val: val || sh * pr };
+      if (x) for (var f in x) o[f] = x[f];
+      tx.push(o);
     };
     loadedCodes().forEach(function (c) {
-      getData(c).trades.forEach(function (t) { if (normName(t.name) === N) addTx(c, t.date, t.role, t.action === 'BUY' ? 'B' : 'S', t.shares, t.price, t.value); });
+      getData(c).trades.forEach(function (t) {
+        if (normName(t.name) !== N) return;
+        addTx(c, t.date, t.role, t.action === 'BUY' ? 'B' : 'S', t.shares, t.price, t.value,
+          { pv: t.prev, cu: t.cur, pp: t.prevPct, cp: t.curPct, br: t.broker === '-' ? '' : t.broker, ty: t.type, sr: t.src, tj: t.tujuan === '-' ? '' : t.tujuan });
+      });
       var H = getHolder(c); if (!H) return;
       var lm = H.months[H.months.length - 1];
       (H.mv[lm] || []).forEach(function (x) { if (normName(x.name) === N) hold.push({ c: c, role: 'Pemegang ' + (x.type || ''), pct: x.pct }); });
@@ -2802,7 +2819,9 @@
     var P = _people && _people[N], disp = name;
     if (P) {
       disp = P.n || name;
-      (P.t || []).forEach(function (t) { addTx(t[0], t[1], t[2], t[3], t[4], t[5], t[6]); });
+      (P.t || []).forEach(function (t) {
+        addTx(t[0], t[1], t[2], t[3], t[4], t[5], t[6], t.length > 7 ? { pv: t[7], cu: t[8], pp: t[9], cp: t[10], br: t[11], ty: t[12], sr: t[13], tj: t[14] } : null);
+      });
       (P.h || []).forEach(function (h) { hold.push({ c: h[0], role: 'Pemegang ' + (h[3] || ''), pct: h[2] }); });
       (P.b || []).forEach(function (b) { hold.push({ c: b[0], role: b[1] || 'Direksi/Komisaris', pct: null }); });
       (P.o || []).forEach(function (o) { hold.push({ c: o[0], role: 'UBO via ' + o[1], pct: o[2] }); });
@@ -3092,8 +3111,10 @@
         '<span class="d">' + x.n + 'x · ' + fmtDate(x.last) + '</span></button>';
     }).join('');
     var txRows = tx.slice(0, N).map(function (t) {
-      return '<button class="smm-pp-tx" data-act="ppstock" data-v="' + esc(t.c) + '"><span class="d">' + fmtDate(t.d) + '</span><span class="c">' + esc(t.c) + '</span>' +
-        '<span class="a ' + (t.act === 'B' ? 'b' : 's') + '">' + (t.act === 'B' ? 'Beli' : 'Jual') + '</span><span class="n">' + fmtLot(t.sh) + ' lbr @' + nf(t.pr) + '</span><span class="v ' + (t.act === 'B' ? 'smm-up' : 'smm-dn') + '">' + fmtVal(t.val) + '</span></button>';
+      var open = P.txo === t.k;
+      return '<button class="smm-pp-tx' + (open ? ' open' : '') + '" data-act="pptx" data-v="' + esc(t.k) + '" aria-expanded="' + open + '"><span class="d">' + fmtDate(t.d) + '</span><span class="c">' + esc(t.c) + '</span>' +
+        '<span class="a ' + (t.act === 'B' ? 'b' : 's') + '">' + (t.act === 'B' ? 'Beli' : 'Jual') + '</span><span class="n">' + fmtLot(t.sh) + ' lbr @' + nf(t.pr) + '</span><span class="v ' + (t.act === 'B' ? 'smm-up' : 'smm-dn') + '">' + fmtVal(t.val) + '</span></button>' +
+        (open ? ppTxDetail(t) : '');
     }).join('');
     var holdRows = d.hold.map(function (h) {
       return '<button class="smm-pp-h" data-act="ppstock" data-v="' + esc(h.c) + '"><span class="c">' + esc(h.c) + '</span><span>' + esc(h.role) + '</span><b>' + (h.pct != null && h.pct > 0 ? nf(h.pct, 2) + '%' : '') + '</b></button>';
@@ -3114,6 +3135,28 @@
       (holdRows ? '<div class="smm-st-lbl" style="margin-top:14px">Kepemilikan & jabatan terkini</div><div class="smm-pp-list">' + holdRows + '</div>' : '') +
       ppNetHtml(d.name) +
       '<div class="smm-sh-foot"><button class="smm-btn" data-act="ppfilter">Filter halaman Insider dengan nama ini</button><span class="smm-desc">Ketuk saham untuk membukanya.</span></div>';
+  }
+  // Detail 1 transaksi (dibuka di bawah barisnya, tab Transaksi popup nama)
+  function ppTxDetail(t) {
+    var buy = t.act === 'B', cls = buy ? 'smm-up' : 'smm-dn', sg = buy ? '+' : '−';
+    var has = function (v) { return v != null && v !== '' && isFinite(v); };
+    var pct = function (v) { return has(v) ? ' (' + nf(v, 2) + '%)' : ''; };
+    var dP = has(t.cp) && has(t.pp) ? Math.abs(t.cp - t.pp) : null;
+    var row = function (k, v) { return '<div class="r"><span>' + k + '</span><b>' + v + '</b></div>'; };
+    var full = has(t.pv) || has(t.cu) || t.br || t.sr;
+    return '<div class="smm-pp-txd">' +
+      row('Aksi', '<span class="' + cls + '">' + (buy ? 'Beli' : 'Jual') + '</span>' + (t.role && t.role !== '-' ? ' · ' + esc(t.role) : '')) +
+      row('Perubahan', '<span class="' + cls + '">' + sg + nf(t.sh) + ' lbr' + (dP != null ? ' (' + sg + nf(dP, 4) + '%)' : '') + '</span>') +
+      row('Sebelumnya', has(t.pv) ? nf(t.pv) + ' lbr' + pct(t.pp) : '-') +
+      row('Sesudahnya', has(t.cu) ? '<span class="' + cls + '">' + nf(t.cu) + ' lbr' + pct(t.cp) + '</span>' : '-') +
+      row('Harga', t.pr ? nf(t.pr) : '-') +
+      row('Est. nilai', '<span class="' + cls + '">' + fmtVal(t.val, true) + '</span>') +
+      row('Broker', t.br ? '<span class="bk" data-act="bkpop" data-v="' + esc(t.br) + '" role="button">' + esc(t.br) + '</span>' : '-') +
+      row('Tipe investor', t.ty ? (t.ty === 'A' ? 'Asing' : 'Domestik') : '-') +
+      (t.tj ? row('Tujuan', esc(t.tj)) : '') +
+      row('Sumber', t.sr ? esc(t.sr) : '-') +
+      (full ? '' : '<div class="nt">Detail sebelum/sesudah belum ada di indeks nama. Buka sahamnya untuk data lengkap.</div>') +
+      '<button class="smm-btn" data-act="ppstock" data-v="' + esc(t.c) + '">Buka ' + esc(t.c) + '</button></div>';
   }
   function ppDate() {
     var d = personData(_pp.name), days = ppDays(d.tx);
@@ -4746,11 +4789,12 @@
       case 'bpall': _bp.all = !_bp.all; sheetRender(); break;
       case 'bpchip': addChip(_bp.code); closeSheet(); break;
       case 'bpstock': closeSheet(); openCodeFromSearch(v); if (S.sub !== 'broker' && S.sub !== 'screener') setSub('broker'); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+      case 'pptx': e.stopPropagation(); _pp.txo = _pp.txo === v ? null : v; sheetRender(); break;
       case 'ppnetm': _pp.nm = v; _pp.nsel = null; sheetRender(); break;
       case 'ppnetpick': { var ms = netIndex(); if (Array.isArray(ms) && ms.length) openMonthPicker(ms, _pp.nm && ms.indexOf(_pp.nm) >= 0 ? _pp.nm : ms[ms.length - 1], function (m) { if (_pp) { _pp.nm = m; _pp.nsel = null; sheetRender(); } }); } break;
       case 'ppnode': e.stopPropagation(); _pp.nsel = _pp.nsel === +v ? null : +v; sheetRender(); break;
       case 'ppnodex': e.stopPropagation(); _pp.nsel = null; sheetRender(); break;
-      case 'ppname': _pp.name = v; _pp.q = ''; _pp.all = false; _pp.nsel = null; document.getElementById('smmSheetIn').scrollTop = 0; sheetRender(); break;
+      case 'ppname': _pp.name = v; _pp.q = ''; _pp.all = false; _pp.nsel = null; _pp.txo = null; document.getElementById('smmSheetIn').scrollTop = 0; sheetRender(); break;
       case 'pptab': _pp.tab = v; _pp.all = false; sheetRender(); break;
       case 'ppall': _pp.all = !_pp.all; sheetRender(); break;
       case 'scripinfo': openSheet('scrip', renderScripPop); break;

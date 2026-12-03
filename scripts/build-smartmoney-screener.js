@@ -189,12 +189,24 @@ function buildIndexes(dir, codes) {
   const P = (name) => { const k = normName(name); if (!k || k === '-') return null; return people[k] = people[k] || { n: String(name).trim(), t: [], h: [], b: [], o: [] }; };
   codes.forEach(code => {
     const I = readJson(path.join(dir, 'insider', code + '.json'));
+    const so = I ? num(I.sharesOut) : 0;
     ((I && I.trades) || []).forEach(r => {
       const p = P(r.name); if (!p) return;
       const d = isoOf(r.date); if (!d) return;
       const act = /^S|JUAL/i.test(String(r.action || '')) ? 'S' : 'B';
       const sh = Math.abs(num(r.shares)), pr = num(r.price), v = num(r.value) || sh * pr;
-      p.t.push([code, d, String(r.role || '').trim() || '-', act, sh, pr, Math.round(v)]);
+      // Detail untuk baris yang dibuka di popup nama: kepemilikan sebelum/sesudah (lembar & %),
+      // broker, tipe investor (D/A), sumber, tujuan. null/'' bila tidak ada di data sumber.
+      let pv = r.prev != null ? num(r.prev) : null, cu = r.cur != null ? num(r.cur) : null;
+      if (pv == null && cu != null) pv = act === 'B' ? cu - sh : cu + sh;
+      if (cu == null && pv != null) cu = act === 'B' ? pv + sh : pv - sh;
+      const pc = (given, x) => given != null ? +num(given).toFixed(4) : (so && x != null ? +(x / so * 100).toFixed(4) : null);
+      p.t.push([code, d, String(r.role || '').trim() || '-', act, sh, pr, Math.round(v),
+        pv, cu, pc(r.prevPct, pv), pc(r.curPct, cu),
+        r.broker ? String(r.broker).toUpperCase() : '',
+        String(r.type || 'D').toUpperCase().charAt(0) === 'A' ? 'A' : 'D',
+        String(r.src || '').toUpperCase() === 'KSEI' ? 'KSEI' : 'IDX',
+        r.tujuan ? String(r.tujuan) : '']);
     });
     const H = readJson(path.join(dir, 'holder', code + '.json'));
     if (!H) return;
