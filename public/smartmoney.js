@@ -2891,7 +2891,7 @@
     return out.sort(function (a, b) { return (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct); });
   }
 
-  // Simpul & garis graf (maks 10 saham, 5 pemegang lain per saham).
+  // Simpul & garis graf (maks 10 saham; SEMUA pemegang lain yang masih memegang >1% di bulan itu).
   // Ukuran: simpul tengah (nama yang dibuka) paling besar. Semua saham yang dipegangnya sama kecil
   // (logo kecil + % kepemilikan). Pemegang lain = gelembung yang besarnya mengikuti % terbesarnya.
   var NET_RC = 14, NET_RS = 9;
@@ -2903,7 +2903,7 @@
     stocks.forEach(function (h) {
       var si = nodes.length; nodes.push({ k: 's' + h.c, t: 's', c: h.c, label: h.c, pct: h.pct, r: NET_RS });
       edges.push([0, si, 96]);
-      (F.s[h.c] || []).filter(function (r) { return r[1] != null && r[0] !== me; }).slice(0, 5).forEach(function (r) {
+      (F.s[h.c] || []).filter(function (r) { return r[1] != null && r[0] !== me; }).forEach(function (r) {
         var k = 'p' + r[0], ni = at[k];
         if (ni === undefined) { ni = at[k] = nodes.length; nodes.push({ k: k, t: 'p', i: r[0], label: F.names[r[0]], pct: 0 }); }
         if (r[1] > nodes[ni].pct) nodes[ni].pct = r[1];
@@ -3040,7 +3040,7 @@
     var nd = G.nodes[sel]; if (!nd) return '';
     var rows = [], goBtn = '';
     if (nd.t === 's') {
-      (F.s[nd.c] || []).filter(function (r) { return r[1] != null; }).slice(0, 8).forEach(function (r) {
+      (F.s[nd.c] || []).filter(function (r) { return r[1] != null; }).forEach(function (r) {
         rows.push('<div class="r"><span><i style="background:' + (F.ty[r[0]] === 'A' ? NET_A : NET_D) + '"></i>' + esc(netCut(F.names[r[0]], 26)) + '</span><b>' + nf(r[1], 2) + '%</b></div>');
       });
       goBtn = '<button class="smm-btn go" data-act="ppstock" data-v="' + esc(nd.c) + '">Buka ' + esc(nd.c) + '</button>';
@@ -3110,7 +3110,7 @@
   // HP: cubit dua jari = zoom, satu jari = geser saat diperbesar. PC: Ctrl/⌘ + scroll = zoom, seret = geser.
   var NET_W = 360, NET_H = 400, NET_ZMAX = 4;
   // Graf ramai (banyak saham/pemegang) → kotak lebih tinggi agar label tidak saling menimpa.
-  function netHeight(n) { return n > 20 ? Math.min(760, 400 + (n - 20) * 9) : 400; }
+  function netHeight(n) { return n > 20 ? Math.min(1300, 400 + (n - 20) * 10) : 400; }
   function netZClamp(z) {
     z.s = clamp(z.s, 1, NET_ZMAX);
     if (z.s <= 1.001) { z.s = 1; z.x = 0; z.y = 0; return z; }
