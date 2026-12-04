@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-04T11:01:06+00:00",
+"generated_at": "2026-12-04T11:15:47+00:00",
 "count": 300,
 "items": [
 {
@@ -105,6 +105,12 @@
 "ts": 1796377171
 },
 {
+"title": "IHSG Ditutup Melemah 0,05 Persen, Sektor Teknologi Tertekan Paling Dalam",
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZjIxQ3YyTHhBSGYta0pvcU53eV9Bbm0zeVpwRDNESjlUeVMxRDYxT0ZEQnlHclk2SDFfd3FCOGFVS3JUN1F5cWpmNFRZQ0lVVmtIb1JuUlFucExZN091ODZtNUREVnMyaVpjTVlVMlhHQkVaUlNSc1ZLT2ZQZms1WUdydUxVUmcxa0V0MjU1MGRxendPVUE4UzR1Unlac2pZSkgtZDNydVBFZl8tREctbnVnVQ?oc=5",
+"source": "Kabar Bursa",
+"ts": 1796376966
+},
+{
 "title": "Katalis Baru Koreksi Bitcoin Usai AS Wajibkan Penambang Bayar Listrik Penuh",
 "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxORk1mdzBpUmFNaHVZUWl3YWh5eDBLMFd4WnIzT0hDaU1JRGstRG5RWUZQNFFlRC1VSDl4dTRKZmZMWmEwZXdKbkxLX3Z4VkVaanR4cmVxdDlwOEpEdWNib1NhbTdqYk5IVGZJSXB6dGVRUm1PT013TmFmT3U3S1RhektEM2l1VWxScUE4UjFTc0R2aTVFamRUOE11ZjVxX0IxT04tRXRMdjQ3bWx4Z2FiVdIBqAFBVV95cUxPNFVOeG5qWTl6NGhLNS1LREpiYTlCVGtaOU5ZeWZnalhZc3JydmpWbm0zSl9jc2FnTDRER3AzdGJMLTZYQk1MV3NnVklCcWNtbjFtQm9YcEFjZDFIa0tRckhReEZvU0F3N3I1TjR2NGlzLVFVU2FpLXNnMEpFMlhIR3QwNXlhZjRqQU4yLW9tV2QzNV9IdWpvaHYxVzZJbEFGbDY5Yjdsb1c?oc=5",
 "source": "Kontan",
@@ -115,12 +121,6 @@
 "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPcE05OEpRbnItMGZaMzVBaHFIeVp5bVZwYjFsTzZTWjlQb09BOVpNSHR2eDE0UlZ5eU9xNnpQSnpvUVNrVFY2Um5oUURqM3U3N2YwZnd0eGJaLWpfbnp2OFVVTFBCTFp0ZHhfVjFjMHdyeW5qRkRQUzVUTzhWVkd1Zy1CN2xuclA0TGxzOFQzamI0RkQzWE8zVjlCbDAwSzBxZXRqZ3VFLUc?oc=5",
 "source": "Stockwatch",
 "ts": 1796376857
-},
-{
-"title": "IHSG Ditutup Melemah 0,05 Persen, Sektor Teknologi Tertekan Paling Dalam",
-"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZjIxQ3YyTHhBSGYta0pvcU53eV9Bbm0zeVpwRDNESjlUeVMxRDYxT0ZEQnlHclk2SDFfd3FCOGFVS3JUN1F5cWpmNFRZQ0lVVmtIb1JuUlFucExZN091ODZtNUREVnMyaVpjTVlVMlhHQkVaUlNSc1ZLT2ZQZms1WUdydUxVUmcxa0V0MjU1MGRxendPVUE4UzR1Unlac2pZSkgtZDNydVBFZl8tREctbnVnVQ?oc=5",
-"source": "Kabar Bursa",
-"ts": 1796376825
 },
 {
 "title": "Danantara Mau Pangkas 650 BUMN, Perusahaan Negara Kebanyakan Anak?",
@@ -361,6 +361,12 @@
 "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPWjdaVGczOGZJam1UY2plRTA4VkR4aFhjUDlOQjVLcTI5V3BaVE9EM2taSUxmaWx2cm95RzBJdUo4MHhyb3VNWEY2VzlrWGptVUV5aWE1aEFrekdkVzNwNU1GYUJWcldOUVVNMHgwQVhfSm4yZXoxT3liZmpKX04wT3lDYkNUTGFTSzRlbGlwQklkTFA1OTBLUFR0RkZVR1pCQVAw?oc=5",
 "source": "Bisnis.com",
 "ts": 1796366358
+},
+{
+"title": "Polri: 11.111 Orang Mengungsi Usai Konflik di Papua, Ini Rinciannya",
+"link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNWUZ3VEl1WjFva3Z1Z29ZYi1vaVZzcnI1a1JuUjFDUGdCLUtQQmZzN3VIR05BNjBXdTRaMDhDTVRJUk02blg1Q2RjMGEtcF9qc1hiMEVEU1NwX0VGSkgyckRESFRTYnQwMVp6X2JEX0xCdlFVOEVKVE5ZMV9Sem5FSXZOR1B5Zzh6Vm1yRDdMc1dOcThTZEhaT0J1SVPSAaIBQVVfeXFMUFR6XzBNRmk4YVBicXNFVzMtWXBQS2dZTGFoWVFTM1JpT1hNdTByN3VvbU9qVXRZUWdFaHQwSVYwVzdRTnBibUNQbzk0UUZ4WVJsX0VJT1ktYlZhRFBDeUZRUkRDMkg0UmlRSEZCUGJhQ2JZNlc4Vm1oMmcwU1RyRkNmdkduRGJSOXhIUnE0RXNsWTE1MXk0emRxeFlDbHp3a25n?oc=5",
+"source": "IDX Channel",
+"ts": 1796365860
 },
 {
 "title": "Metrodata (MTDL) Gandeng Perusahaan Jepang, Perkuat Teknologi AI untuk Percakapan",
@@ -1795,12 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQeHZGUHRNTThnWGpablhEN2pPb0JHVVBneEhlMldDdFl2MWoxMVZZRDIwTGtWaXEwZXYxcldBdW1BNkRsV2hwTVFTOWNBUUhfMVo0MFIwdzlsSGdrWDRxMWVkLUM3cGY3TzJlRFozdG9DQXkzblpnLXZFcWV1SWlVa3pGNHpmcVV5YkdPanN5c1AtdHNhVnlWUV9YZldNRnU1?oc=5",
 "source": "Bisnis.com",
 "ts": 1796287752
-},
-{
-"title": "Terima LHP BPK, Telkom (TLKM) Perkuat Tata Kelola dan Evaluasi Kinerja Bisnis",
-"link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOTl9XbEktaE5JaExXakYwNFh3cWs5R2pkQlI5Z0JxXzRQUXhSTzRnRUZKTnRsS0pMQXcxaW1reG01SzZWRzRhUTl2NzRpeUZ5b3pCQkRDeUF5UFFaOVBUbV8tU0gzMktHLUlRNnpuNmM0UjdtczFqSHE0RVlCRFlYb2lvY3U5aWpDSmFYUUVURTNDUnlNS2hMLVlEcGlHTlVic0laMGYzempvZzJWOHBTTXNGeFJaZw?oc=5",
-"source": "InvestorTrust",
-"ts": 1796287680
 }
 ]
 }
