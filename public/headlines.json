@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-08T00:00:59+00:00",
+"generated_at": "2026-12-08T00:15:47+00:00",
 "count": 300,
 "items": [
 {
@@ -241,6 +241,12 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNUTJCZEFoN0ZqaHV6S3FJRGhwVy1DWFFOODJhbkJxUmtSS29LQ1dscGhQSkR3QnhFVnduUWNBMExtUXFzeDBXdHF4ZEdwaDRLYmRGMEZWZjlMaFBsS2NPOG80alNZcUZBeEs2UzlMWmtNd21Ma0ZOQ1JfdW83RXRNZUxsQ2k1UXRVNFZEbzg0ZVk0TElFWWtwT2pKQ1hVNzVyZGhIU0JmM2puVXU3cEpnU2U2anJ3dlnSAbABQVVfeXFMT0hFVFFFSXpzNmJ2Zm55ZlFNZUxadVBFYXFGRGtfanN2dUJGbFpzNFlmajJibWxVQTJLOGVyLVF6dWMxNFVaak1VOGlTUGVVeWI0RE1qV0ZxMlhBS1lrTkozamR2bW9GVlk3OHJ3cWdCZmpYV2l0VUdGOThJU0M4c2RoZk5rSDJremZMMzZzNGRTRVVrYXR5QXpxb1NUUFppajZEMzNGZVVaVWxUWDRFUjM?oc=5",
 "source": "Kontan",
 "ts": 1796660607
+},
+{
+"title": "Transformasi AI dan Bisnis Global Ubah Kebutuhan Kompetensi Tenaga Kerja",
+"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOU1gzLTY0cl9Qb0QxMXpzdVdtN1hoZHh3b2NibTMxRmdtcjR1Q3lFajlWZWtRbDVNZWxrbXE2U3VJdTZuX3NFNWhqVGdKYVRDQzdEYjhydXhZM3JxM0xfMVVVU0ZYTUV0ZFplbHd4VlJsQlRHRndoeHl2VDlVX0FPXzVwWGp4TWZrREtaTFk3SFI2Qk0zNWFrRjRIV0NYemh4cVE2bXRCcldHeEnSAaQBQVVfeXFMTzlEdkNnWkJRbXI5MFl1THpLelFQbGswY1FqeWFfVi0ybTJBYVk5OTd6cjYxV1pEbC1xUERaM2Fta0pOSHRINmtQS05xTjV2M1RzLWJhSDVtWGYzVk1XckhuaWIwWVpTYXFkZW1hTi10MDN4Y2oyUS1sM1ltRkYwT053UVhueFBwVFdEV0dWTXIwRVZ0a21NOFZHR3VDUW5udnZpZmE?oc=5",
+"source": "Kontan",
+"ts": 1796660237
 },
 {
 "title": "Perusahaan Gadai Optimistis Industri Masih Bakal Cetak Pertumbuhan Positif pada 2027",
@@ -1059,6 +1065,12 @@
 "ts": 1796627451
 },
 {
+"title": "Tak Mau Ada Jiwasraya Jilid II, Menkeu Jelaskan soal Program Penjaminan Polis",
+"link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQdHdNVWNBakVZQkZ2Y2szWmlBNEx2bmZhYnQ5WUtZVE4tdWI1V1p5NFA2dERnQkwyUHJ5bndaTDBrdDV3R3hOWHBLNVZQUFNhUnhvbXRnUXg3YUExblNsczBjdVlCWkctRmp6ck40Z05uWHhyLXpCRzBvXzRDakNYd3JHdllPQ3lxc0IxN0RiY041WGVfYzRTelc2T1ZNOVIya1NTWDNQZ2hYcHRkalpFdnZqblR1YXlHNTJ0UHZCTllDd2pEWEk1MW9NSQ?oc=5",
+"source": "Bisnis.com",
+"ts": 1796627167
+},
+{
 "title": "Metrodata (MTDL) Pacu Penjualan HP Mid-Range Jelang Libur Nataru - Bisnis.com",
 "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNSW0zWEFlOWRSU3NlcXd6aUhCOTkyLWFOeE5HU095OUpMNElfMW13ajYyT1JYUl9lLTY1S0c4V0FvZWNzM21YMkUxU1hVUVBUU0twLWJwOFFWTkZYTGpIVXBGQXltSFNvSWpyOW5tRVE5cWxUUzlScGhnNzFMUWRncWY3QUYyZ2JJZDNQWEw0ZXdFVlN4S2Z0azRJY2JGUjg5akFSMnhCS21iZ3NfbFZqLUtHcVk?oc=5",
 "source": "Bisnis.com",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPX2I0cGp4SFRGVzJETkdJWmdOblIzc3BJQU4zX1lkQjRFd2pNb2ZPY05MdzM0WERYSWs2YUd0R3JfX2g2d2NaUWFNYVRPS1FoTVBNT0xLQ21wbmdzS0QzbnNWQzFMdlQzYzhzTlZUWWp3YV85X2k0U0hRS2NWLXFrUGt6SHVBOVgwbEpSeHZzUzJqQmlmVmR6YVBsRUhTU3BF0gGYAUFVX3lxTFBaX2RORTFZY3NKQkZwd0hwZ2tPa3VONklqVnprYnJOZWFjeWtnY2d3MS13Z09TQWJoZjZKZ2lUOXpacmg1MmN5a045R184SERNMFh1V1UtaUtsYnVaUkhUNWhOaGxIMS15WE52bFYwUHRULVZ6RWVpMjNVOWdwVUxROU4wS2RFVEU2UzdzenpPTGZBQjNuV0lG?oc=5",
 "source": "Kontan",
 "ts": 1796606551
-},
-{
-"title": "Berita dengan Tags \"Berliku\"",
-"link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1Xa3RTd2VrWU1iMVJ1SjhscHkzc21CcEh0blY0WFRXMzFINlIwR0JGMHBscHA2R2ctZTk2WGViSFZVN1A3Wi1YRFBmMm84SUk?oc=5",
-"source": "EmitenNews",
-"ts": 1796606522
-},
-{
-"title": "Rapat FOMC dan data ekonomi Indonesia jadi penentu IHSG sepekan",
-"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPTUFmYXRLUjlSUXAxOUZuTm5SVmtiMFZvZFVDdUxvNWt3NzJUbHlvTWRMN3NMQmpCWG9RY3FLR1NGTWJxN1NJSEkyRGVPaFBFbXhMOXMyTEg5XzZHYjVNbHdreC00U3A1UV8yZUN4c2FyanhzWmpfcjhhUU51dWE2SGhNQTlFM3lnbWlkdmhKalN4eVRVcHNaZzBReG41V3lFTFI0NFNRU3p4dUk?oc=5",
-"source": "IDN Financials",
-"ts": 1796606400
 }
 ]
 }
