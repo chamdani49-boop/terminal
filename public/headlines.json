@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-08T06:30:51+00:00",
+"generated_at": "2026-12-08T06:45:46+00:00",
 "count": 300,
 "items": [
 {
@@ -37,6 +37,12 @@
 "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPa05PT3hBQnJjU2hIWmFEVWctZTVERGVCRlZ1WU1BeVZMbllES19pOUNCeTlvckRVeXZFN0lzc3YwdXEyQldGQWJITk5VSEVpR2hoVGVGRDhWcHhmQ0ljaDk5TjBSSnZlcjJzb2tFVTJIUjlmRWJVcy0wYVNRd0o5dzg1Yk9lMkxIUWNlNVUyNVZoMlo3RGhEeHpGUzFKSjlFMjhLN01abS1RUmlVYWV4UtIBqAFBVV95cUxQVWFXSjFzbFZ5LTJYUUJ6azhjU2NZemFSWVBlSzIyY2ptU1NTZHpGME5HdThMY1c3SnVrVGlmUVppdVpPbDB1NnJOaVd0ZHJDUS1GUzhIajJqVVFnUEpVQzYyVFhrVVlQMFdzeFZ6X2gyTmNBS0t4RnlGLVZtOGNoNUQ3TmdybXlUNGRxTThPVXF2RElUWEJiU05EempvR0h6R3c2UUtYTzY?oc=5",
 "source": "Kontan",
 "ts": 1796709070
+},
+{
+"title": "Asing serok saham-saham ini saat IHSG naik 0,23% di sesi I",
+"link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPWFVrVWZUNjdpb0dZVHY1U3l4aUNudFJlR2llMHJZYnZweFVYSHR4Rnpid2JfbjRqM2NxVWVTbTF5bE1sRmdhU29FWHlJM1I1MmlUZXNjU25HRDEtV3FUOWlmZ1RwWUl4TUlTV1ZIRkV0NE9PcGFpN0ZlY1QxVXhNNnJxT2RsTzlETUhYa1FfTUNLWU5mNmtBNE5LSUozNjQtUlZz?oc=5",
+"source": "IDN Financials",
+"ts": 1796709000
 },
 {
 "title": "Ambisi Danantara dan Peluang Baru Emiten BUMN Raup Berkah Investasi Global",
@@ -457,6 +463,12 @@
 "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPV0FIZTJ5X2xKSUlCVlJHU09fbEdpeTdkMGxQV2FibS1paUhzMjdLTkFEMUNFdTBaR3BZZU85Tll5VnNwNUZaWnNWOGdhZXNrWHpOZVUzbFh4cHFCUWV5cUtRdEFqNDRkSXVHTUpiRTBLZnBBdDJ1UjdLVlI2YjBiQlN0YWRRMUszOV9zdDQzNGpWZmRmSWx1ZTNNS2VUQQ?oc=5",
 "source": "Kontan",
 "ts": 1796691502
+},
+{
+"title": "Kemenkeu Bayar Subsidi dan Kompensasi Energi Tiap Bulan, Ini Skemanya",
+"link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPbERNOUxuTklIaXIxRFFwcEZrckJsalFzVFNNcnRFV2cyZnFRWkYyWnJxZVNwZ0loT2g3VENBa1MtVU1CelZhcUVMM3lQeWZNcWJkVUV1Z1ZlYWh5blZKTGN2aUlLYWhoYUExc0NRN3F4WklIdlE1bTVOdUd4anYxR2phY28tQVc2eW5nV0tTTW9sRG5BZFVSbmNpcVdrTVR4T0JDU3E4bFNFN29GT0tPWmd2U1hyRDlQWGhhMVBEdmoxdF9KdnFZcmhn0gHPAUFVX3lxTE5GbUV5akxPSDAyakVESm1uYVBibHBkQVB2WWNPeFA4RmJ6QjRnVENDZHp1TTBoaWxjQjRIakV5ZEZJVmk5V3hrQXN0TnREWGJ5c2NaaGNpaG5aa2s1UExoUy1qT2pnVS05TlpPMXJsVjBUR3JFY0pBMEYxb2ZtNUxwRTZkbmxGdUlFZWhCaHhsMUxVZk9Jc3JJLXBlWG45UHByTHZaaVgyRHJkblRNcTU3eWc1cVRhWHZweEtaRnVURG1zcGN5Rnk5Y1cwWS13Yw?oc=5",
+"source": "CNBC Indonesia",
+"ts": 1796691303
 },
 {
 "title": "RUU Pemilu Harus Bisa Menjerat Pidana Penyandang Dana Politik Uang",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNMjdoc0xoSHVYdkZhd05yNUtxa0NFek1mb0xBM0dLMTNQTF95TVVlQzVnaVBZeDZGa2gxcW16Z0dpUDVKZHA2WjJpWGd4Q3VVU19OQ0xrWUJaTmpYMHZGNGdjUTR1SlhURmJ5Vzc5THg4QnRBWHNlRUxtWW16OWlVNWI0OVhEcjI1Ulpta0VyQmE2bGVtVHkzQlprUkNRbTIwRFctXzZ4NXFSendzMDVZSTR5eEk4WkZBWnJ6MmVmbzgxUdIBnwFBVV95cUxQWnlZbTlrR3BLbm5qaE85VEVyR2lCdlZTYnhYLW55aVJ1eEZyMjdSLUpRVm9OWjBDTWp4dHdJbVVCOGVpUmdBVU5CakJjX0FJU3JrQzduRWM2a2NrVmJHM01mNVA4cFNEVkNuTXRMZDgtNllUYmQ3LU1POE51ajN0anQyTzV5V3praVlERnRvU2VMYmJ2OFhJRGlSVmF1UFE?oc=5",
 "source": "Kontan",
 "ts": 1796629028
-},
-{
-"title": "BSI Salurkan KUR Syariah Rp 10,41 Triliun hingga September 2026, Tumbuh 17,8%",
-"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPdlpTTWV6b0o1WmdnTTZteWtaWUtndWttSVIyajBYR2szQ1VhZWI4dEQwU0pXV1FPRXhKZ3NEWGhRM3k0cGlHemFDeUp3M2VEcmR0SFRJLU9Ba3Q3Y2p1ZkxhMzFlcEpScWFJQVJxNVJlUXJQSXNvd2pjZURQYy1JbmtoZmN6VnBXQkZ5d3F2bTQ0QW5ZWFczNUNPOTkzcVFFZEZYbHloWHN6TVVY0gGmAUFVX3lxTFAzTXo3XzJBWm81emYwbDNtM3dMSUlYMFp0WWw0dFFNRVZzRDMyTUQ4TS1TdHhDVWZYQkZUSWxMY1VIRVQ4WmhOX1VsQ0ZfeTFDQzNNNHotdmhtd1JFTXRMQl9jbDQwVGRoNG16d0ZPVFpwOER5bEg2RHZ6eURDV0RHNF93OUtNVUlodlFIclJMOFpDSERTZFVXdlB5QnlrSTloQWtGS1E?oc=5",
-"source": "Kontan",
-"ts": 1796628426
-},
-{
-"title": "Historia Bisnis: Ketika PTBA Bidik 4 Perusahaan Batu Bara Grup Salim",
-"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPbjFINGI4UGZFVG5Lcmxack9IOXcxOGlKd3EteVdRN3VnVEZ0b1pFOEdjRkFTd01QNElxU0t3TEFBVEM4eV9KbjdZWnFGekNycXlkUlZsazU0cUo3MDV6ZElJd1gySzgxeXlXaFBYaTJqbzVac3d3czdnR2FfaUxyeERiVGYyYXNWU2hEVFRiazhKZ0tFMFRLSmFrQW5EMGRhZWlZa05TekY0V0xhMnN4bHlQbkphUHdnZ2tWMQ?oc=5",
-"source": "Bisnis.com",
-"ts": 1796628060
 }
 ]
 }
