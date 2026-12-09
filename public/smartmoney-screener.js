@@ -1644,7 +1644,9 @@
     return o;
   }
   function secBroker(m, code) {
-    var o = { t: 'Broker summary', ico: 'users', acts: [['open', 'Buka Broker Activity']] };
+    // Tombol ke Broker Activity hanya bila sub-menu itu tidak disembunyikan admin (flag smartmoney_broker / smartmoney_menu).
+    var smm = window.__ES_SMM, bkOn = window.__ES_IS_ADMIN === true || !(smm && (smm.broker === false || smm.menu === false));
+    var o = { t: 'Broker summary', ico: 'users', acts: bkOn ? [['open', 'Buka Broker Activity']] : [] };
     if (!m.realBroker) { o.v = V_('d', U.brokerReady ? 'Belum ada data' : 'Memuat…'); o.lines = U.brokerReady ? ['<p class="sx-why">Data broker untuk saham ini belum tersedia.</p>'] : []; return o; }
     var n = U.n, a = n - 5, rg = regime(m, n - 1);
     var nets = m.brokers.map(function (b) { var t = 0; for (var d = a; d < n; d++) t += b.nv[d]; return { b: b, net: t }; });

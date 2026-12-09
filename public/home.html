@@ -625,8 +625,19 @@ body.hub-lock{overflow:hidden}
       known: true, admin: admin,
       scope: admin ? 'full' : (sub && sub.active ? (sub.scope || 'full') : 'none'),
       smmAllowed: admin || !!smm.allowed,
-      smmFull: admin || !!smm.full
+      smmFull: admin || !!smm.full,
+      // Saklar admin: menu Smart Money / Broker Activity disembunyikan dari user (admin tetap melihat).
+      smmMenu: admin || smm.menu !== false,
+      smmBroker: admin || (smm.menu !== false && smm.broker !== false)
     };
+  }
+  // Menu / sub-menu yang disembunyikan admin (beda dengan terkunci: tidak tampil sama sekali).
+  function isHidden(key) {
+    if (!ACCESS.known) return false;
+    if (key === 'smartmoney') return !ACCESS.smmMenu;
+    if (key === 'smartmoney/Broker Activity') return !ACCESS.smmBroker;
+    if (/^smartmoney\/(Insider|Insider Activity|Kepemilikan)$/.test(key)) return !ACCESS.smmMenu;
+    return false;
   }
   function isLocked(key) {
     if (!ACCESS.known || ACCESS.admin) return false;
@@ -682,7 +693,7 @@ body.hub-lock{overflow:hidden}
 
   // ───────────── Akses cepat ─────────────
   function renderQuick() {
-    $('quick').innerHTML = MENU.map(function (m, i) {
+    $('quick').innerHTML = MENU.filter(function (m) { return !isHidden(m.go); }).map(function (m, i) {
       var lk = isLocked(m.lk);
       return '<a class="it' + (i === 0 ? ' on' : '') + (lk ? ' lock' : '') + '" href="' + esc(href(m.go)) + '"' + (lk ? ' title="Perlu upgrade paket"' : '') + '>' +
         '<div class="ic" aria-hidden="true">' + m.ico + (lk ? '<span class="lk">🔒</span>' : '') + '</div>' +
@@ -1177,8 +1188,8 @@ body.hub-lock{overflow:hidden}
     var drop = $('drop');
     if (!q) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
     var res = [];
-    MENU.concat(SEARCH_EXTRA).forEach(function (m) { if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ c: m.ico, t: m.label, tag: 'Menu', url: href(m.go) }); });
-    SUBS.forEach(function (s) { if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ c: '↳', t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
+    MENU.concat(SEARCH_EXTRA).forEach(function (m) { if (isHidden(m.go)) return; if (m.label.toLowerCase().indexOf(q) >= 0) res.push({ c: m.ico, t: m.label, tag: 'Menu', url: href(m.go) }); });
+    SUBS.forEach(function (s) { if (isHidden(s[1])) return; if (s[0].toLowerCase().indexOf(q) >= 0) res.push({ c: '↳', t: s[0], tag: 'Sub-menu', url: href(s[1]) }); });
     var code = [], name = [];
     for (var i = 0; i < stocks.length && code.length + name.length < 40; i++) {
       var s = stocks[i], c = s.code.toLowerCase(), n = (s.name || '').toLowerCase();
@@ -1227,6 +1238,7 @@ body.hub-lock{overflow:hidden}
     var html = '<div class="acct-nav-title">Menu</div>' +
       '<div class="acct-nav-group is-active" data-home="1"><button type="button" class="acct-nav-page" data-home-go="1"><span class="acct-nav-ico" aria-hidden="true">🏠</span>Home</button></div>';
     NAV.forEach(function (g) {
+      if (isHidden(g.key)) return;
       var lock = ' <span class="acct-lock" data-lock="' + g.lk + '"' + (isLocked(g.lk) ? '' : ' hidden') + '>🔒</span>';
       if (!g.subs) {
         html += '<div class="acct-nav-group" data-page="' + esc(g.key) + '"><a class="acct-nav-page" href="' + esc(href(g.go)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a></div>';
@@ -1237,7 +1249,7 @@ body.hub-lock{overflow:hidden}
         '<a class="acct-nav-page" href="' + esc(href(g.key)) + '"><span class="acct-nav-ico" aria-hidden="true">' + g.ico + '</span>' + esc(g.label) + lock + '</a>' +
         '<button type="button" class="acct-nav-tgl" data-tgl="' + esc(g.key) + '" aria-expanded="' + open + '" aria-label="Tampilkan/sembunyikan sub-menu ' + esc(g.label) + '" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button>' +
         '</div><div class="acct-nav-subs">' +
-        g.subs.map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
+        g.subs.filter(function (l) { return !isHidden(g.key + '/' + l); }).map(function (l) { return '<a class="acct-nav-sub" href="' + esc(href(g.key + '/' + l)) + '">' + esc(l) + '</a>'; }).join('') +
         '</div></div>';
     });
     $('acctNav').innerHTML = html;
@@ -1331,6 +1343,8 @@ body.hub-lock{overflow:hidden}
     }
     // Gembok pada Screener / StockPro bila akses penuh Smart Money belum ada (sama dengan terminal)
     computeAccess(p);
+    renderNav();   // menu yang disembunyikan admin ikut hilang
+    var bnSmm = document.querySelector('.bottom-nav a[href="/dashboard#go=smartmoney"]'); if (bnSmm) bnSmm.hidden = isHidden('smartmoney');
     document.querySelectorAll('#acctNav [data-lock]').forEach(function (el) { el.hidden = !isLocked(el.getAttribute('data-lock')); });
     renderQuick();
     renderNotif();
@@ -1517,7 +1531,8 @@ body.hub-lock{overflow:hidden}
   // memenuhi semua slot dan consensus/insider (hanya tanggal) tidak pernah tampil.
   function notifItems() {
     var cut = notifCutoff(), out = [];
-    [NOTIF.tracker, NOTIF.consensus, NOTIF.val, NOTIF.insider].forEach(function (list) {
+    // Notifikasi insider ikut disembunyikan bila menu Smart Money dimatikan admin.
+    [NOTIF.tracker, NOTIF.consensus, NOTIF.val, isHidden('smartmoney') ? [] : NOTIF.insider].forEach(function (list) {
       out = out.concat((list || [])
         .filter(function (n) { return isFinite(n.ts) && n.ts >= cut; })
         .sort(function (a, b) { return b.ts - a.ts; })
