@@ -233,10 +233,13 @@ async function guardProtected(request, env, ctx, path) {
 //   full                 → Screener & StockPro (hanya admin / langganan scope 'full')
 //   limit7               → akun tanpa langganan hanya bisa memilih 7 hari terakhir di Broker Activity
 //                          (flag smartmoney_free_7d). Dibatasi di tampilan; Kalender flow tidak dibatasi.
+//   menu                 → menu Smart Money tampil (flag smartmoney_menu). Admin selalu true.
+//   broker               → sub-menu Broker Activity tampil (flag smartmoney_broker). Admin selalu true.
+//                          Hanya disembunyikan di tampilan; data broker tetap dipakai Screener/StockPro.
 async function smartMoneyAccess(env, session) {
-  if (!session) return { allowed: false, full: false, admin: false, limit7: false };
-  if (adminList(env).includes((session.email || '').toLowerCase())) return { allowed: true, full: true, admin: true, limit7: false };
-  let flags = { smartmoney_all: true, smartmoney_free_7d: true };
+  if (!session) return { allowed: false, full: false, admin: false, limit7: false, broker: false, menu: false };
+  if (adminList(env).includes((session.email || '').toLowerCase())) return { allowed: true, full: true, admin: true, limit7: false, broker: true, menu: true };
+  let flags = { smartmoney_all: true, smartmoney_free_7d: true, smartmoney_broker: true, smartmoney_menu: true };
   try { flags = await getFeatureFlags(env); } catch { /* default */ }
   let sub = null;
   try { sub = await getActiveSubscription(env, session.uid); } catch { sub = null; }
@@ -245,6 +248,8 @@ async function smartMoneyAccess(env, session) {
     full: !!(sub && sub.scope !== 'tracker'),
     admin: false,
     limit7: !sub && flags.smartmoney_free_7d !== false,
+    broker: flags.smartmoney_broker !== false,
+    menu: flags.smartmoney_menu !== false,
   };
 }
 
@@ -313,7 +318,7 @@ async function handleApi(request, env, url, ctx) {
       whatsapp_missing: whatsappMissing,  // true → pop up Ketentuan minta nomor WA
       guide_seen: guideSeen,    // panduan tur sudah dilihat (per email/akun)
       pwa,                       // { should_prompt, is_installed } — per email/akun
-      smartmoney: await smartMoneyAccess(env, session),   // { allowed, full, admin, limit7 }
+      smartmoney: await smartMoneyAccess(env, session),   // { allowed, full, admin, limit7, broker, menu }
     });
   }
 

@@ -2657,6 +2657,7 @@
   }
   var _bp = null;
   function openBroker(code, fromIso, toIso) {
+    if (!smmBrokerOn()) return;   // Broker Activity disembunyikan admin → profil broker ikut disembunyikan
     code = String(code || '').toUpperCase();
     if (!/^[A-Z0-9]{2}$/.test(code)) return;
     var g = G(), r = activeRange(g).r;
@@ -4540,7 +4541,7 @@
     if (!q) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
     var st = stockList().filter(function (x) { return x.code.indexOf(q) >= 0 || String(x.name || '').toUpperCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return (a.code.indexOf(q) === 0 ? 0 : 1) - (b.code.indexOf(q) === 0 ? 0 : 1); }).slice(0, 12);
-    var bks = q.length >= 2 ? brokerList().filter(function (b) { return b.code === q || (q.length >= 3 && String(b.name).toUpperCase().indexOf(q) >= 0); }).slice(0, 4) : [];
+    var bks = q.length >= 2 && smmBrokerOn() ? brokerList().filter(function (b) { return b.code === q || (q.length >= 3 && String(b.name).toUpperCase().indexOf(q) >= 0); }).slice(0, 4) : [];
     var N = normName(q), ppl = q.length >= 3 ? knownNames().filter(function (n) { return n.indexOf(N) >= 0; }).slice(0, 4) : [];
     var html = st.map(function (x) {
       return '<div class="search-item" role="option" data-sk="s" data-v="' + esc(x.code) + '"><span class="code">' + esc(x.code) + '</span><span class="sname">' + esc(x.name || '') + '</span><span class="sector">' + esc(x.sector || '') + '</span></div>';
@@ -4561,7 +4562,7 @@
     if (!q) return;
     var head = q.split(' · ')[0].trim(), up = head.toUpperCase();
     var bk = brokerList().filter(function (b) { return b.code === up; })[0];
-    if (/^[A-Z]{2}$/.test(up) && bk) { openBroker(up); return; }
+    if (/^[A-Z]{2}$/.test(up) && bk && smmBrokerOn()) { openBroker(up); return; }
     // kode saham yang dikenal (daftar saham situs + saham pantauan) → langsung buka
     var known = allCodes().slice();
     try { if (typeof DATA !== 'undefined' && DATA && DATA.stock_list) DATA.stock_list.forEach(function (s) { known.push(s.code); }); } catch (_) {}
@@ -4785,6 +4786,22 @@
   // Screener & StockPro hanya untuk admin dan langganan Full (seperti Dashboard).
   function smmFull() { return window.__ES_IS_ADMIN === true || !!(window.__ES_SMM && window.__ES_SMM.full); }
   function smmAllowed() { return window.__ES_IS_ADMIN === true || !!(window.__ES_SMM && window.__ES_SMM.allowed); }
+  // Saklar admin "Tampilkan Menu Smart Money" / "Tampilkan Broker Activity" (flag smartmoney_menu / smartmoney_broker).
+  // Admin selalu melihat semuanya. Screener & StockPro tidak terdampak.
+  function smmMenuOn() { return window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.menu === false); }
+  function smmBrokerOn() { return smmMenuOn() && (window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.broker === false)); }
+  // Sub-halaman (selain Screener) yang boleh tampil, urut sesuai tab.
+  function smmSubs() {
+    if (!smmMenuOn()) return [];
+    return ['broker', 'insider', 'activity', 'holder'].filter(function (v) { return v !== 'broker' || smmBrokerOn(); });
+  }
+  // Sembunyikan tab sub-halaman yang dimatikan admin (dipanggil setelah skeleton dibangun).
+  function applySubVisibility() {
+    if (!root) return;
+    var vis = smmSubs();
+    root.querySelectorAll('.smm-subtabs button[data-v]').forEach(function (b) { b.hidden = vis.indexOf(b.getAttribute('data-v')) < 0; });
+    var tabs = root.querySelector('.smm-subtabs'); if (tabs) tabs.hidden = !vis.length;
+  }
   // Tampilkan overlay kunci (pratinjau buram + CTA paket) seperti menu Full lain. false = overlay belum tersedia.
   function smmLocked(name) {
     if (typeof window.__showLockedPreview !== 'function') return false;
@@ -4874,6 +4891,8 @@
   }
   function setSub(v, noScroll) {
     if (v !== 'broker' && v !== 'insider' && v !== 'holder' && v !== 'screener' && v !== 'activity') v = 'broker';
+    // Sub-halaman disembunyikan admin → pindah ke sub-halaman pertama yang tampil; bila semua mati, ke Screener.
+    if (v !== 'screener' && smmSubs().indexOf(v) < 0) v = smmSubs()[0] || 'screener';
     if (v === 'screener' && !smmFull()) {
       var pv = window.__smmScrPending; window.__smmScrPending = null;
       if (smmLocked(pv && pv.view === 'stk' ? 'stockpro' : 'screener')) return;
@@ -5164,6 +5183,7 @@
     if (!root) return;
     if (!_built) {
       root.innerHTML = skeleton();
+      applySubVisibility();
       bind();
       defaultChips();
       _built = true;
@@ -5205,7 +5225,7 @@
         if (S.sub === 'broker' && G().hasBroker) renderRadar(); else _dirty.broker = true;
         rebuildSuggest();
       });
-    } else if (!keepSub && S.sub === 'screener') {
+    } else if (!keepSub && S.sub === 'screener' && smmSubs().length) {
       setSub('broker', true);
       syncShared();
     } else {
@@ -5227,8 +5247,9 @@
     var anchor = document.getElementById('page-tracker') || pages[pages.length - 1];
     if (anchor) anchor.parentNode.insertBefore(page, anchor.nextSibling); else document.body.appendChild(page);
 
+    var menuOn = smmMenuOn();   // OFF: nav atas/bawah & grup menu samping tidak dibuat (Screener & StockPro tetap)
     var tabs = document.querySelector('.nav-tabs');
-    if (tabs) {
+    if (tabs && menuOn) {
       var tab = document.createElement('div');
       tab.className = 'nav-tab smm-nav';
       tab.setAttribute('onclick', "showPage('smartmoney');SmartMoney.open()");
@@ -5239,7 +5260,7 @@
       if (tr && tr.parentNode === tabs) tabs.insertBefore(tab, tr.nextSibling); else tabs.appendChild(tab);
     }
     var bn = document.getElementById('bottomNav');
-    if (bn) {
+    if (bn && menuOn) {
       var b = document.createElement('button');
       b.className = 'bottom-nav-item'; b.id = 'bn-smartmoney'; b.type = 'button';
       b.setAttribute('onclick', "showPageMobile('smartmoney',this);SmartMoney.open()");
@@ -5271,7 +5292,9 @@
           window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.pageYOffset - stickyTop() - 70), behavior: 'smooth' });
         }, 80);
       };
-      var subs = [['Broker Activity', 'broker'], ['Insider', 'insider'], ['Insider Activity', 'activity'], ['Kepemilikan', 'holder']];
+      var vis = smmSubs();
+      var subs = [['Broker Activity', 'broker'], ['Insider', 'insider'], ['Insider Activity', 'activity'], ['Kepemilikan', 'holder']]
+        .filter(function (s) { return vis.indexOf(s[1]) >= 0; });
       var grp = document.createElement('div');
       grp.className = 'acct-nav-group open'; grp.setAttribute('data-page', 'smartmoney');
       // Sub-menu tampil bawaan di semua perangkat (bisa ditutup lewat ▾). acct-nav.js membaca status
@@ -5284,8 +5307,7 @@
         '<button type="button" class="acct-nav-tgl" data-tgl="smartmoney" aria-expanded="true" aria-label="Tampilkan/sembunyikan sub-menu Smart Money" title="Tampilkan/sembunyikan sub-menu"><span class="acct-nav-chev" aria-hidden="true"></span></button></div>' +
         '<div class="acct-nav-subs">' +
         subs.map(function (s) { return '<button type="button" class="acct-nav-sub" data-smm-sub="' + s[1] + '" data-smm-go="">' + s[0] + '</button>'; }).join('') + '</div>';
-      an.appendChild(grp);
-      grp.addEventListener('click', go);
+      if (menuOn) { an.appendChild(grp); grp.addEventListener('click', go); }
       var scr = document.createElement('div');
       scr.className = 'acct-nav-group'; scr.setAttribute('data-page', 'smm-screener');
       scr.innerHTML = '<button type="button" class="acct-nav-page" data-smm-sub="screener" data-smm-go=""><span class="acct-nav-ico" aria-hidden="true">🎯</span>Screener' + (smmFull() ? '' : ' 🔒') + '</button>';
@@ -5298,12 +5320,14 @@
       an.appendChild(spro);
       spro.addEventListener('click', go);
     }
-    if (location.hash === '#smartmoney' && typeof window.showPage === 'function') { window.showPage('smartmoney'); open(); }
+    if (location.hash === '#smartmoney' && menuOn && typeof window.showPage === 'function') { window.showPage('smartmoney'); open(); }
   }
 
   // Dipanggil refresh-btn.js setelah browser di-refresh: buka lagi halaman Smart Money
   // beserta sub-tab terakhir (Broker / Insider / Kepemilikan / Screener).
   function restore() {
+    // Menu Smart Money disembunyikan admin: hanya Screener/StockPro yang boleh dipulihkan.
+    if (!smmMenuOn()) { var sv0 = null; try { sv0 = localStorage.getItem('smm_sub'); } catch (_) {} if (sv0 !== 'screener') return; }
     _resume = true;
     try {
       if (typeof window.showPage === 'function') window.showPage('smartmoney');
@@ -5327,6 +5351,7 @@
   // Dipakai acct-nav.js untuk tautan dari Home (#go=smartmoney/<label>). view 'stk' = StockPro.
   // Logika kunci akses sama dengan klik di bilah samping.
   function openSub(sub, view) {
+    if (sub !== 'screener' && smmSubs().indexOf(sub) < 0 && !smmSubs().length) return;   // menu Smart Money disembunyikan admin
     if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
     if (sub === 'screener' && !smmFull()) {
       if (smmLocked(view === 'stk' ? 'stockpro' : 'screener')) return;
