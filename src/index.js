@@ -165,7 +165,7 @@ async function guardProtected(request, env, ctx, path) {
     // Smart Money dibuka untuk semua user login → harga harian (/ohlc.json) ikut dibuka
     // untuk grafiknya. Data lain (data.json, valuasi, dst.) tetap butuh langganan.
     if (!allowed && path === '/ohlc.json') {
-      try { allowed = (await getFeatureFlags(env)).smartmoney_all !== false; } catch { allowed = false; }
+      try { const ff = await getFeatureFlags(env); allowed = ff.smartmoney_all !== false && ff.smartmoney_menu !== false; } catch { allowed = false; }
     }
   }
   if (!allowed) {
@@ -233,7 +233,8 @@ async function guardProtected(request, env, ctx, path) {
 //   full                 → Screener & StockPro (hanya admin / langganan scope 'full')
 //   limit7               → akun tanpa langganan hanya bisa memilih 7 hari terakhir di Broker Activity
 //                          (flag smartmoney_free_7d). Dibatasi di tampilan; Kalender flow tidak dibatasi.
-//   menu                 → menu Smart Money tampil (flag smartmoney_menu). Admin selalu true.
+//   menu                 → Smart Money aktif untuk user (flag smartmoney_menu). OFF: semua menu (termasuk Screener &
+//                          StockPro) disembunyikan dan /api/smartmoney/* menolak non-admin (403). Admin selalu true.
 //   broker               → sub-menu Broker Activity tampil (flag smartmoney_broker). Admin selalu true.
 //                          Hanya disembunyikan di tampilan; data broker tetap dipakai Screener/StockPro.
 async function smartMoneyAccess(env, session) {
@@ -361,6 +362,9 @@ async function handleApi(request, env, url, ctx) {
     if (!session) return json({ error: 'Belum login' }, 401);
     const acc = await smartMoneyAccess(env, session);
     if (!acc.allowed) return json({ error: 'Smart Money hanya untuk pelanggan aktif.', upgrade_required: true }, 402);
+    // Saklar admin "Tampilkan Menu Smart Money" OFF → seluruh data Smart Money (termasuk Screener,
+    // StockPro, notifikasi insider) tidak dikirim ke user. Admin tetap bisa.
+    if (!acc.admin && acc.menu === false) return json({ error: 'Smart Money sedang dinonaktifkan.', hidden: true }, 403);
     if (!acc.admin) {
       const limitPerMin = parseInt(env.RATE_LIMIT_PER_MIN || '120', 10) || 120;
       const rl = await rateLimit(env, { identity: session.uid, limit: limitPerMin });
