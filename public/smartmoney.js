@@ -4787,7 +4787,8 @@
   function smmFull() { return window.__ES_IS_ADMIN === true || !!(window.__ES_SMM && window.__ES_SMM.full); }
   function smmAllowed() { return window.__ES_IS_ADMIN === true || !!(window.__ES_SMM && window.__ES_SMM.allowed); }
   // Saklar admin "Tampilkan Menu Smart Money" / "Tampilkan Broker Activity" (flag smartmoney_menu / smartmoney_broker).
-  // Admin selalu melihat semuanya. Screener & StockPro tidak terdampak.
+  // Admin selalu melihat semuanya. Menu OFF → Smart Money, Screener & StockPro tidak dipasang (inject()).
+  // Broker OFF → hanya Broker Activity yang hilang; Screener & StockPro tetap.
   function smmMenuOn() { return window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.menu === false); }
   function smmBrokerOn() { return smmMenuOn() && (window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.broker === false)); }
   // Sub-halaman (selain Screener) yang boleh tampil, urut sesuai tab.
@@ -5178,6 +5179,7 @@
   // Tanpa itu (nav atas / bawah): bila sedang di Screener, kembali ke Broker Activity.
   var _resume = false;
   function open(keepSub) {
+    if (!smmMenuOn()) return;
     if (!smmAllowed()) { smmLocked('smartmoney'); return; }   // tanpa akses: overlay kunci, data tidak dimuat
     root = document.getElementById('page-smartmoney');
     if (!root) return;
@@ -5238,6 +5240,7 @@
   // ─────────── Injeksi (admin + user yang diizinkan switch Smart Money) ───────────
   function inject() {
     if (document.getElementById('page-smartmoney')) return;
+    if (!smmMenuOn()) return;   // saklar admin OFF: Smart Money, Screener & StockPro tidak dipasang sama sekali
     var st = document.createElement('style'); st.id = 'smmStyle'; st.textContent = CSS; document.head.appendChild(st);
 
     var pages = document.querySelectorAll('.page');
@@ -5326,8 +5329,7 @@
   // Dipanggil refresh-btn.js setelah browser di-refresh: buka lagi halaman Smart Money
   // beserta sub-tab terakhir (Broker / Insider / Kepemilikan / Screener).
   function restore() {
-    // Menu Smart Money disembunyikan admin: hanya Screener/StockPro yang boleh dipulihkan.
-    if (!smmMenuOn()) { var sv0 = null; try { sv0 = localStorage.getItem('smm_sub'); } catch (_) {} if (sv0 !== 'screener') return; }
+    if (!smmMenuOn()) return;   // Smart Money dimatikan admin
     _resume = true;
     try {
       if (typeof window.showPage === 'function') window.showPage('smartmoney');
@@ -5338,6 +5340,7 @@
   // Buka Screener › Screening (dulu sub-menu Pasar Live). Dipakai acct-nav.js (tautan Home)
   // dan plSetView('screening') di index.html. Kunci akses sama dengan menu Screener.
   function openScreening() {
+    if (!smmMenuOn()) return;
     if (!smmAllowed()) { smmLocked('smartmoney'); return; }
     if (!smmFull()) { if (smmLocked('screener')) return; }
     if (typeof window.showPage === 'function') window.showPage('smartmoney');
@@ -5351,7 +5354,7 @@
   // Dipakai acct-nav.js untuk tautan dari Home (#go=smartmoney/<label>). view 'stk' = StockPro.
   // Logika kunci akses sama dengan klik di bilah samping.
   function openSub(sub, view) {
-    if (sub !== 'screener' && smmSubs().indexOf(sub) < 0 && !smmSubs().length) return;   // menu Smart Money disembunyikan admin
+    if (!smmMenuOn()) return;   // Smart Money dimatikan admin
     if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
     if (sub === 'screener' && !smmFull()) {
       if (smmLocked(view === 'stk' ? 'stockpro' : 'screener')) return;

@@ -634,9 +634,9 @@ body.hub-lock{overflow:hidden}
   // Menu / sub-menu yang disembunyikan admin (beda dengan terkunci: tidak tampil sama sekali).
   function isHidden(key) {
     if (!ACCESS.known) return false;
-    if (key === 'smartmoney') return !ACCESS.smmMenu;
+    // Menu Smart Money OFF: semua yang ada di halaman Smart Money ikut hilang (Screener, StockPro, Screening).
+    if (!ACCESS.smmMenu && (/^smartmoney(\/|$)/.test(key) || key === 'screener' || key === 'stockpro' || key === 'screening')) return true;
     if (key === 'smartmoney/Broker Activity') return !ACCESS.smmBroker;
-    if (/^smartmoney\/(Insider|Insider Activity|Kepemilikan)$/.test(key)) return !ACCESS.smmMenu;
     return false;
   }
   function isLocked(key) {
