@@ -3,7 +3,8 @@
 //
 // Pencatatan: public/track.js mengirim POST /api/track
 //   t='view' → 1 baris di `visits` (halaman dibuka) + perbarui `presence`
-//   t='ping' → hanya perbarui `presence` (tiap 60 dtk saat tab terlihat)
+//   t='ping' → hanya perbarui `presence` (tiap 30 dtk saat tab terlihat)
+//   t='menu' → 1 baris di `menu_views` (pindah menu/sub-menu di dashboard) + perbarui `presence`
 // Worker menambahkan lokasi dari Cloudflare (request.cf: kota, provinsi, negara, ISP),
 // perangkat dari User-Agent, dan email bila pengunjung login.
 // TIDAK menyimpan alamat IP. Data > RETENTION_DAYS hari dihapus otomatis.
@@ -12,14 +13,17 @@
 //        GET /api/admin/analytics/online      → siapa yang sedang online
 //        GET /api/admin/analytics/contact?uid → nomor WhatsApp (dibuka saat tombol diklik)
 //        GET /api/admin/analytics/export?days → CSV kunjungan mentah
+//        GET /api/admin/analytics/series?dim&key&days → grafik histori 1 item (sumber, kota, menu, dst.)
 // ─────────────────────────────────────────────────────────────────────────
 import { json, badRequest } from './util.js';
 import { getSession } from './session.js';
 
-const ONLINE_SEC = 180;           // dianggap online bila aktif ≤ 3 menit terakhir
+const ONLINE_SEC = 90;            // online = aktif ≤ 90 dtk terakhir (ping tiap 30 dtk, toleransi 1 ping hilang)
 const RETENTION_DAYS = 180;
 const MAX_BODY = 4096;
 const WIB = "'+7 hours'";
+// Menu induk dari "Menu › Sub-menu" (sub-menu tetap tersimpan lengkap di menu_views.menu).
+const PARENT = "(CASE WHEN instr(menu, ' › ') > 0 THEN substr(menu, 1, instr(menu, ' › ') - 1) ELSE menu END)";
 
 let tablesReady = false;
 async function ensureTables(env) {
@@ -38,7 +42,12 @@ async function ensureTables(env) {
       vid TEXT PRIMARY KEY, last_seen INTEGER NOT NULL, first_seen INTEGER NOT NULL,
       uid TEXT, email TEXT, is_admin INTEGER NOT NULL DEFAULT 0, path TEXT, source TEXT,
       city TEXT, region TEXT, country TEXT, device TEXT, os TEXT, browser TEXT)`),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_presence_seen ON presence(last_seen)'),
+    // Tanpa indeks last_seen: tabel kecil, dan tiap ping jadi 1 baris tulis saja (hemat kuota D1).
+    env.DB.prepare('DROP INDEX IF EXISTS idx_presence_seen'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS menu_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, vid TEXT NOT NULL, sid TEXT NOT NULL,
+      uid TEXT, email TEXT, is_admin INTEGER NOT NULL DEFAULT 0, menu TEXT NOT NULL, page TEXT, source TEXT, device TEXT, city TEXT)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_menu_ts ON menu_views(ts)'),
   ]);
   tablesReady = true;
 }
@@ -141,7 +150,9 @@ export async function handleTrack(request, env, ctx) {
   } catch { return badRequest('Body tidak valid'); }
   const vid = clip(b.vid, 40), sid = clip(b.sid, 40);
   if (!vid || !sid || !/^[a-z0-9]{8,40}$/i.test(vid) || !/^[a-z0-9]{8,40}$/i.test(sid)) return badRequest('ID tidak valid');
-  const t = b.t === 'ping' ? 'ping' : 'view';
+  const t = b.t === 'ping' ? 'ping' : b.t === 'menu' ? 'menu' : 'view';
+  const menu = clip(b.menu, 80);
+  if (t === 'menu' && !menu) return badRequest('Menu kosong');
 
   const work = (async () => {
     await ensureTables(env);
@@ -153,6 +164,7 @@ export async function handleTrack(request, env, ctx) {
     const city = clip(cf.city, 80), region = clip(cf.region, 80), country = clip(cf.country, 4);
     const { device, os, browser } = parseUA(ua);
     const path = clip(b.path, 160) || '/';
+    const where = menu ? (path + ' › ' + menu).slice(0, 200) : path;   // posisi terkini utk daftar online
     // Sumber ditentukan di klien sekali per sesi (halaman pertama); halaman berikutnya memakai nilai yg sama.
     const src = classifySource({
       utm_source: b.us, utm_medium: b.um, gclid: b.gclid, fbclid: b.fbclid, ttclid: b.ttclid,
@@ -168,6 +180,11 @@ export async function handleTrack(request, env, ctx) {
         src.source, src.medium, clip(b.uc, 80), clip(src.host, 80),
         country, region, city, clip(cf.asOrganization, 80), device, os, browser, b.pwa ? 1 : 0));
     }
+    if (menu && (t === 'menu' || t === 'view')) {
+      stmts.push(env.DB.prepare(
+        'INSERT INTO menu_views (ts, vid, sid, uid, email, is_admin, menu, page, source, device, city) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+      ).bind(ts, vid, sid, uid, email, admin, menu, path, src.source, device, city));
+    }
     stmts.push(env.DB.prepare(
       `INSERT INTO presence (vid, last_seen, first_seen, uid, email, is_admin, path, source, city, region, country, device, os, browser)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -176,13 +193,14 @@ export async function handleTrack(request, env, ctx) {
          source=CASE WHEN ? = 1 THEN excluded.source ELSE presence.source END,
          city=excluded.city, region=excluded.region, country=excluded.country,
          device=excluded.device, os=excluded.os, browser=excluded.browser`
-    ).bind(vid, ts, ts, uid, email, admin, path, src.source, city, region, country, device, os, browser, b.landing ? 1 : 0));
+    ).bind(vid, ts, ts, uid, email, admin, where, src.source, city, region, country, device, os, browser, b.landing ? 1 : 0));
     await env.DB.batch(stmts);
     // Pembersihan berkala (±1% request): data lama & presence basi.
     if (Math.random() < 0.01) {
       await env.DB.batch([
         env.DB.prepare('DELETE FROM visits WHERE ts < ?').bind(ts - RETENTION_DAYS * 86400),
         env.DB.prepare('DELETE FROM presence WHERE last_seen < ?').bind(ts - 30 * 86400),
+        env.DB.prepare('DELETE FROM menu_views WHERE ts < ?').bind(ts - RETENTION_DAYS * 86400),
       ]);
     }
   })().catch((e) => console.warn('[track]', e && e.message));
@@ -248,9 +266,29 @@ export async function handleAnalyticsAdmin(request, env, url) {
     } });
   }
 
+  // Grafik histori 1 item. dim → kolom (whitelist, aman dari injeksi). key '' = nilai kosong.
+  if (p === '/series') {
+    const DIMS = { source: 'source', medium: 'medium', campaign: 'campaign', ref: 'ref_host', city: 'city', region: 'region',
+      country: 'country', isp: 'isp', path: 'path', landing: 'path', device: 'device', os: 'os', browser: 'browser', menu: 'menu', user: 'uid', all: null };
+    const dim = String(url.searchParams.get('dim') || 'all');
+    if (!(dim in DIMS)) return badRequest('dim tidak valid');
+    const key = String(url.searchParams.get('key') ?? '').slice(0, 200);
+    const table = dim === 'menu' ? 'menu_views' : 'visits';
+    const col = dim === 'menu' ? PARENT : DIMS[dim];
+    let cond = `ts >= ?${adminCond}`; const args = [from];
+    if (col) { if (key === '') cond += ` AND ${col} IS NULL`; else { cond += ` AND ${col} = ?`; args.push(key); } }
+    if (dim === 'landing') cond += ' AND landing = 1';
+    const bucket = days === 1 ? `CAST(strftime('%H',ts,'unixepoch',${WIB}) AS INTEGER)` : `date(ts,'unixepoch',${WIB})`;
+    const r = await env.DB.prepare(
+      `SELECT ${bucket} b, COUNT(DISTINCT vid) v, COUNT(*) pv, COUNT(DISTINCT sid) s, COUNT(DISTINCT uid) u FROM ${table} WHERE ${cond} GROUP BY b ORDER BY b`
+    ).bind(...args).all();
+    return json({ ok: true, dim, key, days, from, hourly: days === 1, series: rows(r) }, 200, { 'Cache-Control': 'no-store' });
+  }
+
   if (p !== '' && p !== '/') return json({ error: 'Not found' }, 404);
 
-  const q = (sql) => env.DB.prepare(sql).bind(from);
+  const B = days === 1 ? `CAST(strftime('%H',ts,'unixepoch',${WIB}) AS INTEGER)` : `date(ts,'unixepoch',${WIB})`;
+  const q = (sql) => env.DB.prepare(sql.replace('${B}', B)).bind(from);
   const res = await env.DB.batch([
     q(`SELECT COUNT(*) pv, COUNT(DISTINCT vid) visitors, COUNT(DISTINCT sid) sessions, COUNT(DISTINCT uid) users,
         COUNT(DISTINCT CASE WHEN is_new = 1 THEN vid END) new_visitors FROM visits WHERE ${W}`),
@@ -269,9 +307,10 @@ export async function handleAnalyticsAdmin(request, env, url) {
     q(`SELECT campaign, MAX(source) source, COUNT(DISTINCT vid) v, COUNT(DISTINCT sid) s, COUNT(DISTINCT uid) u
         FROM visits WHERE ${W} AND campaign IS NOT NULL GROUP BY campaign ORDER BY v DESC LIMIT 30`),
     q(`SELECT ref_host, COUNT(DISTINCT vid) v FROM visits WHERE ${W} AND ref_host IS NOT NULL GROUP BY ref_host ORDER BY v DESC LIMIT 30`),
-    q(`SELECT date(ts,'unixepoch',${WIB}) d, COUNT(DISTINCT vid) v, COUNT(DISTINCT sid) s, COUNT(*) pv, COUNT(DISTINCT uid) u
-        FROM visits WHERE ${W} GROUP BY d ORDER BY d`),
-    q(`SELECT CAST(strftime('%H',ts,'unixepoch',${WIB}) AS INTEGER) h, COUNT(DISTINCT vid) v, COUNT(*) pv
+    q(`SELECT date(ts,'unixepoch',${WIB}) d, COUNT(DISTINCT vid) v, COUNT(DISTINCT sid) s, COUNT(*) pv, COUNT(DISTINCT uid) u,
+        COUNT(DISTINCT CASE WHEN is_new = 1 THEN vid END) n FROM visits WHERE ${W} GROUP BY d ORDER BY d`),
+    q(`SELECT CAST(strftime('%H',ts,'unixepoch',${WIB}) AS INTEGER) h, COUNT(DISTINCT vid) v, COUNT(*) pv,
+        COUNT(DISTINCT sid) s, COUNT(DISTINCT uid) u, COUNT(DISTINCT CASE WHEN is_new = 1 THEN vid END) n
         FROM visits WHERE ${W} GROUP BY h ORDER BY h`),
     q(`SELECT CAST(strftime('%w',ts,'unixepoch',${WIB}) AS INTEGER) w, COUNT(DISTINCT vid) v FROM visits WHERE ${W} GROUP BY w ORDER BY w`),
     q(`SELECT uid, MAX(email) email, COUNT(*) pv, COUNT(DISTINCT sid) s, COUNT(DISTINCT date(ts,'unixepoch',${WIB})) days,
@@ -280,9 +319,23 @@ export async function handleAnalyticsAdmin(request, env, url) {
     q(`SELECT COUNT(*) n, SUM(CASE WHEN c = 1 THEN 1 ELSE 0 END) one FROM (SELECT sid, COUNT(*) c FROM visits WHERE ${W} GROUP BY sid)`),
     q(`SELECT COUNT(DISTINCT vid) v FROM visits WHERE ${W} AND pwa = 1`),
     env.DB.prepare(`SELECT COUNT(*) n FROM presence WHERE last_seen >= ?${adminCond}`).bind(ts - ONLINE_SEC),
+    q(`SELECT ${PARENT} menu, COUNT(*) n, COUNT(DISTINCT vid) v, COUNT(DISTINCT uid) u FROM menu_views WHERE ${W}
+        GROUP BY 1 ORDER BY n DESC LIMIT 40`),
+    // Histori per hari (atau per jam utk "hari ini") untuk 6 menu & 6 sumber teratas → grafik bertumpuk.
+    q(`SELECT ${'${B}'} b, ${PARENT} k, COUNT(*) n FROM menu_views WHERE ${W} AND ${PARENT} IN
+        (SELECT ${PARENT} FROM menu_views WHERE ${W.replace('?', from)} GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 6) GROUP BY b, k`),
+    q(`SELECT ${'${B}'} b, source k, COUNT(DISTINCT vid) n FROM visits WHERE ${W} AND source IN
+        (SELECT source FROM visits WHERE ${W.replace('?', from)} GROUP BY source ORDER BY COUNT(DISTINCT vid) DESC LIMIT 6) GROUP BY b, k`),
+    // Periode sebelumnya dgn panjang sama, sampai jam yang sama (adil utk "hari ini" yg belum selesai).
+    env.DB.prepare(`SELECT COUNT(*) pv, COUNT(DISTINCT vid) visitors, COUNT(DISTINCT sid) sessions, COUNT(DISTINCT uid) users,
+        COUNT(DISTINCT CASE WHEN is_new = 1 THEN vid END) new_visitors FROM visits WHERE ts >= ? AND ts < ?${adminCond}`)
+      .bind(from - days * 86400, ts - days * 86400),
+    env.DB.prepare(`SELECT COUNT(*) n FROM menu_views WHERE ts >= ? AND ts < ?${adminCond}`).bind(from - days * 86400, ts - days * 86400),
+    q(`SELECT COUNT(*) n FROM menu_views WHERE ${W}`),
   ]);
   const [kpi, sources, cities, regions, countries, pages, landings, devices, oses, browsers, isps,
-    campaigns, refs, daily, hourly, weekday, users, bounce, pwa, online] = res.map(rows);
+    campaigns, refs, daily, hourly, weekday, users, bounce, pwa, online, menus, menuSeries, srcSeries, prevKpi, prevMenu, curMenu] = res.map(rows);
+  const pk = prevKpi[0] || {};
   const k = kpi[0] || {};
   const b = bounce[0] || {};
   return json({
@@ -294,8 +347,13 @@ export async function handleAnalyticsAdmin(request, env, url) {
       pages_per_session: k.sessions ? +(k.pv / k.sessions).toFixed(2) : 0,
       bounce_pct: b.n ? +((b.one || 0) * 100 / b.n).toFixed(1) : 0,
       pwa_visitors: (pwa[0] || {}).v || 0,
+      menu_views: (curMenu[0] || {}).n || 0,
+    },
+    prev: {
+      pageviews: pk.pv || 0, visitors: pk.visitors || 0, sessions: pk.sessions || 0, users: pk.users || 0,
+      new_visitors: pk.new_visitors || 0, menu_views: (prevMenu[0] || {}).n || 0,
     },
     sources, cities, regions, countries, pages, landings, devices, oses, browsers, isps, campaigns, refs,
-    daily, hourly, weekday, users,
+    daily, hourly, weekday, users, menus, menu_series: menuSeries, src_series: srcSeries,
   }, 200, { 'Cache-Control': 'no-store' });
 }
