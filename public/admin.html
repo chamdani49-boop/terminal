@@ -195,6 +195,52 @@ tbody tr:hover{background:var(--bg2)}
 .adm-tab:hover{color:var(--text)}
 .adm-tab.active{background:var(--grad,var(--accent));color:#fff}
 .adm-pane[hidden]{display:none}
+.st-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.st-range{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+.st-range button{border:0;background:transparent;color:var(--text2);font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:7px;cursor:pointer}
+.st-range button.on{background:var(--grad,var(--accent));color:#fff}
+.st-chk{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.st-kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.st-kpi .l{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.st-kpi .v{font-size:22px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.st-kpi .s{font-size:11px;color:var(--text2);margin-top:2px}
+.st-kpi.live .v{color:var(--green)}
+.st-card{margin-bottom:14px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-bottom:14px}
+.st-grid .st-card{margin-bottom:0}
+.st-h{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.st-sub{font-size:11.5px;font-weight:500;color:var(--text3)}
+.st-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(5,150,105,.18);animation:stPulse 1.6s infinite}
+@keyframes stPulse{50%{box-shadow:0 0 0 7px rgba(5,150,105,0)}}
+.st-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:5px 0;font-size:12.5px}
+.st-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-row .c{font-variant-numeric:tabular-nums;color:var(--text2);font-size:12px;white-space:nowrap}
+.st-row .bar{grid-column:1/-1;height:6px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.st-row .bar i{display:block;height:100%;background:var(--grad,var(--accent));border-radius:999px}
+.st-empty{font-size:12.5px;color:var(--text3);padding:8px 0}
+.st-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.st-chip{font-size:11.5px;font-weight:700;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--text2)}
+.st-tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+.st-t{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+.st-t th,.st-t td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.st-t th{background:var(--bg2);font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px}
+.st-t tbody tr:last-child td{border-bottom:0}
+.st-t .guest{color:var(--text3)}
+.st-wa{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:7px;font:inherit;font-size:11.5px;font-weight:700;padding:4px 9px;cursor:pointer}
+.st-wa a{color:var(--green);font-weight:800;text-decoration:none}
+.st-chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+.st-chart.sm{height:110px;gap:2px}
+.st-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.st-col i{display:block;width:100%;max-width:28px;background:var(--grad,var(--accent));border-radius:4px 4px 0 0;min-height:2px}
+.st-col span{font-size:9.5px;color:var(--text3);margin-top:4px;white-space:nowrap}
+.st-col:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:11px;white-space:nowrap;z-index:5;color:var(--text);box-shadow:var(--shadow-card)}
+.st-note{font-size:11.5px;color:var(--text3);line-height:1.5;margin:4px 0 10px}
+.st-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.st-form select,.st-form input,.st-link input{font:inherit;font-size:12.5px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);min-width:0}
+.st-link{display:flex;gap:8px}
+.st-link input{flex:1}
+
 /* Penyedia pembayaran (sakelar Mayar / Lynk.id) + antrean pencocokan */
 .pay-switch{display:inline-flex;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin:2px 0 12px}
 .pay-opt{border:0;background:none;color:var(--text2);font-family:inherit;font-size:14px;font-weight:700;padding:10px 24px;border-radius:999px;cursor:pointer;transition:.15s}
@@ -332,10 +378,11 @@ table.ut{min-width:0;table-layout:auto}
   <h1 class="page-title">Dashboard Admin</h1>
   <p class="page-sub">Kelola pengguna &amp; status langganan Economstock Terminal.</p>
 
-  <!-- TAB HALAMAN ADMIN: Kelola (user & keamanan) | Pengaturan (pembayaran s/d banner) -->
+  <!-- TAB HALAMAN ADMIN: Kelola (user & keamanan) | Pengaturan (pembayaran s/d banner) | Pengunjung (statistik trafik) -->
   <nav class="adm-tabs" role="tablist" aria-label="Halaman admin">
     <button type="button" class="adm-tab active" role="tab" id="admTabMain" aria-controls="admPaneMain" aria-selected="true" data-pane="main">👥 Kelola</button>
     <button type="button" class="adm-tab" role="tab" id="admTabSet" aria-controls="admPaneSet" aria-selected="false" data-pane="set">⚙ Pengaturan</button>
+    <button type="button" class="adm-tab" role="tab" id="admTabStat" aria-controls="admPaneStat" aria-selected="false" data-pane="stat">📈 Pengunjung</button>
   </nav>
 
   <div class="adm-pane" id="admPaneMain" role="tabpanel" aria-labelledby="admTabMain">
@@ -705,6 +752,67 @@ table.ut{min-width:0;table-layout:auto}
     </div>
   </section>
 
+  </div>
+  <div class="adm-pane" id="admPaneStat" role="tabpanel" aria-labelledby="admTabStat" hidden>
+    <div class="st-bar">
+      <div class="st-range" role="group" aria-label="Rentang waktu">
+        <button type="button" data-d="1" class="on">Hari ini</button>
+        <button type="button" data-d="7">7 hari</button>
+        <button type="button" data-d="30">30 hari</button>
+        <button type="button" data-d="90">90 hari</button>
+        <button type="button" data-d="180">180 hari</button>
+      </div>
+      <label class="st-chk"><input type="checkbox" id="stAdmin"> Termasuk admin</label>
+      <button type="button" class="bill-toggle" id="stRefresh">↻ Muat ulang</button>
+      <button type="button" class="bill-toggle" id="stCsv">⬇ Unduh CSV</button>
+      <span class="bill-msg" id="stMsg"></span>
+    </div>
+
+    <div class="st-kpis" id="stKpis"></div>
+
+    <section class="bill-card st-card">
+      <div class="st-h"><span class="st-dot"></span> Sedang online <b id="stOnN">0</b> <span class="st-sub" id="stOnSub">aktif ≤ 3 menit terakhir · diperbarui tiap 30 dtk</span></div>
+      <div class="st-chips" id="stOnChips"></div>
+      <div class="st-tw"><table class="st-t" id="stOnT"><thead><tr><th>Pengunjung</th><th>Halaman</th><th>Kota</th><th>Sumber</th><th>Perangkat</th><th>Aktif</th><th>No. WA</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="bill-card st-card">
+      <div class="st-h">Tren harian <span class="st-sub">pengunjung unik · WIB</span></div>
+      <div class="st-chart" id="stDaily"></div>
+    </section>
+
+    <div class="st-grid">
+      <section class="bill-card st-card"><div class="st-h">Sumber trafik <span class="st-sub">dari mana pengunjung datang</span></div><div id="stSrc"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Kota <span class="st-sub">lokasi jaringan</span></div><div id="stCity"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Provinsi</div><div id="stRegion"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Negara</div><div id="stCountry"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Jam ramai <span class="st-sub">WIB · cocok untuk jadwal iklan</span></div><div class="st-chart sm" id="stHour"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Hari ramai</div><div id="stWeek"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Halaman paling dibuka</div><div id="stPages"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Halaman pertama dibuka <span class="st-sub">landing</span></div><div id="stLand"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Perangkat</div><div id="stDev"></div><div class="st-h" style="margin-top:14px">Sistem operasi</div><div id="stOs"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Browser / aplikasi</div><div id="stBr"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Provider internet</div><div id="stIsp"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Situs perujuk <span class="st-sub">domain asli</span></div><div id="stRef"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Kampanye (utm_campaign)</div><div id="stCamp"></div></section>
+      <section class="bill-card st-card">
+        <div class="st-h">Buat link iklan berlabel</div>
+        <p class="st-note">Link biasa dari WhatsApp/Telegram sering tidak membawa info asal (tercatat “Langsung / WA / bookmark”). Pakai link berlabel ini di iklan atau broadcast supaya sumbernya tercatat tepat.</p>
+        <div class="st-form">
+          <select id="stUtmS"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="telegram">Telegram</option><option value="stockbit">Stockbit</option><option value="youtube">YouTube</option><option value="x">X / Twitter</option><option value="google">Google</option><option value="email">Email</option></select>
+          <select id="stUtmM"><option value="sosial">Posting biasa</option><option value="iklan">Iklan berbayar</option><option value="broadcast">Broadcast / grup</option><option value="bio">Link di bio</option><option value="endorse">Endorse / KOL</option></select>
+          <input id="stUtmC" placeholder="Nama kampanye, mis. promo-desember" maxlength="60">
+          <select id="stUtmP"><option value="/login">Halaman login</option><option value="/billing">Halaman paket</option><option value="/home">Home</option><option value="/">Dashboard</option></select>
+        </div>
+        <div class="st-link"><input id="stUtmOut" readonly><button type="button" class="bill-toggle" id="stUtmCopy">Salin</button></div>
+      </section>
+    </div>
+
+    <section class="bill-card st-card">
+      <div class="st-h">User login <span class="st-sub">aktivitas per email di rentang ini</span></div>
+      <div class="st-tw"><table class="st-t" id="stUsers"><thead><tr><th>Email</th><th>Halaman</th><th>Sesi</th><th>Hari aktif</th><th>Terakhir</th><th>Kota</th><th>Sumber</th><th>No. WA</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <p class="st-note">Data dari pencatat bawaan situs (tanpa Google Analytics). Lokasi kota berasal dari jaringan internet pengunjung, jadi bisa meleset ke kota pusat provider. IP tidak disimpan. Data disimpan 180 hari. Admin tidak dihitung kecuali dicentang.</p>
   </div>
 </main>
 
@@ -1826,6 +1934,141 @@ document.getElementById('tgTestBtn').addEventListener('click',async function(e){
 loadAbuse();
 </script>
 <script>
+// ── Tab Pengunjung: statistik trafik (data dari /api/admin/analytics) ──
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  var DAYS=1, active=false, onTimer=null, loading=false;
+  var WD=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function nf(n){ return (+n||0).toLocaleString('id-ID'); }
+  function q(){ return 'days='+DAYS+($('stAdmin').checked?'&admin=1':''); }
+  function ago(ts,now){ var d=Math.max(0,(now||Math.floor(Date.now()/1000))-ts); return d<60?d+' dtk lalu':d<3600?Math.floor(d/60)+' mnt lalu':d<86400?Math.floor(d/3600)+' jam lalu':Math.floor(d/86400)+' hari lalu'; }
+  function when(ts){ try{ return new Date(ts*1000).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } }
+  function place(x){ return [x.city,x.region,x.country].filter(Boolean).join(', ')||'Tidak diketahui'; }
+  function waCell(uid){ return uid?'<button type="button" class="st-wa" data-uid="'+esc(uid)+'">📞 Lihat nomor</button>':'<span class="guest">—</span>'; }
+
+  function bars(el,list,label,val,extra){
+    el=$(el);
+    if(!list||!list.length){ el.innerHTML='<div class="st-empty">Belum ada data.</div>'; return; }
+    var tot=list.reduce(function(a,x){ return a+(+x[val]||0); },0)||1, max=Math.max.apply(null,list.map(function(x){ return +x[val]||0; }))||1;
+    el.innerHTML=list.map(function(x){
+      var v=+x[val]||0;
+      return '<div class="st-row"><span class="n" title="'+esc(label(x))+'">'+esc(label(x))+'</span><span class="c">'+nf(v)+' · '+(v*100/tot).toFixed(1)+'%'+(extra?extra(x):'')+'</span><div class="bar"><i style="width:'+(v*100/max).toFixed(1)+'%"></i></div></div>';
+    }).join('');
+  }
+  function cols(el,items){
+    el=$(el); var max=Math.max.apply(null,items.map(function(x){ return x.v; }).concat([1]));
+    el.innerHTML=items.map(function(x){ return '<div class="st-col" data-tip="'+esc(x.tip)+'"><i style="height:'+(x.v*100/max).toFixed(1)+'%"></i><span>'+esc(x.l)+'</span></div>'; }).join('');
+  }
+  function kpis(k,days){
+    var lab=days===1?'hari ini':days+' hari';
+    var it=[
+      ['Sedang online',nf(k.online),'aktif ≤ 3 menit','live'],
+      ['Pengunjung unik',nf(k.visitors),lab],
+      ['Pengunjung baru',nf(k.new_visitors),k.visitors?Math.round(k.new_visitors*100/k.visitors)+'% dari total':''],
+      ['User login',nf(k.users),k.visitors?Math.round(k.users*100/k.visitors)+'% pengunjung':''],
+      ['Sesi',nf(k.sessions),k.pages_per_session+' halaman/sesi'],
+      ['Halaman dibuka',nf(k.pageviews),''],
+      ['Pentalan',k.bounce_pct+'%','sesi 1 halaman saja'],
+      ['Pakai aplikasi (PWA)',nf(k.pwa_visitors),'pengunjung']
+    ];
+    $('stKpis').innerHTML=it.map(function(x){ return '<div class="st-kpi'+(x[3]?' '+x[3]:'')+'"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="s">'+esc(x[2])+'</div></div>'; }).join('');
+  }
+  function render(d){
+    kpis(d.kpi,d.days);
+    // tren harian: isi tanggal kosong dengan 0
+    var map={}; (d.daily||[]).forEach(function(x){ map[x.d]=x; });
+    var items=[], start=new Date((d.from+7*3600)*1000);
+    for(var i=0;i<d.days;i++){
+      var dt=new Date(start.getTime()+i*86400000), key=dt.toISOString().slice(0,10), x=map[key]||{v:0,pv:0,u:0};
+      items.push({v:x.v,l:d.days<=31?String(dt.getUTCDate()):(dt.getUTCDate()===1||i===0?dt.getUTCDate()+'/'+(dt.getUTCMonth()+1):''),tip:key+': '+nf(x.v)+' pengunjung · '+nf(x.pv)+' halaman · '+nf(x.u)+' login'});
+    }
+    cols('stDaily',items);
+    var hm={}; (d.hourly||[]).forEach(function(x){ hm[x.h]=x; });
+    var hi=[]; for(var h=0;h<24;h++){ var y=hm[h]||{v:0,pv:0}; hi.push({v:y.v,l:h%3===0?String(h):'',tip:('0'+h).slice(-2)+':00 WIB: '+nf(y.v)+' pengunjung'}); }
+    cols('stHour',hi);
+    var wk=(d.weekday||[]).slice().sort(function(a,b){ return b.v-a.v; });
+    bars('stWeek',wk,function(x){ return WD[x.w]||x.w; },'v');
+    bars('stSrc',d.sources,function(x){ return x.source+(x.medium&&x.medium!=='langsung'?' · '+x.medium:''); },'v',function(x){ return ' · '+nf(x.u)+' login'; });
+    bars('stCity',d.cities,place,'v');
+    bars('stRegion',d.regions,function(x){ return [x.region,x.country].filter(Boolean).join(', ')||'Tidak diketahui'; },'v');
+    bars('stCountry',d.countries,function(x){ return x.country||'Tidak diketahui'; },'v');
+    bars('stPages',d.pages,function(x){ return x.path; },'pv');
+    bars('stLand',d.landings,function(x){ return x.path; },'n');
+    bars('stDev',d.devices,function(x){ return x.device||'Lainnya'; },'v');
+    bars('stOs',d.oses,function(x){ return x.os||'Lainnya'; },'v');
+    bars('stBr',d.browsers,function(x){ return x.browser||'Lainnya'; },'v');
+    bars('stIsp',d.isps,function(x){ return x.isp; },'v');
+    bars('stRef',d.refs,function(x){ return x.ref_host; },'v');
+    bars('stCamp',d.campaigns,function(x){ return x.campaign+' ('+x.source+')'; },'v',function(x){ return ' · '+nf(x.u)+' login'; });
+    var tb=$('stUsers').tBodies[0];
+    tb.innerHTML=(d.users||[]).length?d.users.map(function(u){
+      return '<tr><td>'+esc(u.email)+'</td><td>'+nf(u.pv)+'</td><td>'+nf(u.s)+'</td><td>'+nf(u.days)+'</td><td>'+esc(when(u.last))+'</td><td>'+esc(u.city||'—')+'</td><td>'+esc(u.source||'—')+'</td><td>'+waCell(u.uid)+'</td></tr>';
+    }).join(''):'<tr><td colspan="8" class="guest">Belum ada user login di rentang ini.</td></tr>';
+  }
+  function renderOnline(d){
+    $('stOnN').textContent=nf(d.count);
+    $('stOnSub').textContent=nf(d.logged_in)+' login · '+nf(d.count-d.logged_in)+' tamu · aktif ≤ 3 menit · diperbarui tiap 30 dtk';
+    var by={}; d.list.forEach(function(x){ var k=x.path||'/'; by[k]=(by[k]||0)+1; });
+    $('stOnChips').innerHTML=Object.keys(by).sort(function(a,b){ return by[b]-by[a]; }).map(function(k){ return '<span class="st-chip">'+esc(k)+' · '+by[k]+'</span>'; }).join('');
+    var tb=$('stOnT').tBodies[0];
+    tb.innerHTML=d.list.length?d.list.map(function(x){
+      return '<tr><td>'+(x.email?esc(x.email):'<span class="guest">Tamu (belum login)</span>')+'</td><td>'+esc(x.path||'/')+'</td><td>'+esc(place(x))+'</td><td>'+esc(x.source||'—')+'</td><td>'+esc([x.device,x.os,x.browser].filter(Boolean).join(' · '))+'</td><td>'+esc(ago(x.last_seen,d.now))+'</td><td>'+waCell(x.uid)+'</td></tr>';
+    }).join(''):'<tr><td colspan="7" class="guest">Tidak ada yang online saat ini.</td></tr>';
+  }
+  async function getJson(u){ var r=await fetch(u,{headers:{'Accept':'application/json'},cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+  async function loadOnline(){ try{ renderOnline(await getJson('/api/admin/analytics/online?'+q())); }catch(e){} }
+  async function load(){
+    if(loading) return; loading=true; $('stMsg').className='bill-msg'; $('stMsg').textContent='Memuat…';
+    try{ var d=await getJson('/api/admin/analytics?'+q()); render(d); $('stMsg').textContent=''; }
+    catch(e){ $('stMsg').className='bill-msg err'; $('stMsg').textContent='Gagal memuat ('+(e.message||e)+'). Pastikan Worker terbaru sudah di-deploy.'; }
+    loading=false; loadOnline();
+  }
+  window.stOnTab=function(on){
+    active=on; clearInterval(onTimer); onTimer=null;
+    if(!on) return;
+    load();
+    onTimer=setInterval(function(){ if(!document.hidden&&active) loadOnline(); },30000);
+  };
+  document.querySelector('.st-range').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    DAYS=+b.getAttribute('data-d');
+    [].forEach.call(this.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); });
+    load();
+  });
+  $('stAdmin').addEventListener('change',load);
+  $('stRefresh').addEventListener('click',load);
+  $('stCsv').addEventListener('click',function(){ location.href='/api/admin/analytics/export?'+q(); });
+  // Nomor WA: diambil saat tombol diklik, tidak dimuat bersama daftar.
+  $('admPaneStat').addEventListener('click',async function(e){
+    var b=e.target.closest('.st-wa[data-uid]'); if(!b) return;
+    b.disabled=true; b.textContent='Memuat…';
+    try{
+      var d=await getJson('/api/admin/analytics/contact?uid='+encodeURIComponent(b.getAttribute('data-uid')));
+      var wa=d.whatsapp;
+      var span=document.createElement('span');
+      if(wa){ var a=document.createElement('a'); a.href='https://wa.me/'+String(wa).replace(/\D/g,''); a.target='_blank'; a.rel='noopener'; a.textContent='+'+String(wa).replace(/\D/g,''); span.appendChild(a); }
+      else { span.className='guest'; span.textContent='belum diisi'; }
+      b.replaceWith(span);
+    }catch(err){ b.disabled=false; b.textContent='📞 Coba lagi'; }
+  });
+  // Pembuat link berlabel UTM
+  function utm(){
+    var base=location.origin+$('stUtmP').value, c=($('stUtmC').value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    var p=new URLSearchParams({utm_source:$('stUtmS').value,utm_medium:$('stUtmM').value});
+    if(c) p.set('utm_campaign',c);
+    $('stUtmOut').value=base+'?'+p.toString();
+  }
+  ['stUtmS','stUtmM','stUtmC','stUtmP'].forEach(function(id){ $(id).addEventListener('input',utm); $(id).addEventListener('change',utm); });
+  $('stUtmCopy').addEventListener('click',function(){
+    var i=$('stUtmOut'); i.select();
+    (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){ $('stUtmCopy').textContent='✓ Tersalin'; },function(){ document.execCommand('copy'); $('stUtmCopy').textContent='✓ Tersalin'; });
+    setTimeout(function(){ $('stUtmCopy').textContent='Salin'; },2000);
+  });
+  utm();
+})();
+</script>
+<script>
 // Tab admin: Kelola | Pengaturan. Diingat lewat hash (#pengaturan) supaya refresh tetap di tab yang sama.
 (function(){
   var tabs=document.querySelectorAll('.adm-tab');
@@ -1833,10 +2076,12 @@ loadAbuse();
     for(var i=0;i<tabs.length;i++){ var on=tabs[i].getAttribute('data-pane')===k; tabs[i].classList.toggle('active',on); tabs[i].setAttribute('aria-selected',on?'true':'false'); }
     document.getElementById('admPaneMain').hidden=k!=='main';
     document.getElementById('admPaneSet').hidden=k!=='set';
-    if(push){ try{ history.replaceState(null,'',k==='set'?'#pengaturan':location.pathname+location.search); }catch(_){} }
+    document.getElementById('admPaneStat').hidden=k!=='stat';
+    if(push){ try{ history.replaceState(null,'',k==='set'?'#pengaturan':k==='stat'?'#pengunjung':location.pathname+location.search); }catch(_){} }
+    if(window.stOnTab) window.stOnTab(k==='stat');
   }
   for(var i=0;i<tabs.length;i++) tabs[i].addEventListener('click',function(){ set(this.getAttribute('data-pane'),true); });
-  set(location.hash==='#pengaturan'?'set':'main',false);
+  set(location.hash==='#pengaturan'?'set':location.hash==='#pengunjung'?'stat':'main',false);
 })();
 </script>
 <script src="/refresh-btn.js?v=20261117" defer></script>

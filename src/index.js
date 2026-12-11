@@ -23,6 +23,7 @@ import { TOS_VERSION, hasAcceptedCurrent, saveConsent } from './lib/legal.js';
 import { getWhatsapp, saveWhatsapp, normalizeWhatsapp } from './lib/contact.js';
 import { handleSmartMoneyApi } from './lib/smartmoney.js';
 import { handleAdsPublic, handleBannerPublic } from './lib/ads.js';
+import { handleTrack } from './lib/analytics.js';
 
 // Path yang butuh langganan aktif saat gating menyala.
 // /tracker.json butuh scope IN ('tracker','full'), path lain butuh 'full'.
@@ -460,6 +461,8 @@ async function handleApi(request, env, url, ctx) {
 
   // ── Iklan pop-up (publik: konfigurasi + gambar; diatur dari panel admin) ──
   if (path === '/api/ads' || path === '/api/ads/img') return handleAdsPublic(request, env, url);
+  // ── Statistik pengunjung (beacon dari public/track.js) ──
+  if (path === '/api/track') return handleTrack(request, env, ctx);
   // ── Banner Home (publik, semua user; tampil hanya bila ada gambar) ──
   if (path === '/api/banner' || path === '/api/banner/img') return handleBannerPublic(request, env, url);
 
