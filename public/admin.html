@@ -203,7 +203,16 @@ tbody tr:hover{background:var(--bg2)}
 .st-sec{font-size:13px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
 .st-sec::after{content:"";flex:1;height:1px;background:var(--border)}
 .st-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:820px){.st-two{grid-template-columns:1fr}}
+@media(max-width:820px){.st-two{grid-template-columns:minmax(0,1fr)}}
+.st-two>div,.st-card,.st-grid>*{min-width:0}
+.st-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-2px 0 10px}.st-ctl .st-metric{margin-left:0}
+.st-rsel{font:inherit;font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);max-width:100%}
+.st-chart,.st-stack{position:relative;min-width:0}.st-busy{opacity:.45;transition:opacity .2s}
+.st-ymax{position:absolute;left:0;top:-4px;font-size:9.5px;font-style:normal;color:var(--text3);background:var(--card);padding:0 4px 0 0;border-radius:4px;z-index:1;pointer-events:none}
+.st-lc{position:relative;flex:1;align-self:stretch;min-width:0}
+.st-lc svg{position:absolute;left:0;top:6px;width:100%;height:calc(100% - 22px);overflow:visible;display:block}
+.st-lc svg .g{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
+.st-lh{position:absolute;inset:0;display:flex}.st-lh .st-col{justify-content:flex-end;border-radius:6px}.st-lh .st-col:hover{background:rgba(124,58,237,.10)}
 .st-kpi .d{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:3px}
 .st-kpi .d.up{background:rgba(5,150,105,.14);color:var(--green)}
 .st-kpi .d.dn{background:rgba(225,29,72,.12);color:var(--red)}
@@ -254,7 +263,8 @@ tbody tr:hover{background:var(--bg2)}
 .st-chart.sm{height:110px;gap:2px}
 .st-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
 .st-col i{display:block;width:100%;max-width:28px;background:var(--grad,var(--accent));border-radius:4px 4px 0 0;min-height:2px}
-.st-col span{font-size:9.5px;color:var(--text3);margin-top:4px;white-space:nowrap}
+.st-col span{font-size:9.5px;color:var(--text3);margin-top:4px;white-space:nowrap;height:12px;line-height:12px}
+.st-col.r:hover::after{right:0}
 .st-col:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:11px;white-space:nowrap;z-index:5;color:var(--text);box-shadow:var(--shadow-card)}
 .st-metric{display:inline-flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:2px;margin-left:auto;flex-wrap:wrap}
 .st-metric button{border:0;background:transparent;color:var(--text2);font:inherit;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:6px;cursor:pointer}
@@ -825,10 +835,12 @@ table.ut{min-width:0;table-layout:auto}
         <span class="st-metric" id="stMetric" role="group" aria-label="Metrik grafik">
           <button type="button" data-m="v" class="on">Pengunjung</button><button type="button" data-m="s">Sesi</button><button type="button" data-m="pv">Halaman</button><button type="button" data-m="u">Login</button><button type="button" data-m="n">Baru</button>
         </span></div>
+      <div class="st-ctl" data-card="trend"></div>
       <div class="st-chart" id="stDaily"></div>
     </section>
     <section class="bill-card st-card">
       <div class="st-h">Menu paling diminati <span class="st-sub">berapa kali tiap menu dibuka (sub-menu dijumlahkan ke menu induk) · klik baris untuk grafik histori</span></div>
+      <div class="st-ctl" data-card="menu"></div>
       <div class="st-two">
         <div><div class="st-stack" id="stMenuStack"></div><div class="st-legend" id="stMenuLeg"></div></div>
         <div id="stMenus"></div>
@@ -838,6 +850,7 @@ table.ut{min-width:0;table-layout:auto}
     <h3 class="st-sec">🧲 Asal pengunjung</h3>
     <section class="bill-card st-card">
       <div class="st-h">Sumber trafik <span class="st-sub">dari mana pengunjung datang · klik baris untuk histori</span></div>
+      <div class="st-ctl" data-card="src"></div>
       <div class="st-two">
         <div><div class="st-stack" id="stSrcStack"></div><div class="st-legend" id="stSrcLeg"></div></div>
         <div id="stSrc"></div>
@@ -868,7 +881,7 @@ table.ut{min-width:0;table-layout:auto}
 
     <h3 class="st-sec">🕒 Waktu &amp; halaman</h3>
     <div class="st-grid">
-      <section class="bill-card st-card"><div class="st-h">Jam ramai <span class="st-sub">WIB · cocok untuk jadwal iklan</span></div><div class="st-chart sm" id="stHour"></div></section>
+      <section class="bill-card st-card"><div class="st-h">Jam ramai <span class="st-sub">WIB · cocok untuk jadwal iklan</span></div><div class="st-ctl" data-card="hour"></div><div class="st-chart sm" id="stHour"></div></section>
       <section class="bill-card st-card"><div class="st-h">Hari ramai</div><div id="stWeek"></div></section>
       <section class="bill-card st-card"><div class="st-h">Halaman paling dibuka</div><div id="stPages"></div></section>
       <section class="bill-card st-card"><div class="st-h">Halaman pertama dibuka <span class="st-sub">landing</span></div><div id="stLand"></div></section>
@@ -892,7 +905,8 @@ table.ut{min-width:0;table-layout:auto}
         <div class="st-h" id="stModalT">Histori</div>
         <div class="st-sub" id="stModalSub" style="margin:-4px 0 10px"></div>
         <span class="st-metric" id="stModalMetric" role="group" aria-label="Metrik"><button type="button" data-m="v" class="on">Pengunjung</button><button type="button" data-m="pv">Dibuka</button><button type="button" data-m="s">Sesi</button><button type="button" data-m="u">Login</button></span>
-        <div class="st-chart" id="stModalChart" style="margin-top:10px"></div>
+        <div class="st-ctl" data-card="modal" style="margin-top:10px"></div>
+        <div class="st-chart" id="stModalChart" style="margin-top:4px"></div>
       </div>
     </div>
     <p class="st-note">Klik baris mana pun (sumber, kota, menu, halaman, perangkat, user, dst.) untuk melihat grafik historinya. Data dari pencatat bawaan situs (tanpa Google Analytics). Lokasi kota berasal dari jaringan internet pengunjung, jadi bisa meleset ke kota pusat provider. IP tidak disimpan. Data disimpan 180 hari. Admin tidak dihitung kecuali dicentang.</p>
@@ -2021,12 +2035,17 @@ loadAbuse();
 (function(){
   var $=function(id){ return document.getElementById(id); };
   var DAYS=1, active=false, onTimer=null, sumTimer=null, loading=false, LAST=null, METRIC='v';
+  // Tiap grafik punya pilihan jenis (batang/garis) & rentang sendiri. d=0 → ikut rentang induk di atas.
+  var CARD={trend:{t:'line',d:0},menu:{t:'line',d:0},src:{t:'line',d:0},hour:{t:'bar',d:0},modal:{t:'line',d:0}}, CACHE={};
+  var RANGES=[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari'],[90,'90 hari'],[180,'180 hari']];
   var COLORS=['#7c3aed','#2563eb','#059669','#d97706','#db2777','#0891b2'];
   var MLAB={v:'pengunjung',s:'sesi',pv:'halaman',u:'login',n:'pengunjung baru'};
   var WD=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
   function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function nf(n){ return (+n||0).toLocaleString('id-ID'); }
-  function q(){ return 'days='+DAYS+($('stAdmin').checked?'&admin=1':''); }
+  function q(days){ return 'days='+(days||DAYS)+($('stAdmin').checked?'&admin=1':''); }
+  function rangeOf(c){ return CARD[c].d||DAYS; }
+  function gapFor(n){ return n>90?'0px':n>40?'1px':n>20?'2px':'3px'; }
   function ago(ts,now){ var d=Math.max(0,(now||Math.floor(Date.now()/1000))-ts); return d<60?d+' dtk lalu':d<3600?Math.floor(d/60)+' mnt lalu':d<86400?Math.floor(d/3600)+' jam lalu':Math.floor(d/86400)+' hari lalu'; }
   function when(ts){ try{ return new Date(ts*1000).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } }
   function place(x){ return [x.city,x.region,x.country].filter(Boolean).join(', ')||'Tidak diketahui'; }
@@ -2042,9 +2061,34 @@ loadAbuse();
       return '<div class="st-row"'+attr+'><span class="n" title="'+esc(label(x))+'"><span class="rk">'+(list.indexOf(x)+1)+'</span>'+esc(label(x))+'</span><span class="c">'+nf(v)+' · '+(v*100/tot).toFixed(1)+'%'+(extra?extra(x):'')+'</span><div class="bar"><i style="width:'+(v*100/max).toFixed(1)+'%"></i></div></div>';
     }).join('');
   }
+  function ymax(m){ return '<em class="st-ymax">maks '+nf(m)+'</em>'; }
   function cols(el,items){
-    el=$(el); var max=Math.max.apply(null,items.map(function(x){ return x.v; }).concat([1]));
-    el.innerHTML=items.map(function(x){ return '<div class="st-col" data-tip="'+esc(x.tip)+'"><i style="height:'+(x.v*100/max).toFixed(1)+'%"></i><span>'+esc(x.l)+'</span></div>'; }).join('');
+    el=$(el); var max=Math.max.apply(null,items.map(function(x){ return x.v; }).concat([1])), n=items.length;
+    el.style.gap=gapFor(n);
+    el.innerHTML=ymax(max)+items.map(function(x,i){ return '<div class="st-col'+(i>n/2?' r':'')+'" data-tip="'+esc(x.tip)+'"><i style="height:'+(x.v*100/max).toFixed(1)+'%"></i><span>'+esc(x.l)+'</span></div>'; }).join('');
+  }
+  // Grafik garis (SVG). series: [{c:warna, vals:[...]}]; satu seri → diberi arsiran di bawah garis.
+  var LID=0;
+  function lines(el,labels,tips,series){
+    el=$(el); el.style.gap='0px';
+    var n=labels.length, W=1000, H=100, all=[];
+    series.forEach(function(s){ all=all.concat(s.vals); });
+    var max=Math.max.apply(null,all.concat([1]));
+    var x=function(i){ return ((i+.5)*W/n).toFixed(1); }, y=function(v){ return (H-v/max*H).toFixed(2); };
+    var g=[.25,.5,.75,1].map(function(f){ return '<line class="g" x1="0" x2="'+W+'" y1="'+(H-f*H)+'" y2="'+(H-f*H)+'" vector-effect="non-scaling-stroke"/>'; }).join('');
+    var defs='', body=series.map(function(s){
+      var d=s.vals.map(function(v,i){ return (i?'L':'M')+x(i)+' '+y(v); }).join('');
+      var a='';
+      if(series.length===1){ var id='stLg'+(++LID); defs+='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+s.c+'" stop-opacity=".35"/><stop offset="1" stop-color="'+s.c+'" stop-opacity="0"/></linearGradient>';
+        a='<path d="'+d+'L'+x(n-1)+' '+H+'L'+x(0)+' '+H+'Z" fill="url(#'+id+')"/>'; }
+      return a+'<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    }).join('');
+    el.innerHTML=ymax(max)+'<div class="st-lc"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs>'+g+body+'</svg><div class="st-lh">'+labels.map(function(l,i){ return '<div class="st-col'+(i>n/2?' r':'')+'" data-tip="'+esc(tips[i])+'"><span>'+esc(l)+'</span></div>'; }).join('')+'</div></div>';
+  }
+  // items [{v,l,tip}] → batang atau garis sesuai pilihan kartu
+  function chart(el,items,type){
+    if(type==='line') lines(el,items.map(function(x){ return x.l; }),items.map(function(x){ return x.tip; }),[{c:COLORS[0],vals:items.map(function(x){ return x.v; })}]);
+    else cols(el,items);
   }
   // Sumbu waktu: per jam utk "hari ini", per hari utk rentang lain. Nilai kosong diisi 0.
   function buckets(d){
@@ -2053,30 +2097,66 @@ loadAbuse();
     var start=new Date((d.from+7*3600)*1000);
     for(var i=0;i<d.days;i++){
       var dt=new Date(start.getTime()+i*86400000), key=dt.toISOString().slice(0,10);
-      out.push({k:key,l:d.days<=31?String(dt.getUTCDate()):(dt.getUTCDate()===1||i===0?dt.getUTCDate()+'/'+(dt.getUTCMonth()+1):''),full:key});
+      // Label dijarangkan (±7 label) supaya tidak bertumpuk di layar HP.
+      var step=d.days<=10?1:Math.ceil(d.days/7);
+      out.push({k:key,l:i%step===0?(d.days>31?dt.getUTCDate()+'/'+(dt.getUTCMonth()+1):String(dt.getUTCDate())):'',full:key});
     }
     return out;
   }
-  function stacked(el,leg,rowsIn,d,unit){
+  function stacked(el,leg,rowsIn,d,unit,type){
     var bk=buckets(d), keys=[], tot={}, map={};
     (rowsIn||[]).forEach(function(r){ if(keys.indexOf(r.k)<0) keys.push(r.k); tot[r.k]=(tot[r.k]||0)+r.n; map[r.b+'|'+r.k]=r.n; });
     keys.sort(function(a,b){ return tot[b]-tot[a]; });
     var sums=bk.map(function(b){ return keys.reduce(function(a,k){ return a+(map[b.k+'|'+k]||0); },0); });
-    var max=Math.max.apply(null,sums.concat([1]));
-    $(el).innerHTML=keys.length?bk.map(function(b,i){
+    var max=Math.max.apply(null,sums.concat([1])), n=bk.length;
+    $(leg).innerHTML=keys.map(function(k,i){ return '<span><i style="background:'+COLORS[i%COLORS.length]+'"></i>'+esc(k)+' · '+nf(tot[k])+' '+unit+'</span>'; }).join('');
+    if(!keys.length){ $(el).innerHTML='<div class="st-empty">Belum ada data.</div>'; return; }
+    if(type==='line'){
+      lines(el,bk.map(function(b){ return b.l; }),bk.map(function(b){ return b.full+(d.days===1?' WIB':'')+': '+keys.map(function(k){ return k+' '+(map[b.k+'|'+k]||0); }).join(', '); }),
+        keys.map(function(k,i){ return {c:COLORS[i%COLORS.length],vals:bk.map(function(b){ return map[b.k+'|'+k]||0; })}; }));
+      return;
+    }
+    $(el).style.gap=gapFor(n);
+    $(el).innerHTML=ymax(max)+bk.map(function(b,i){
       var tip=b.full+': '+keys.map(function(k){ return k+' '+(map[b.k+'|'+k]||0); }).join(', ');
       var segs=keys.slice().reverse().map(function(k){ var v=map[b.k+'|'+k]||0; return v?'<i class="st-seg" style="height:'+(v*100/max).toFixed(2)+'%;background:'+COLORS[keys.indexOf(k)%COLORS.length]+'"></i>':''; }).join('');
-      return '<div class="st-col" data-tip="'+esc(tip)+'">'+segs+'<span>'+esc(b.l)+'</span></div>';
-    }).join(''):'<div class="st-empty">Belum ada data.</div>';
-    $(leg).innerHTML=keys.map(function(k,i){ return '<span><i style="background:'+COLORS[i%COLORS.length]+'"></i>'+esc(k)+' · '+nf(tot[k])+' '+unit+'</span>'; }).join('');
+      return '<div class="st-col'+(i>n/2?' r':'')+'" data-tip="'+esc(tip)+'">'+segs+'<span>'+esc(b.l)+'</span></div>';
+    }).join('');
   }
-  function trend(){
-    var d=LAST; if(!d) return;
-    var src=d.days===1?d.hourly:d.daily, map={};
-    (src||[]).forEach(function(x){ map[d.days===1?x.h:x.d]=x; });
-    cols('stDaily',buckets(d).map(function(b){ var x=map[b.k]||{}; return {v:+x[METRIC]||0,l:b.l,tip:b.full+(d.days===1?' WIB':'')+': '+nf(x[METRIC]||0)+' '+MLAB[METRIC]}; }));
-    $('stTrendSub').textContent=(d.days===1?'per jam hari ini':'per hari')+' · '+MLAB[METRIC]+' · WIB';
+  var DRAW={
+    trend:function(d){
+      var src=d.days===1?d.hourly:d.daily, map={};
+      (src||[]).forEach(function(x){ map[d.days===1?x.h:x.d]=x; });
+      chart('stDaily',buckets(d).map(function(b){ var x=map[b.k]||{}; return {v:+x[METRIC]||0,l:b.l,tip:b.full+(d.days===1?' WIB':'')+': '+nf(x[METRIC]||0)+' '+MLAB[METRIC]}; }),CARD.trend.t);
+      $('stTrendSub').textContent=(d.days===1?'per jam hari ini':'per hari, '+d.days+' hari')+' · '+MLAB[METRIC]+' · WIB';
+    },
+    menu:function(d){
+      stacked('stMenuStack','stMenuLeg',d.menu_series,d,'kali',CARD.menu.t);
+      bars('stMenus',d.menus,function(x){ return x.menu; },'n',function(x){ return ' · '+nf(x.v)+' orang · '+nf(x.u)+' login'; },'menu',function(x){ return x.menu; });
+    },
+    src:function(d){
+      stacked('stSrcStack','stSrcLeg',d.src_series,d,'pengunjung',CARD.src.t);
+      bars('stSrc',d.sources,function(x){ return x.source+(x.medium&&x.medium!=='langsung'?' · '+x.medium:''); },'v',function(x){ return ' · '+nf(x.u)+' login'; },'source',function(x){ return x.source; });
+    },
+    hour:function(d){
+      var hm={}; (d.hourly||[]).forEach(function(x){ hm[x.h]=x; });
+      var hi=[]; for(var h=0;h<24;h++){ var y=hm[h]||{v:0,pv:0}; hi.push({v:y.v,l:h%3===0?String(h):'',tip:('0'+h).slice(-2)+':00 WIB: '+nf(y.v)+' pengunjung'}); }
+      chart('stHour',hi,CARD.hour.t);
+    }
+  };
+  var BOX={trend:['stDaily'],menu:['stMenuStack','stMenus'],src:['stSrcStack','stSrc'],hour:['stHour']};
+  function dataFor(c){
+    var days=rangeOf(c);
+    if(CACHE[days]) return Promise.resolve(CACHE[days]);
+    return getJson('/api/admin/analytics?'+q(days)).then(function(d){ CACHE[days]=d; return d; });
   }
+  function draw(c){
+    var seq=CARD[c].seq=(CARD[c].seq||0)+1, busy=!CACHE[rangeOf(c)];
+    if(busy) BOX[c].forEach(function(id){ $(id).classList.add('st-busy'); });
+    dataFor(c).then(function(d){ if(seq===CARD[c].seq) DRAW[c](d); },function(e){ if(seq===CARD[c].seq) $(BOX[c][0]).innerHTML='<div class="st-empty">Gagal memuat ('+esc(e.message||e)+')</div>'; })
+      .then(function(){ BOX[c].forEach(function(id){ $(id).classList.remove('st-busy'); }); });
+  }
+  function trend(){ draw('trend'); }
   function delta(cur,prev){
     if(!prev&&!cur) return '<span class="d eq">0%</span>';
     if(!prev) return '<span class="d up">baru</span>';
@@ -2116,16 +2196,10 @@ loadAbuse();
   function render(d){
     kpis(d.kpi,d.days,d.prev);
     insights(d);
-    LAST=d; trend();
-    stacked('stMenuStack','stMenuLeg',d.menu_series,d,'kali');
-    stacked('stSrcStack','stSrcLeg',d.src_series,d,'pengunjung');
-    var hm={}; (d.hourly||[]).forEach(function(x){ hm[x.h]=x; });
-    var hi=[]; for(var h=0;h<24;h++){ var y=hm[h]||{v:0,pv:0}; hi.push({v:y.v,l:h%3===0?String(h):'',tip:('0'+h).slice(-2)+':00 WIB: '+nf(y.v)+' pengunjung'}); }
-    cols('stHour',hi);
+    LAST=d; CACHE={}; CACHE[d.days]=d;
+    ['trend','menu','src','hour'].forEach(draw);
     var wk=(d.weekday||[]).slice().sort(function(a,b){ return b.v-a.v; });
     bars('stWeek',wk,function(x){ return WD[x.w]||x.w; },'v');
-    bars('stSrc',d.sources,function(x){ return x.source+(x.medium&&x.medium!=='langsung'?' · '+x.medium:''); },'v',function(x){ return ' · '+nf(x.u)+' login'; },'source',function(x){ return x.source; });
-    bars('stMenus',d.menus,function(x){ return x.menu; },'n',function(x){ return ' · '+nf(x.v)+' orang · '+nf(x.u)+' login'; },'menu',function(x){ return x.menu; });
     bars('stCity',d.cities,place,'v',null,'city',function(x){ return x.city; });
     bars('stRegion',d.regions,function(x){ return [x.region,x.country].filter(Boolean).join(', ')||'Tidak diketahui'; },'v',null,'region',function(x){ return x.region; });
     bars('stCountry',d.countries,function(x){ return x.country||'Tidak diketahui'; },'v',null,'country',function(x){ return x.country; });
@@ -2157,7 +2231,7 @@ loadAbuse();
   async function loadOnline(){ try{ renderOnline(await getJson('/api/admin/analytics/online?'+q())); }catch(e){} }
   async function load(){
     if(loading) return; loading=true; $('stMsg').className='bill-msg'; $('stMsg').textContent='Memuat…';
-    try{ var d=await getJson('/api/admin/analytics?'+q()); render(d); $('stMsg').textContent=''; $('stStamp').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · otomatis tiap 60 dtk'; }
+    try{ var d=await getJson('/api/admin/analytics?'+q(DAYS)); render(d); $('stMsg').textContent=''; $('stStamp').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · otomatis tiap 60 dtk'; }
     catch(e){ $('stMsg').className='bill-msg err'; $('stMsg').textContent='Gagal memuat ('+(e.message||e)+'). Pastikan Worker terbaru sudah di-deploy.'; }
     loading=false; loadOnline();
   }
@@ -2178,6 +2252,19 @@ loadAbuse();
     var b=e.target.closest('button'); if(!b) return; METRIC=b.getAttribute('data-m');
     [].forEach.call(this.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); }); trend();
   });
+  // Kontrol per grafik: rentang sendiri + jenis grafik
+  [].forEach.call(document.querySelectorAll('.st-ctl[data-card]'),function(el){
+    var c=el.getAttribute('data-card');
+    el.innerHTML='<select class="st-rsel" aria-label="Rentang grafik ini"><option value="0">Ikut rentang atas</option>'+RANGES.map(function(r){ return '<option value="'+r[0]+'">'+r[1]+'</option>'; }).join('')+'</select>'
+      +'<span class="st-metric st-type" role="group" aria-label="Jenis grafik"><button type="button" data-t="line"'+(CARD[c].t==='line'?' class="on"':'')+'>Garis</button><button type="button" data-t="bar"'+(CARD[c].t==='bar'?' class="on"':'')+'>Batang</button></span>';
+    el.querySelector('select').addEventListener('change',function(){ CARD[c].d=+this.value; c==='modal'?reloadModal():draw(c); });
+    el.querySelector('.st-type').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return; CARD[c].t=b.getAttribute('data-t');
+      [].forEach.call(this.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); });
+      c==='modal'?modalDraw():draw(c);
+    });
+  });
+  function reloadModal(){ if(MOD.dim!=null) openHistory(MOD.dim,MOD.key,MOD.label,MOD.m); }
   // Grafik histori 1 item (klik baris)
   var MOD={dim:null,key:null,label:'',data:null,m:'v'};
   function modalDraw(){
@@ -2185,16 +2272,17 @@ loadAbuse();
     var map={}; (d.series||[]).forEach(function(x){ map[x.b]=x; });
     var bk=buckets({days:d.days,from:d.from}), total=0;
     var items=bk.map(function(b){ var x=map[b.k]||{}, v=+x[MOD.m]||0; total+=v; return {v:v,l:b.l,tip:b.full+(d.hourly?' WIB':'')+': '+nf(v)}; });
-    cols('stModalChart',items);
+    chart('stModalChart',items,CARD.modal.t);
     var unit={v:'pengunjung',pv:MOD.dim==='menu'?'kali dibuka':'halaman',s:'sesi',u:'login'}[MOD.m];
     $('stModalSub').textContent=(d.hourly?'per jam hari ini':'per hari, '+d.days+' hari')+' · '+(MOD.m==='v'||MOD.m==='u'||MOD.m==='s'?'unik per '+(d.hourly?'jam':'hari'):'total '+nf(total))+' · '+unit;
   }
-  async function openHistory(dim,key,label){
-    MOD={dim:dim,key:key,label:label,data:null,m:'v'};
-    [].forEach.call($('stModalMetric').querySelectorAll('button'),function(x){ x.classList.toggle('on',x.getAttribute('data-m')==='v'); });
+  async function openHistory(dim,key,label,keepM){
+    MOD={dim:dim,key:key,label:label,data:null,m:keepM||'v'};
+    [].forEach.call($('stModalMetric').querySelectorAll('button'),function(x){ x.classList.toggle('on',x.getAttribute('data-m')===MOD.m); });
     $('stModalT').textContent='Histori: '+label; $('stModalSub').textContent='Memuat…'; $('stModalChart').innerHTML='';
     $('stModal').hidden=false;
-    try{ MOD.data=await getJson('/api/admin/analytics/series?'+q()+'&dim='+encodeURIComponent(dim)+'&key='+encodeURIComponent(key)); modalDraw(); }
+    var seq=MOD.seq=(openHistory.seq=(openHistory.seq||0)+1);
+    try{ var md=await getJson('/api/admin/analytics/series?'+q(rangeOf('modal'))+'&dim='+encodeURIComponent(dim)+'&key='+encodeURIComponent(key)); if(seq!==openHistory.seq) return; MOD.data=md; modalDraw(); }
     catch(e){ $('stModalSub').textContent='Gagal memuat ('+(e.message||e)+')'; }
   }
   $('stModalMetric').addEventListener('click',function(e){
