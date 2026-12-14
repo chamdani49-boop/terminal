@@ -442,6 +442,43 @@ def _slot_periods_from_sheet(stock, grid):
     return out if len(set(out.values())) == len(out) else {}
 
 
+class GridSource:
+    """Data mentah di sheet Excel itu sendiri (baris ~50 ke bawah: label di kolom C, kolom D..G = 4 kuartal dengan header 'Qn YYYY').
+    Label sama dengan data R2, jadi fields_for bisa dipakai. Baris pertama yang cocok dipakai (seperti MATCH di Excel)."""
+
+    def __init__(self, grid):
+        self.rows = []
+        for r in range(38, 72):
+            if qkey(grid.get((r, 4))):
+                cols = {c: qkey(grid.get((r, c))) for c in (4, 5, 6, 7) if qkey(grid.get((r, c)))}
+                for rr in range(r + 1, 401):
+                    lab = str(grid.get((rr, 3)) or '').strip().lower()
+                    if lab:
+                        self.rows.append((lab, {k: _num(grid.get((rr, c))) for c, k in cols.items()}))
+                break
+
+    def q(self, label, k):
+        lab = str(label or '').strip().lower()
+        for l, vals in self.rows:
+            if l == lab and vals.get(k) is not None:
+                return vals[k]
+        return None
+
+    def a(self, label, y):
+        return None
+
+
+def _quarter_fields(grid, docs, a_lab, c_lab, key):
+    """Kuartal `key` dari data mentah Excel; field yang kosong dilengkapi dari R2 (Excel menang)."""
+    f = fields_for(GridSource(grid), a_lab, c_lab, 'q', key)
+    if docs:
+        r2 = fields_for(Source(docs), a_lab, c_lab, 'q', key)
+        for k, v in r2.items():
+            if f.get(k) is None and v is not None:
+                f[k] = v
+    return f
+
+
 def normalize_quarters(stock, grid, docs, monthly, hist_close_at):
     """Susun ulang stock['quarters'] menurut periode asli. -> catatan perubahan (dict) atau None bila tidak ada yang berubah."""
     q = stock.get('quarters') or {}
@@ -470,21 +507,29 @@ def normalize_quarters(stock, grid, docs, monthly, hist_close_at):
             new_libur[key] = bool(libur.get(slot))
         new[key] = f
     latest = max(qn for (y, qn) in periods.values() if y == year)
-    if docs:                                              # kuartal tahun berjalan yang tidak ada di Excel -> dari R2
-        src = Source(docs)
-        a_lab, c_lab = sheet_labels(grid)
-        for qn in range(1, latest):
-            key = 'Q%d' % qn
-            if key in new:
-                continue
-            f = fields_for(src, a_lab, c_lab, 'q', (year, qn))
-            if not _has(f):
-                continue
-            f['price'] = hist_close_at(monthly, code, year, QMONTH[qn])
-            if f['price'] is not None and f.get('fcf_per_share'):
-                f['p_fcf'] = f['price'] / f['fcf_per_share']
-            new[key], new_libur[key] = f, False
-            filled.append('Q%d %d' % (qn, year))
+    # Kuartal tahun berjalan yang kosong (atau hanya terisi sebagian, mis. hanya EPS) di ringkasan baris 1-40:
+    # ambil dari data mentah Excel (UNVR: Q1 2026 ada di baris 51+ tetapi D1:E1 hanya dua kolom), lalu R2.
+    a_lab, c_lab = sheet_labels(grid)
+    for qn in range(1, latest):
+        key = 'Q%d' % qn
+        cur = new.get(key)
+        if cur and all(cur.get(k) is not None for k in ('total_revenue', 'net_income', 'total_equity')):
+            continue
+        f = _quarter_fields(grid, docs, a_lab, c_lab, (year, qn))
+        if cur:                                           # lengkapi yang kosong saja, angka yang sudah ada tetap
+            got = [k for k, v in f.items() if cur.get(k) is None and v is not None]
+            for k in got:
+                cur[k] = f[k]
+            if got:
+                filled.append('Q%d %d (dilengkapi)' % (qn, year))
+            continue
+        if not _has(f):
+            continue
+        f['price'] = hist_close_at(monthly, code, year, QMONTH[qn])
+        if f['price'] is not None and f.get('fcf_per_share'):
+            f['p_fcf'] = f['price'] / f['fcf_per_share']
+        new[key], new_libur[key] = f, False
+        filled.append('Q%d %d' % (qn, year))
     if not moved and not filled:
         return None
     stock['quarters'] = {k: new.get(k) or dict(blank) for k in ('Q1', 'Q2', 'Q3', 'Q4')}
