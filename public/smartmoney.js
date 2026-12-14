@@ -4825,7 +4825,7 @@
   // ─────────────── Insider Activity (semua user dengan akses Smart Money) ───────────────
   // Feed transaksi insider terbaru lintas saham, berbentuk kartu seperti stream insider.
   // Sumber: R2 insider-feed.json lewat /api/smartmoney/insider-feed (akses dicek smartMoneyAccess di Worker).
-  // Jam kartu = `at`, yaitu saat transaksi itu PERTAMA KALI terbaca mesin kita (bukan tanggal transaksi).
+  // Urutan = tanggal transaksi terbaru dulu. Jam kartu = `at`, yaitu saat transaksi itu PERTAMA KALI terbaca mesin kita.
   var ACT = { items: null, state: 'loading', q: '', side: 'all', n: 20 };
   function actAtLabel(it) {
     if (!it.at) return fmtDate(it.d, true);
@@ -4868,7 +4868,7 @@
     });
     if (!all.length) { msg('Tidak ada transaksi untuk filter ini.'); return; }
     list.innerHTML = all.slice(0, ACT.n).map(actCard).join('');
-    info.textContent = 'Menampilkan ' + Math.min(ACT.n, all.length) + ' dari ' + all.length + ' transaksi · 30 hari terakhir · jam = saat pertama terbaca';
+    info.textContent = 'Menampilkan ' + Math.min(ACT.n, all.length) + ' dari ' + all.length + ' transaksi · 30 hari terakhir · urut tanggal transaksi · jam = saat pertama terbaca';
     more.style.display = all.length > ACT.n ? '' : 'none';
   }
   function showActivity() {
@@ -4886,7 +4886,13 @@
     cachedJson('/api/smartmoney/insider-feed').then(function (j) {
       if (!j || j.ok === false) { if (!ACT.items) ACT.state = 'error'; }
       else if (j.missing) { ACT.state = 'missing'; ACT.items = null; }
-      else { ACT.items = Array.isArray(j.items) ? j.items : []; ACT.state = 'ok'; }
+      else {
+        // Urut tanggal transaksi terbaru dulu (sama dengan feed baru); feed lama di cache masih urut "saat terbaca".
+        ACT.items = (Array.isArray(j.items) ? j.items : []).slice().sort(function (x, y) {
+          return (x.d < y.d ? 1 : x.d > y.d ? -1 : 0) || ((Date.parse(y.at || 0) || 0) - (Date.parse(x.at || 0) || 0)) || ((y.v || 0) - (x.v || 0));
+        });
+        ACT.state = 'ok';
+      }
       if (S.sub === 'activity') actList();
     });
   }

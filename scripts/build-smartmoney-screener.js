@@ -376,8 +376,8 @@ function buildInsiderFeed(dir, codes, days = 30, max = 1500) {
   // Dulu batas dipotong setelah urut `at`: scrape susulan ratusan transaksi lama (at = jam itu) menggeser transaksi yang
   // lebih baru tetapi terbaca lebih dulu keluar dari feed (mis. GOTO 11 Des hilang, GOTO 25 Nov tampil).
   items.sort((x, y) => (y.d < x.d ? -1 : y.d > x.d ? 1 : 0) || (tm(y) - tm(x)) || (y.v - x.v));
-  const keep = items.slice(0, max);
-  keep.sort((x, y) => (tm(y) - tm(x)) || (y.d < x.d ? -1 : y.d > x.d ? 1 : 0) || (y.v - x.v));
+  const keep = items.slice(0, max);              // tampil: tanggal transaksi terbaru dulu, lalu yang terbaca paling akhir
+  keep.sort((x, y) => (y.d < x.d ? -1 : y.d > x.d ? 1 : 0) || (tm(y) - tm(x)) || (y.v - x.v));   // tanggal transaksi terbaru di atas
   return { v: 1, updated: nowIso, items: keep };
 }
 
