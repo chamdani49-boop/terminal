@@ -385,6 +385,8 @@ def apply(stock, grid, docs, monthly, hist_close_at):
 # Di sini tiap kolom dicocokkan ke periode aslinya (nilai pendapatan / laba / ekuitas sama dengan kolom data mentah),
 # lalu disusun ulang: quarters['Q1'] = Q1 tahun berjalan, dst. Kuartal tahun berjalan yang kosong diisi dari R2 bila ada.
 
+BALANCE = ('total_equity', 'shares_bn', 'shares', 'cash', 'net_debt', 'total_debt', 'bvps')   # pos neraca: nilai akhir periode
+
 _MATCH_ROWS = (('total_revenue', ('total pendapatan',)), ('net_income', ('pemilik entitas induk',)),
                ('total_equity', ('total ekuitas',)))
 
@@ -488,6 +490,19 @@ def normalize_quarters(stock, grid, docs, monthly, hist_close_at):
     stock['quarters'] = {k: new.get(k) or dict(blank) for k in ('Q1', 'Q2', 'Q3', 'Q4')}
     stock['q_price_libur'] = {k: new_libur.get(k, False) for k in ('Q1', 'Q2', 'Q3', 'Q4')}
     stock['q1'] = new['Q%d' % latest]                     # mesin valuasi memakai q1 sebagai neraca TERBARU (sama seperti sebelumnya)
+    # Kolom TTM / tahun berjalan (H): pos NERACA = kuartal terbaru. Rumus Excel INDEX(D:G, COUNT) mengambil kolom terakhir terisi,
+    # yang karena urutan terbaru-dulu justru kuartal TERLAMA (UNVR: ekuitas Q2, bukan Q3). Pendapatan/laba/EPS/ROE TTM diisi
+    # build-valuation dari Key Stats (Σ 4 kuartal terakhir), tidak diubah di sini.
+    ann, lq = stock.get('annualized'), stock['q1']
+    if ann is not None:
+        for k in BALANCE:
+            if lq.get(k) is not None:
+                ann[k] = lq[k]
+        if ann.get('bvps'):
+            ann['pbv'] = None                             # dihitung ulang dari harga (fill_holiday_prices / harga live di web)
+        ann['market_cap'] = None
+        if ann.get('net_income') is not None and ann.get('total_equity'):
+            ann['roe'] = ann['net_income'] / ann['total_equity'] * 100   # cadangan; ROE TTM Key Stats menimpanya bila ada
     stock['q_label'] = 'Q%d' % latest
     stock['q_year'] = year
     return {'moved': moved, 'filled_from_r2': filled, 'latest': 'Q%d %d' % (latest, year)}
