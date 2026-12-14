@@ -297,6 +297,8 @@ a.acct-nav-page{text-decoration:none}
 
 .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;transition:color .15s}
 .bottom-nav-item .bn-icon{font-size:18px;line-height:1}
+/* display:flex di atas mengalahkan atribut hidden → tombol Smart $ tetap tampil walau disembunyikan admin */
+.bottom-nav-item[hidden]{display:none}
 .bottom-nav-item.active{color:var(--accent)}
 .bottom-nav-item.active .bn-icon{filter:drop-shadow(0 0 4px var(--accent))}
 @media (min-width:481px){.wrap{border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh}}
