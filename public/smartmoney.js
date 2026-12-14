@@ -1079,7 +1079,8 @@
     '.smm-nh .p{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--text2)}',
     '.smm-nh .p b{color:var(--text)}.smm-nh .p b.smm-up{color:var(--green)}.smm-nh .p b.smm-dn{color:var(--red)}',
     '.smm-nh .d{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700}',
-    '.smm-net{position:relative;margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}',
+    '.smm-net{position:relative;margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}',
+    '.smm-net:active{cursor:grabbing}',
     '.smm-net.zoomed{cursor:grab}',
     '.smm-net-zb{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px}',
     '.smm-net-zb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer}',
@@ -3004,7 +3005,7 @@
     return P;
   }
   function netSvg(F, G, P, W, H, sel, z) {
-    z = z || { s: 1, x: 0, y: 0 };
+    z = z || netFitZ();
     var col = function (nd) { return F.ty[nd.i] === 'A' ? NET_A : NET_D; };
     var hl = {}; if (sel != null) { hl[sel] = 1; G.edges.forEach(function (e) { if (e[0] === sel) hl[e[1]] = 1; if (e[1] === sel) hl[e[0]] = 1; }); }
     var dim = function (i) { return sel != null && i !== 0 && !hl[i] ? ' opacity=".28"' : ''; };
@@ -3097,34 +3098,58 @@
         (F.as && hold.some(function (h) { return F.as[h.c]; }) ? '. Saham yang data ' + netMonthLbl(m) + ' belum terbit memakai data terakhirnya' : '') + '</div>' +
       '<div class="smm-pp-list">' + rows + '</div>';
     if (!now.length) return html + note('Tidak ada kepemilikan >1% di bulan ini, jadi network tidak ditampilkan.');
-    var G = netGraph(F, N, hold), W = 360, H = netHeight(G.nodes.length), key = N + '|' + m + '|' + H, P = NET.lay[key];
-    NET_H = H;   // dipakai batas geser/zoom
-    if (!P || P.length !== G.nodes.length) P = NET.lay[key] = netLayout(G, W, H);
+    // Ruang luas: tata letak dihitung di "dunia" yang makin lebar untuk graf ramai (titik lebih renggang),
+    // lalu ditampilkan lewat jendela tetap (NET_W × NET_H) yang bisa digeser & di-zoom bebas.
+    var G = netGraph(F, N, hold), W = NET_W, H = NET_H, k = clamp(Math.sqrt(G.nodes.length / 16), 1, 3.2);
+    var key = N + '|' + m + '|' + k.toFixed(2), P = NET.lay[key];
+    if (!P || P.length !== G.nodes.length) P = NET.lay[key] = netLayout(G, W * k, H * k);
+    NET_BB = netBounds(G, P);
+    NET_FIT = netFit(NET_BB);
+    if (_pp.nzKey !== key) { _pp.nzKey = key; _pp.nz = null; }
     var sel = _pp.nsel != null && _pp.nsel < G.nodes.length ? _pp.nsel : null;
-    var z = _pp.nz || { s: 1, x: 0, y: 0 };
+    var z = _pp.nz = netZClamp(_pp.nz || netFitZ());
     setTimeout(netZoomBind, 0);
     return html + '<div class="smm-net" id="smmNet">' + netSvg(F, G, P, W, H, sel, z) +
       '<div class="smm-net-zb"><button data-act="ppnz" data-v="in" aria-label="Perbesar">+</button><button data-act="ppnz" data-v="out" aria-label="Perkecil">−</button><button data-act="ppnz" data-v="0" aria-label="Ukuran awal">↺</button></div>' +
       (sel != null ? netTip(F, G, P, W, H, sel) : '') + '</div>' +
       '<div class="smm-net-lg"><span><i style="background:' + NET_D + '"></i>Domestik</span><span><i style="background:' + NET_A + '"></i>Asing</span></div>' +
-      '<div class="smm-desc" style="font-size:11px;margin-bottom:6px">Pemegang &gt;1% (KSEI) per ' + netMonthLbl(m, true) + '. Ketuk titik untuk detail. Cubit dua jari (atau tombol +/−) untuk memperbesar graf; geser satu jari saat diperbesar. Domestik/Asing dari data KSEI bila tersedia; bila tidak, ditebak dari bentuk badan usaha.</div>';
+      '<div class="smm-desc" style="font-size:11px;margin-bottom:6px">Pemegang &gt;1% (KSEI) per ' + netMonthLbl(m, true) + '. Ketuk titik untuk detail. Geser satu jari untuk menjelajah, cubit dua jari (atau tombol +/−) untuk zoom, ↺ untuk melihat seluruh graf. Domestik/Asing dari data KSEI bila tersedia; bila tidak, ditebak dari bentuk badan usaha.</div>';
   }
   // Zoom/geser graf HANYA di dalam kotak network (halaman tidak ikut membesar).
   // HP: cubit dua jari = zoom, satu jari = geser saat diperbesar. PC: Ctrl/⌘ + scroll = zoom, seret = geser.
-  var NET_W = 360, NET_H = 400, NET_ZMAX = 4;
-  // Graf ramai (banyak saham/pemegang) → kotak lebih tinggi agar label tidak saling menimpa.
-  function netHeight(n) { return n > 20 ? Math.min(1300, 400 + (n - 20) * 10) : 400; }
+  var NET_W = 360, NET_H = 460, NET_BB = { x1: 0, y1: 0, x2: 360, y2: 460 }, NET_FIT = { s: 1, x: 0, y: 0 };
+  // Batas graf (simpul + label) di koordinat dunia.
+  function netBounds(G, P) {
+    var bb = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+    G.nodes.forEach(function (nd, i) {
+      var b = netBox(nd), x = P[i][0], y = P[i][1] + b.oy;
+      bb.x1 = Math.min(bb.x1, x - b.w / 2); bb.x2 = Math.max(bb.x2, x + b.w / 2);
+      bb.y1 = Math.min(bb.y1, y - b.h / 2); bb.y2 = Math.max(bb.y2, y + b.h / 2);
+    });
+    return isFinite(bb.x1) ? bb : { x1: 0, y1: 0, x2: NET_W, y2: NET_H };
+  }
+  // Tampilan awal = seluruh graf terlihat (zoom bisa < 1). Batas zoom relatif terhadap tampilan itu.
+  function netFit(bb) {
+    var pad = 18, bw = bb.x2 - bb.x1 + 2 * pad, bh = bb.y2 - bb.y1 + 2 * pad;
+    var s = Math.min(NET_W / bw, NET_H / bh, 1.6);
+    return { s: s, x: NET_W / 2 - (bb.x1 + bb.x2) / 2 * s, y: NET_H / 2 - (bb.y1 + bb.y2) / 2 * s };
+  }
+  function netFitZ() { return { s: NET_FIT.s, x: NET_FIT.x, y: NET_FIT.y }; }
+  function netZMin() { return NET_FIT.s * 0.6; }
+  function netZMax() { return Math.max(4, NET_FIT.s * 9); }
+  // Geser bebas ke segala arah, asal sebagian graf tetap di jendela (tidak tersesat di ruang kosong).
   function netZClamp(z) {
-    z.s = clamp(z.s, 1, NET_ZMAX);
-    if (z.s <= 1.001) { z.s = 1; z.x = 0; z.y = 0; return z; }
-    z.x = clamp(z.x, NET_W - NET_W * z.s, 0); z.y = clamp(z.y, NET_H - NET_H * z.s, 0);
+    z.s = clamp(z.s, netZMin(), netZMax());
+    var bb = NET_BB, m = 0.25;
+    z.x = clamp(z.x, NET_W * m - bb.x2 * z.s, NET_W * (1 - m) - bb.x1 * z.s);
+    z.y = clamp(z.y, NET_H * m - bb.y2 * z.s, NET_H * (1 - m) - bb.y1 * z.s);
     return z;
   }
   function netZoomStep(v) {
-    var z = _pp.nz || { s: 1, x: 0, y: 0 };
-    if (v === '0') z = { s: 1, x: 0, y: 0 };
+    var z = _pp.nz || netFitZ();
+    if (v === '0') z = netFitZ();
     else {
-      var ns = clamp(z.s * (v === 'in' ? 1.4 : 1 / 1.4), 1, NET_ZMAX), cx = NET_W / 2, cy = NET_H / 2;
+      var ns = clamp(z.s * (v === 'in' ? 1.4 : 1 / 1.4), netZMin(), netZMax()), cx = NET_W / 2, cy = NET_H / 2;
       z.x = cx - (cx - z.x) / z.s * ns; z.y = cy - (cy - z.y) / z.s * ns; z.s = ns;
     }
     _pp.nz = netZClamp(z); sheetRender();
@@ -3133,12 +3158,12 @@
     var el = document.getElementById('smmNet'); if (!el || el.__zb || !_pp) return;
     el.__zb = true;
     var svg = el.querySelector('svg'), g = svg && svg.querySelector('.zg'); if (!g) return;
-    var z = _pp.nz = netZClamp(_pp.nz || { s: 1, x: 0, y: 0 }), gest = null, moved = false, supUntil = 0;
+    var z = _pp.nz = netZClamp(_pp.nz || netFitZ()), gest = null, moved = false, supUntil = 0;
     var apply = function () {
       netZClamp(z);
       g.setAttribute('transform', 'translate(' + z.x.toFixed(1) + ' ' + z.y.toFixed(1) + ') scale(' + z.s.toFixed(3) + ')');
-      el.style.touchAction = z.s > 1 ? 'none' : 'pan-y';   // diperbesar: 1 jari menggeser graf, bukan halaman
-      el.classList.toggle('zoomed', z.s > 1);
+      el.style.touchAction = 'none';   // di dalam kotak, 1 jari selalu menjelajah graf (halaman digulir dari luar kotak)
+      el.classList.toggle('zoomed', z.s > NET_FIT.s * 1.01);
     };
     var vb = function (cx, cy) { var r = svg.getBoundingClientRect(); return [(cx - r.left) * NET_W / r.width, (cy - r.top) * NET_H / r.height]; };
     var k = function () { var r = svg.getBoundingClientRect(); return NET_W / (r.width || NET_W); };
@@ -3150,7 +3175,7 @@
         e.preventDefault();   // cegah browser memperbesar seluruh halaman
         var m = mid(e.touches);
         gest = { t: 'pinch', d0: dist(e.touches), s0: z.s, wx: (m[0] - z.x) / z.s, wy: (m[1] - z.y) / z.s };
-      } else if (e.touches.length === 1 && z.s > 1) {
+      } else if (e.touches.length === 1) {
         gest = { t: 'pan', cx: e.touches[0].clientX, cy: e.touches[0].clientY, x0: z.x, y0: z.y };
       } else gest = null;
     }, { passive: false });
@@ -3158,7 +3183,7 @@
       if (!gest) return;
       if (gest.t === 'pinch' && e.touches.length === 2) {
         e.preventDefault();
-        var m = mid(e.touches), ns = clamp(gest.s0 * dist(e.touches) / gest.d0, 1, NET_ZMAX);
+        var m = mid(e.touches), ns = clamp(gest.s0 * dist(e.touches) / gest.d0, netZMin(), netZMax());
         z.s = ns; z.x = m[0] - gest.wx * ns; z.y = m[1] - gest.wy * ns; moved = true; apply();
       } else if (gest.t === 'pan' && e.touches.length === 1) {
         e.preventDefault();
@@ -3169,17 +3194,17 @@
     }, { passive: false });
     el.addEventListener('touchend', function (e) {
       if (e.touches.length === 0) { if (moved) supUntil = Date.now() + 400; gest = null; }
-      else if (e.touches.length === 1 && gest && gest.t === 'pinch') gest = z.s > 1 ? { t: 'pan', cx: e.touches[0].clientX, cy: e.touches[0].clientY, x0: z.x, y0: z.y } : null;
+      else if (e.touches.length === 1 && gest && gest.t === 'pinch') gest = { t: 'pan', cx: e.touches[0].clientX, cy: e.touches[0].clientY, x0: z.x, y0: z.y };
     });
     el.addEventListener('gesturestart', function (e) { e.preventDefault(); });   // Safari iOS
     el.addEventListener('wheel', function (e) {
       if (!(e.ctrlKey || e.metaKey)) return;   // scroll biasa tetap menggulir popup
       e.preventDefault();
-      var p = vb(e.clientX, e.clientY), ns = clamp(z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1, NET_ZMAX);
+      var p = vb(e.clientX, e.clientY), ns = clamp(z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), netZMin(), netZMax());
       z.x = p[0] - (p[0] - z.x) / z.s * ns; z.y = p[1] - (p[1] - z.y) / z.s * ns; z.s = ns; apply();
     }, { passive: false });
     el.addEventListener('mousedown', function (e) {
-      if (z.s <= 1 || e.button !== 0 || e.target.closest('.smm-net-zb,.smm-net-tip')) return;
+      if (e.button !== 0 || e.target.closest('.smm-net-zb,.smm-net-tip')) return;
       var sx = e.clientX, sy = e.clientY, x0 = z.x, y0 = z.y; moved = false;
       var mv = function (ev) { var dx = (ev.clientX - sx) * k(), dy = (ev.clientY - sy) * k(); if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; z.x = x0 + dx; z.y = y0 + dy; apply(); };
       var up = function () { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); if (moved) supUntil = Date.now() + 300; };
