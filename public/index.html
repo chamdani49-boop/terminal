@@ -30518,15 +30518,15 @@ body.vl-maxing{overflow:hidden}
     // Begitu Excel diupload dgn Q3 (kolom F) / Q4 (kolom G) terisi, kolomnya muncul sendiri.
     // quarters.Q1..Q4 = kuartal 1..4 tahun berjalan (disusun build-valuation menurut periode asli). s.q1 = kuartal TERBARU
     // (dipakai mesin valuasi), bukan selalu Q1 → kolom Q1 diambil dari quarters.Q1; s.q1 hanya cadangan data lama.
+    // Laporan tahunan (FY) untuk tahun kuartal berjalan sudah ada (mis. FY 2026 terbit) → kolom Q1..Q4 tahun itu dan TTM
+    // tidak ditampilkan: isinya sudah tercakup di kolom tahun 2026. Kuartal & TTM hanya tampil selama tahunnya belum ditutup FY.
+    const _fyDone = !!s.q_year && yearsDesc.length && parseInt(yearsDesc[0],10) >= s.q_year;
     const _q1 = s.q_year ? _q.Q1 : (_q.Q1 || s.q1);
-    if(_hasVals(_q1)) cols.push({ key:'Q1', label:'Q1', a:_q1 });
-    ['Q2','Q3','Q4'].forEach(function(qn){
+    if(!_fyDone && _hasVals(_q1)) cols.push({ key:'Q1', label:'Q1', a:_q1 });
+    if(!_fyDone) ['Q2','Q3','Q4'].forEach(function(qn){
       if(_hasVals(_q[qn])) cols.push({ key:qn, label:qn, a:_q[qn] });
     });
-    // "TTM <tahun berjalan>" — disembunyikan bila kosong (mis. Q1..Q4 belum ada data).
-    // Laporan tahunan (FY) untuk tahun kuartal berjalan sudah ada (mis. FY 2026 terbit) → TTM = laporan tahunan itu,
-    // jadi kolom TTM tidak ditampilkan; kolom tahun terbaru sudah memuatnya.
-    const _fyDone = !!s.q_year && yearsDesc.length && parseInt(yearsDesc[0],10) >= s.q_year;
+    // "TTM <tahun berjalan>" — disembunyikan bila kosong (mis. Q1..Q4 belum ada data) atau FY tahun itu sudah ada.
     if(!_fyDone && _hasVals(s.annualized)) cols.push({ key:'tb', label:'TTM '+_runYr, a:s.annualized });
     yearsDesc.forEach(y=> cols.push({ key:y, label:y, a:s.annual[y]||{} }));
     head.innerHTML = '<tr><th>Metrik</th>'+cols.map(c=>'<th>'+c.label+'</th>').join('')+'</tr>';
