@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<!-- Tautan dari Home (/dashboard#go=<menu>): sembunyikan isi halaman sampai menu tujuan aktif
+     (acct-nav.js deepLink → window.__esGoReveal), supaya halaman Dashboard bawaan tidak sempat
+     terlihat sekian detik sebelum pindah. Pengaman: tampil sendiri setelah 4 dtk. -->
+<style>
+html.es-golink .page{opacity:0 !important;pointer-events:none}
+html.es-golink-in .page.active{animation:esGoIn .22s ease-out}
+@keyframes esGoIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.es-golink-in .page.active{animation:none}}
+</style>
+<script>
+(function () {
+  if (!/^#go=/.test(location.hash || '')) return;
+  var d = document.documentElement, done = false;
+  d.classList.add('es-golink');
+  window.__esGoReveal = function () {
+    if (done) return; done = true;
+    d.classList.remove('es-golink'); d.classList.add('es-golink-in');
+    setTimeout(function () { d.classList.remove('es-golink-in'); }, 400);
+  };
+  setTimeout(window.__esGoReveal, 4000);
+})();
+</script>
 <script>
 /* Kode saham terakhir yang DIPILIH user, dipakai bersama semua menu yang punya pencarian saham
    (Dashboard, Valuasi, Tracker > Analisis, Pasar Live chart 1, Smart Money, StockPro).

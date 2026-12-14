@@ -227,11 +227,16 @@
   // Format: /dashboard#go=<halaman>[/<label sub-menu>][&stock=<KODE>]
   // Contoh: #go=screening · #go=tracker · #go=dashboard&stock=BBCA
   // Memakai go() di atas (klik menu yang sudah ada), jadi efek samping halaman tetap jalan.
+  // Tampilkan isi halaman (disembunyikan skrip awal di index.html selama menuju menu tujuan).
+  function reveal(delay) {
+    var f = window.__esGoReveal; if (typeof f !== 'function') return;
+    if (delay) setTimeout(f, delay); else f();
+  }
   function deepLink() {
     var m = /^#go=([^&]*)(?:&stock=([^&]*))?/.exec(location.hash || '');
-    if (!m) return;
+    if (!m) { reveal(); return; }
     var target, stock = null;
-    try { target = decodeURIComponent(m[1]); stock = m[2] ? decodeURIComponent(m[2]) : null; } catch (_) { return; }
+    try { target = decodeURIComponent(m[1]); stock = m[2] ? decodeURIComponent(m[2]) : null; } catch (_) { reveal(); return; }
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
     var parts = target.split('/');
     var page = parts[0], subLabel = parts.slice(1).join('/');
@@ -241,8 +246,8 @@
       (function waitScr() {
         var sm = window.SmartMoney;
         // tunggu menu Smart Money disuntik (setelah /api/me) supaya status akses sudah diketahui
-        if (sm && typeof sm.openScreening === 'function' && document.getElementById('page-smartmoney')) { sm.openScreening(); return; }
-        if (tries++ < 75) setTimeout(waitScr, 200);
+        if (sm && typeof sm.openScreening === 'function' && document.getElementById('page-smartmoney')) { sm.openScreening(); reveal(60); return; }
+        if (tries++ < 75) setTimeout(waitScr, 200); else reveal();
       })();
       return;
     }
@@ -252,8 +257,8 @@
       (function waitSmm() {
         var sm = window.SmartMoney;
         // tunggu menu Smart Money disuntik (setelah /api/me) supaya status akses sudah diketahui
-        if (sm && typeof sm.openSub === 'function' && document.getElementById('page-smartmoney')) { sm.openSub(SMM_SUBS[subLabel][0], SMM_SUBS[subLabel][1]); return; }
-        if (tries++ < 75) setTimeout(waitSmm, 200);
+        if (sm && typeof sm.openSub === 'function' && document.getElementById('page-smartmoney')) { sm.openSub(SMM_SUBS[subLabel][0], SMM_SUBS[subLabel][1]); reveal(60); return; }
+        if (tries++ < 75) setTimeout(waitSmm, 200); else reveal();
       })();
       return;
     }
@@ -267,9 +272,10 @@
       }
       if (!(appReady && dataReady)) {
         if (tries++ < 75) setTimeout(wait, 200);   // maks ±15 dtk (menu Smart Money disuntik setelah /api/me)
+        else reveal();
         return;
       }
-      if (stock) { try { window.selectStock(stock.toUpperCase()); } catch (_) {} return; }
+      if (stock) { try { window.selectStock(stock.toUpperCase()); } catch (_) {} reveal(30); return; }
       var gi = -1, si = null, i;
       for (i = 0; i < MENU.length; i++) if (MENU[i].page === page) { gi = i; break; }
       if (gi >= 0) {
@@ -277,8 +283,10 @@
           for (i = 0; i < MENU[gi].subs.length; i++) if (MENU[gi].subs[i].label === subLabel) { si = i; break; }
         }
         go(gi, si);
+        reveal(si != null ? 260 : 30);   // sub-menu dijalankan go() ±beberapa ratus ms kemudian
       } else {
         tab.click();   // halaman tanpa grup menu (mis. Smart Money)
+        reveal(60);
       }
     })();
   }
