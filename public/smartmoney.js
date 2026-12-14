@@ -2939,61 +2939,59 @@
     var lh = nd.t === 'c' ? txt.length * 10 + 6 : 18;
     return { w: Math.max(2 * nd.r, chars * fs * 0.68) + 12, h: 2 * nd.r + lh + 4, oy: lh / 2 };
   }
-  // Tata letak AKAR (radial, rapi): nama di tengah → saham melingkar di cincin 1 → pemegang tiap saham
-  // menyebar ke luar di sektor sahamnya sendiri (baris demi baris), jadi garis tidak saling silang.
-  // Pemegang yang sama di beberapa saham diletakkan di antara saham-saham itu. Deterministik.
+  // Tata letak AKAR (radial, rapi): nama di tengah → saham melingkar di cincin 1 (posisi DIKUNCI) → pemegang
+  // tiap saham menyebar ke luar di sektor sahamnya sendiri. Perapian akhir hanya menggeser PEMEGANG ke arah luar
+  // sepanjang akarnya, jadi bentuk akar tidak pernah rusak. Pemegang bersama di antara saham-sahamnya. Deterministik.
   function netLayout(G, W, H) {
-    var BX = G.nodes.map(netBox), n = G.nodes.length, cx = W / 2, cy = H / 2, P = new Array(n);
+    var BX = G.nodes.map(netBox), n = G.nodes.length, cx = W / 2, cy = H / 2, P = new Array(n), A = new Array(n), R = new Array(n);
     var stocks = [], par = {};
     G.nodes.forEach(function (nd, i) { if (nd.t === 's') stocks.push(i); });
     G.edges.forEach(function (e) { if (G.nodes[e[0]].t === 's') (par[e[1]] = par[e[1]] || []).push(e[0]); });
     var S = stocks.length || 1, w = 2 * Math.PI / S;
-    var R1 = Math.max(130, S * 92 / (2 * Math.PI));
-    P[0] = [cx, cy];
+    var sw = stocks.reduce(function (m, si) { return Math.max(m, BX[si].w); }, 60);
+    var R1 = Math.max(120, S * (sw + 24) / (2 * Math.PI));
+    var put = function (i, a, r) { A[i] = a; R[i] = r; P[i] = [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    P[0] = [cx, cy]; A[0] = 0; R[0] = 0;
     var ang = {};
-    stocks.forEach(function (si, q) { var a = w * q - Math.PI / 2; ang[si] = a; P[si] = [cx + Math.cos(a) * R1, cy + Math.sin(a) * R1]; });
-    // Kelompokkan pemegang per saham induk (pemegang bersama → sudut rata-rata saham-sahamnya).
+    stocks.forEach(function (si, q) { var a = w * q - Math.PI / 2; ang[si] = a; put(si, a, R1); });
     var groups = {}, shared = [];
     G.nodes.forEach(function (nd, i) {
       if (nd.t !== 'p') return;
       var ps = par[i] || [];
       if (ps.length > 1) shared.push(i); else (groups[ps[0]] = groups[ps[0]] || []).push(i);
     });
-    var ROW = 58, GAP = 26;
+    // Jarak yang dibutuhkan label di arah tertentu (kotak label horizontal yang diproyeksikan).
+    var need = function (b, a, tang) { var c = Math.abs(Math.cos(a)), s2 = Math.abs(Math.sin(a)); return tang ? b.w * s2 + b.h * c : b.w * c + b.h * s2; };
     stocks.forEach(function (si) {
       var list = (groups[si] || []).sort(function (a, b) { return (G.nodes[b].pct || 0) - (G.nodes[a].pct || 0); });
-      var a0 = ang[si], k = 0, row = 0;
+      if (!list.length) return;
+      var a0 = ang[si], span = w * 0.8, bw = { w: 0, h: 0 };
+      list.forEach(function (ni) { bw.w = Math.max(bw.w, BX[ni].w); bw.h = Math.max(bw.h, BX[ni].h); });
+      var step = need(bw, a0, false) * 0.75 + 8, k = 0, r = R1 + need(BX[si], a0, false) / 2 + step;
       while (k < list.length) {
-        var R = R1 + 95 + row * ROW, span = w * 0.86;
-        // Kapasitas baris: jarak antar label sepanjang busur, memperhitungkan lebar label (miring = lebih hemat).
-        var cap = Math.max(1, Math.floor(span * R / (64 + GAP)));
+        var cap = Math.max(1, Math.floor(span * r / (need(bw, a0, true) + 8)));
         var take = list.slice(k, k + cap);
-        take.forEach(function (ni, t) {
-          var a = take.length === 1 ? a0 : a0 - span / 2 + span * (t + 0.5) / take.length;
-          P[ni] = [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
-        });
-        k += take.length; row++;
+        take.forEach(function (ni, t) { put(ni, take.length === 1 ? a0 : a0 - span / 2 + span * (t + 0.5) / take.length, r); });
+        k += take.length; r += step;
       }
     });
     shared.forEach(function (ni) {
       var sx = 0, sy = 0; (par[ni] || []).forEach(function (si) { sx += Math.cos(ang[si]); sy += Math.sin(ang[si]); });
-      var a = Math.atan2(sy, sx), R = R1 + 70;
-      P[ni] = [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
+      put(ni, Math.atan2(sy, sx), R1 + 80);
     });
-    for (var z = 0; z < n; z++) if (!P[z]) P[z] = [cx, cy];
-    // Rapikan: pisahkan kotak label yang masih bertabrakan. Tengah tetap; saham hampir tetap (struktur akar terjaga).
-    var wt = function (i) { return i === 0 ? 0 : G.nodes[i].t === 's' ? 0.15 : 1; };
-    for (var pass = 0; pass < 600; pass++) {
+    for (var z = 0; z < n; z++) if (!P[z]) put(z, 0, R1);
+    // Perapian: bila dua label bertabrakan, pemegang yang lebih jauh dari tengah digeser ke luar sepanjang akarnya.
+    for (var pass = 0; pass < 900; pass++) {
       var hit = false;
       for (var i1 = 0; i1 < n; i1++) for (var j1 = i1 + 1; j1 < n; j1++) {
-        var A1 = BX[i1], B1 = BX[j1], qx = P[i1][0] - P[j1][0], qy = (P[i1][1] + A1.oy) - (P[j1][1] + B1.oy);
-        var px = (A1.w + B1.w) / 2 + 4 - Math.abs(qx), py = (A1.h + B1.h) / 2 + 4 - Math.abs(qy);
+        var B1 = BX[i1], B2 = BX[j1], qx = P[i1][0] - P[j1][0], qy = (P[i1][1] + B1.oy) - (P[j1][1] + B2.oy);
+        var px = (B1.w + B2.w) / 2 + 4 - Math.abs(qx), py = (B1.h + B2.h) / 2 + 4 - Math.abs(qy);
         if (px <= 0 || py <= 0) continue;
+        var mi = G.nodes[i1].t === 'p', mj = G.nodes[j1].t === 'p';
+        if (!mi && !mj) continue;   // tengah & saham tidak pernah digeser
+        var mv = !mi ? j1 : !mj ? i1 : (R[i1] >= R[j1] ? i1 : j1);
         hit = true;
-        var wi = wt(i1), wj = wt(j1), tot = wi + wj || 1;
-        // Dorong ke arah luar (menjauhi tengah) supaya akar memanjang, bukan menumpuk.
-        if (px < py) { var sx2 = (qx >= 0 ? 1 : -1) * px; P[i1][0] += sx2 * wi / tot; P[j1][0] -= sx2 * wj / tot; }
-        else { var sy2 = (qy >= 0 ? 1 : -1) * py; P[i1][1] += sy2 * wi / tot; P[j1][1] -= sy2 * wj / tot; }
+        put(mv, A[mv], R[mv] + Math.min(px, py) + 2);
       }
       if (!hit) break;
     }
