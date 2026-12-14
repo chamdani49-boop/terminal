@@ -3008,7 +3008,7 @@
       });
     }
     // Tahap akhir: pisahkan kotak label yang masih bertabrakan (tanpa gaya pegas), simpul tengah tetap.
-    for (var pass = 0; pass < 160; pass++) {
+    for (var pass = 0; pass < 600; pass++) {
       var hit = false;
       for (var i1 = 0; i1 < n; i1++) for (var j1 = i1 + 1; j1 < n; j1++) {
         var A1 = BX[i1], B1 = BX[j1], qx = P[i1][0] - P[j1][0], qy = (P[i1][1] + A1.oy) - (P[j1][1] + B1.oy);
