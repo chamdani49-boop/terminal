@@ -1081,6 +1081,8 @@
     '.smm-nh .d{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700}',
     '.smm-net{position:relative;margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}',
     '.smm-net:active{cursor:grabbing}',
+    '.smm-net .cring{transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}',
+    '@media (prefers-reduced-motion:reduce){.smm-net .cring{transition:none}}',
     '.smm-net-all{position:absolute;top:8px;left:8px;z-index:2;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}',
     '.smm-net-all[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}',
     '.smm-net.zoomed{cursor:grab}',
@@ -2997,6 +2999,8 @@
     }
     return P;
   }
+  // Cincin bintik di simpul tengah berputar mengikuti zoom (zoom in = searah jarum jam, zoom out = sebaliknya).
+  function netSpin(s) { return (-Math.log(s || 1) * 70).toFixed(1); }
   function netSvg(F, G, P, W, H, sel, z) {
     z = z || netFitZ();
     var col = function (nd) { return F.ty[nd.i] === 'A' ? NET_A : NET_D; };
@@ -3027,7 +3031,7 @@
       }
       var c = col(nd), isC = nd.t === 'c';
       return g + '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 8) + '" fill="transparent"/>' +
-        (isC ? '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 5) + '" fill="none" stroke="' + c + '" stroke-opacity=".4" stroke-width="3" stroke-dasharray="3 3"/>' : '') +
+        (isC ? '<circle class="cring" cx="' + x + '" cy="' + y + '" r="' + (R + 5) + '" fill="none" stroke="' + c + '" stroke-opacity=".4" stroke-width="3" stroke-dasharray="3 3" stroke-dashoffset="' + netSpin(z.s) + '"/>' : '') +
         '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="' + c + '"' + (isC ? '' : ' fill-opacity=".9"') + '/>' +
         (isC
           ? netWrap(nd.label, 18).map(function (ln, j) { return '<text x="' + x + '" y="' + (yy + R + 15 + j * 10) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--text)">' + esc(ln) + '</text>'; }).join('')
@@ -3152,7 +3156,9 @@
       var ns = clamp(z.s * (v === 'in' ? 1.4 : 1 / 1.4), netZMin(), netZMax()), cx = NET_W / 2, cy = NET_H / 2;
       z.x = cx - (cx - z.x) / z.s * ns; z.y = cy - (cy - z.y) / z.s * ns; z.s = ns;
     }
-    _pp.nz = netZClamp(z); sheetRender();
+    z = netZClamp(z);
+    var el = document.getElementById('smmNet');
+    if (el && el.__setZ) el.__setZ(z); else { _pp.nz = z; sheetRender(); }
   }
   function netZoomBind() {
     var el = document.getElementById('smmNet'); if (!el || el.__zb || !_pp) return;
@@ -3162,6 +3168,7 @@
     var apply = function () {
       netZClamp(z);
       g.setAttribute('transform', 'translate(' + z.x.toFixed(1) + ' ' + z.y.toFixed(1) + ') scale(' + z.s.toFixed(3) + ')');
+      var ring = svg.querySelector('.cring'); if (ring) ring.setAttribute('stroke-dashoffset', netSpin(z.s));
       el.style.touchAction = 'none';   // di dalam kotak, 1 jari selalu menjelajah graf (halaman digulir dari luar kotak)
       el.classList.toggle('zoomed', z.s > NET_FIT.s * 1.01);
     };
@@ -3210,6 +3217,7 @@
       var up = function () { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); if (moved) supUntil = Date.now() + 300; };
       window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
     });
+    el.__setZ = function (t) { z.s = t.s; z.x = t.x; z.y = t.y; _pp.nz = z; apply(); };
     // Ketukan sesudah menggeser/mencubit bukan pilihan simpul.
     el.addEventListener('click', function (e) { if (Date.now() < supUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
     apply();
