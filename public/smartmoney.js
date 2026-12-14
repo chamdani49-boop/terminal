@@ -1081,6 +1081,8 @@
     '.smm-nh .d{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700}',
     '.smm-net{position:relative;margin-top:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}',
     '.smm-net:active{cursor:grabbing}',
+    '.smm-net-all{position:absolute;top:8px;left:8px;z-index:2;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}',
+    '.smm-net-all[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}',
     '.smm-net.zoomed{cursor:grab}',
     '.smm-net-zb{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px}',
     '.smm-net-zb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer}',
@@ -2898,14 +2900,17 @@
   // (logo kecil + % kepemilikan). Pemegang lain = gelembung yang besarnya mengikuti % terbesarnya.
   var NET_RC = 14, NET_RS = 9;
   function netBubble(pct) { return clamp(3.5 + 7 * Math.sqrt((pct || 0) / 20), 4, 11); }
-  function netGraph(F, N, hold) {
+  var NET_FEW = 4;   // mode Ringkas: pemegang lain terbesar per saham (seperti Stockbit)
+  function netGraph(F, N, hold, all) {
     var me = F.ix[N], nodes = [{ k: 'p' + me, t: 'c', i: me, label: F.names[me], r: NET_RC }], edges = [], at = {};
     at['p' + me] = 0;
     var stocks = hold.filter(function (h) { return h.pct != null; }).slice(0, 15);
     stocks.forEach(function (h) {
       var si = nodes.length; nodes.push({ k: 's' + h.c, t: 's', c: h.c, label: h.c, pct: h.pct, r: NET_RS });
       edges.push([0, si, 96]);
-      (F.s[h.c] || []).filter(function (r) { return r[1] != null && r[0] !== me; }).forEach(function (r) {
+      var others = (F.s[h.c] || []).filter(function (r) { return r[1] != null && r[0] !== me; })
+        .sort(function (a, b) { return b[1] - a[1]; });
+      (all ? others : others.slice(0, NET_FEW)).forEach(function (r) {
         var k = 'p' + r[0], ni = at[k];
         if (ni === undefined) { ni = at[k] = nodes.length; nodes.push({ k: k, t: 'p', i: r[0], label: F.names[r[0]], pct: 0 }); }
         if (r[1] > nodes[ni].pct) nodes[ni].pct = r[1];
@@ -2932,7 +2937,7 @@
     var fs = nd.t === 'c' ? 8.5 : 7, txt = nd.t === 'c' ? netWrap(nd.label, 18) : [nd.t === 's' ? nd.c : netCut(nd.label.toUpperCase(), 24)];
     var chars = txt.reduce(function (m, x) { return Math.max(m, x.length); }, 0);
     var lh = nd.t === 'c' ? txt.length * 10 + 6 : 18;
-    return { w: Math.max(2 * nd.r, chars * fs * 0.56) + 6, h: 2 * nd.r + lh, oy: lh / 2 };
+    return { w: Math.max(2 * nd.r, chars * fs * 0.68) + 12, h: 2 * nd.r + lh + 4, oy: lh / 2 };
   }
   // Tata letak gaya-pegas sederhana, deterministik (tanpa acak) agar posisi stabil saat dirender ulang.
   function netLayout(G, W, H) {
@@ -2958,7 +2963,7 @@
         var A = BX[a1], B = BX[b1], ddx = dx, ddy = (P[a1][1] + A.oy) - (P[b1][1] + B.oy);
         var ox = (A.w + B.w) / 2 + 4 - Math.abs(ddx), oy = (A.h + B.h) / 2 + 4 - Math.abs(ddy);
         if (ox > 0 && oy > 0) {
-          if (ox < oy) fx += (ddx >= 0 ? 1 : -1) * ox * 0.5; else fy += (ddy >= 0 ? 1 : -1) * oy * 0.5;
+          if (ox < oy) fx += (ddx >= 0 ? 1 : -1) * ox * 0.9; else fy += (ddy >= 0 ? 1 : -1) * oy * 0.9;
         }
         F[a1][0] += fx; F[a1][1] += fy; F[b1][0] -= fx; F[b1][1] -= fy;
       }
@@ -3001,6 +3006,20 @@
         var b = BX[i];
         return [clamp(W / 2 + (p[0] - bx) * sc, b.w / 2 + 4, W - b.w / 2 - 4), clamp(H / 2 + (p[1] - by) * sc, G.nodes[i].r + 4, H - (b.h - G.nodes[i].r) - 4)];
       });
+    }
+    // Tahap akhir: pisahkan kotak label yang masih bertabrakan (tanpa gaya pegas), simpul tengah tetap.
+    for (var pass = 0; pass < 160; pass++) {
+      var hit = false;
+      for (var i1 = 0; i1 < n; i1++) for (var j1 = i1 + 1; j1 < n; j1++) {
+        var A1 = BX[i1], B1 = BX[j1], qx = P[i1][0] - P[j1][0], qy = (P[i1][1] + A1.oy) - (P[j1][1] + B1.oy);
+        var px = (A1.w + B1.w) / 2 + 3 - Math.abs(qx), py = (A1.h + B1.h) / 2 + 3 - Math.abs(qy);
+        if (px <= 0 || py <= 0) continue;
+        hit = true;
+        var wi = i1 === 0 ? 0 : 1, wj = j1 === 0 ? 0 : 1, tot = wi + wj || 1;
+        if (px < py) { var sx = (qx >= 0 ? 1 : -1) * px; P[i1][0] += sx * wi / tot; P[j1][0] -= sx * wj / tot; }
+        else { var sy = (qy >= 0 ? 1 : -1) * py; P[i1][1] += sy * wi / tot; P[j1][1] -= sy * wj / tot; }
+      }
+      if (!hit) break;
     }
     return P;
   }
@@ -3100,8 +3119,9 @@
     if (!now.length) return html + note('Tidak ada kepemilikan >1% di bulan ini, jadi network tidak ditampilkan.');
     // Ruang luas: tata letak dihitung di "dunia" yang makin lebar untuk graf ramai (titik lebih renggang),
     // lalu ditampilkan lewat jendela tetap (NET_W × NET_H) yang bisa digeser & di-zoom bebas.
-    var G = netGraph(F, N, hold), W = NET_W, H = NET_H, k = clamp(Math.sqrt(G.nodes.length / 16), 1, 3.2);
-    var key = N + '|' + m + '|' + k.toFixed(2), P = NET.lay[key];
+    var nall = !!_pp.nall, G = netGraph(F, N, hold, nall), W = NET_W, H = NET_H, k = clamp(Math.sqrt(G.nodes.length / 16), 1, 3.2);
+    var full = netGraph(F, N, hold, true).nodes.length, more = full - G.nodes.length;
+    var key = N + '|' + m + '|' + (nall ? 'a' : 'r') + '|' + k.toFixed(2), P = NET.lay[key];
     if (!P || P.length !== G.nodes.length) P = NET.lay[key] = netLayout(G, W * k, H * k);
     NET_BB = netBounds(G, P);
     NET_FIT = netFit(NET_BB);
@@ -3110,10 +3130,11 @@
     var z = _pp.nz = netZClamp(_pp.nz || netFitZ());
     setTimeout(netZoomBind, 0);
     return html + '<div class="smm-net" id="smmNet">' + netSvg(F, G, P, W, H, sel, z) +
+      (nall || more > 0 ? '<button class="smm-net-all" data-act="ppnall" aria-pressed="' + nall + '">' + (nall ? 'Ringkas' : 'Semua (+' + more + ')') + '</button>' : '') +
       '<div class="smm-net-zb"><button data-act="ppnz" data-v="in" aria-label="Perbesar">+</button><button data-act="ppnz" data-v="out" aria-label="Perkecil">−</button><button data-act="ppnz" data-v="0" aria-label="Ukuran awal">↺</button></div>' +
       (sel != null ? netTip(F, G, P, W, H, sel) : '') + '</div>' +
       '<div class="smm-net-lg"><span><i style="background:' + NET_D + '"></i>Domestik</span><span><i style="background:' + NET_A + '"></i>Asing</span></div>' +
-      '<div class="smm-desc" style="font-size:11px;margin-bottom:6px">Pemegang &gt;1% (KSEI) per ' + netMonthLbl(m, true) + '. Ketuk titik untuk detail. Geser satu jari untuk menjelajah, cubit dua jari (atau tombol +/−) untuk zoom, ↺ untuk melihat seluruh graf. Domestik/Asing dari data KSEI bila tersedia; bila tidak, ditebak dari bentuk badan usaha.</div>';
+      '<div class="smm-desc" style="font-size:11px;margin-bottom:6px">Pemegang &gt;1% (KSEI) per ' + netMonthLbl(m, true) + '. Ringkas = ' + NET_FEW + ' pemegang terbesar di tiap saham; ketuk Semua untuk menampilkan seluruhnya. Ketuk titik untuk detail. Geser satu jari untuk menjelajah, cubit dua jari (atau tombol +/−) untuk zoom, ↺ untuk melihat seluruh graf. Domestik/Asing dari data KSEI bila tersedia; bila tidak, ditebak dari bentuk badan usaha.</div>';
   }
   // Zoom/geser graf HANYA di dalam kotak network (halaman tidak ikut membesar).
   // HP: cubit dua jari = zoom, satu jari = geser saat diperbesar. PC: Ctrl/⌘ + scroll = zoom, seret = geser.
@@ -5041,6 +5062,7 @@
         openMonthPicker(ms, _pp.nm, function (m) { if (_pp) { _pp.nm = m; _pp.nsel = null; _pp.nz = null; _pp.txo = null; _pp.all = false; sheetRender(); } }, { all: 'Tampilkan semua bulan' });
       } break;
       case 'ppnz': e.stopPropagation(); netZoomStep(v); break;
+      case 'ppnall': e.stopPropagation(); _pp.nall = !_pp.nall; _pp.nsel = null; _pp.nz = null; _pp.nzKey = null; sheetRender(); break;
       case 'ppnode': e.stopPropagation(); _pp.nsel = _pp.nsel === +v ? null : +v; sheetRender(); break;
       case 'ppnodex': e.stopPropagation(); _pp.nsel = null; sheetRender(); break;
       case 'ppname': _pp.name = v; _pp.q = ''; _pp.all = false; _pp.nsel = null; _pp.txo = null; _pp.nz = null; document.getElementById('smmSheetIn').scrollTop = 0; sheetRender(); break;
