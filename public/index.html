@@ -30524,7 +30524,10 @@ body.vl-maxing{overflow:hidden}
       if(_hasVals(_q[qn])) cols.push({ key:qn, label:qn, a:_q[qn] });
     });
     // "TTM <tahun berjalan>" — disembunyikan bila kosong (mis. Q1..Q4 belum ada data).
-    if(_hasVals(s.annualized)) cols.push({ key:'tb', label:'TTM '+_runYr, a:s.annualized });
+    // Laporan tahunan (FY) untuk tahun kuartal berjalan sudah ada (mis. FY 2026 terbit) → TTM = laporan tahunan itu,
+    // jadi kolom TTM tidak ditampilkan; kolom tahun terbaru sudah memuatnya.
+    const _fyDone = !!s.q_year && yearsDesc.length && parseInt(yearsDesc[0],10) >= s.q_year;
+    if(!_fyDone && _hasVals(s.annualized)) cols.push({ key:'tb', label:'TTM '+_runYr, a:s.annualized });
     yearsDesc.forEach(y=> cols.push({ key:y, label:y, a:s.annual[y]||{} }));
     head.innerHTML = '<tr><th>Metrik</th>'+cols.map(c=>'<th>'+c.label+'</th>').join('')+'</tr>';
     const rows = [
