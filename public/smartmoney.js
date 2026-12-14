@@ -4790,6 +4790,9 @@
   // Admin selalu melihat semuanya. Menu OFF → Smart Money, Screener & StockPro tidak dipasang (inject()).
   // Broker OFF → hanya Broker Activity yang hilang; Screener & StockPro tetap.
   function smmMenuOn() { return window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.menu === false); }
+  // Menu OFF: halaman Smart Money hanya boleh dibuka sebagai StockPro (window.__smmStkOnly di-set oleh pemanggil StockPro).
+  function smmStkOnly() { return !smmMenuOn(); }
+  function stkGate() { return smmMenuOn() || !!window.__smmStkOnly; }
   function smmBrokerOn() { return smmMenuOn() && (window.__ES_IS_ADMIN === true || !(window.__ES_SMM && window.__ES_SMM.broker === false)); }
   // Sub-halaman (selain Screener) yang boleh tampil, urut sesuai tab.
   function smmSubs() {
@@ -5185,7 +5188,7 @@
   // Tanpa itu (nav atas / bawah): bila sedang di Screener, kembali ke Broker Activity.
   var _resume = false;
   function open(keepSub) {
-    if (!smmMenuOn()) return;
+    if (!stkGate()) return;
     if (!smmAllowed()) { smmLocked('smartmoney'); return; }   // tanpa akses: overlay kunci, data tidak dimuat
     root = document.getElementById('page-smartmoney');
     if (!root) return;
@@ -5198,6 +5201,7 @@
       // Screener hanya dibuka dari menu samping → tidak dipulihkan saat halaman dibuka biasa.
       // Pengecualian: saat halaman dimuat ulang (restore()), Screener ikut dipulihkan.
       try { var sv = localStorage.getItem('smm_sub'); S.sub = sv === 'insider' || sv === 'holder' || sv === 'activity' || (_resume && sv === 'screener') ? sv : 'broker'; } catch (_) {}
+      if (smmStkOnly()) S.sub = 'screener';
       // 1) Cache lokal → isi langsung tampil (tanpa layar loading)
       var C = readCache(), hyd = false;
       if (C) {
@@ -5246,7 +5250,7 @@
   // ─────────── Injeksi (admin + user yang diizinkan switch Smart Money) ───────────
   function inject() {
     if (document.getElementById('page-smartmoney')) return;
-    if (!smmMenuOn()) return;   // saklar admin OFF: Smart Money, Screener & StockPro tidak dipasang sama sekali
+    // Saklar admin OFF: menu Smart Money & Screener tidak dipasang; StockPro tetap (Broker & Insider disembunyikan di dalamnya).
     var st = document.createElement('style'); st.id = 'smmStyle'; st.textContent = CSS; document.head.appendChild(st);
 
     var pages = document.querySelectorAll('.page');
@@ -5286,6 +5290,8 @@
         var menu = document.getElementById('acctMenu'), wrap = document.getElementById('acctWrap');
         if (menu) menu.classList.remove('open'); if (wrap) wrap.classList.remove('menu-open');
         if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
+        window.__smmStkOnly = btn.getAttribute('data-smm-view') === 'stk';
+        if (!stkGate()) return;
         if (btn.getAttribute('data-smm-sub') === 'screener' && !smmFull()) {
           if (smmLocked(btn.getAttribute('data-smm-view') === 'stk' ? 'stockpro' : 'screener')) return;
         }
@@ -5317,11 +5323,13 @@
         '<div class="acct-nav-subs">' +
         subs.map(function (s) { return '<button type="button" class="acct-nav-sub" data-smm-sub="' + s[1] + '" data-smm-go="">' + s[0] + '</button>'; }).join('') + '</div>';
       if (menuOn) { an.appendChild(grp); grp.addEventListener('click', go); }
+      if (menuOn) {
       var scr = document.createElement('div');
       scr.className = 'acct-nav-group'; scr.setAttribute('data-page', 'smm-screener');
       scr.innerHTML = '<button type="button" class="acct-nav-page" data-smm-sub="screener" data-smm-go=""><span class="acct-nav-ico" aria-hidden="true">🎯</span>Screener' + (smmFull() ? '' : ' 🔒') + '</button>';
       an.appendChild(scr);
       scr.addEventListener('click', go);
+      }
       // StockPro: halaman Per Saham dipisah dari Screener. Hanya di bilah samping.
       var spro = document.createElement('div');
       spro.className = 'acct-nav-group'; spro.setAttribute('data-page', 'smm-stockpro');
@@ -5335,7 +5343,11 @@
   // Dipanggil refresh-btn.js setelah browser di-refresh: buka lagi halaman Smart Money
   // beserta sub-tab terakhir (Broker / Insider / Kepemilikan / Screener).
   function restore() {
-    if (!smmMenuOn()) return;   // Smart Money dimatikan admin
+    if (!smmMenuOn()) {   // Smart Money dimatikan admin: hanya StockPro yang dipulihkan
+      var sv = null, vw = null; try { sv = localStorage.getItem('smm_sub'); vw = localStorage.getItem('sx_view'); } catch (_) {}
+      if (sv !== 'screener' || vw !== 'stk') return;
+      window.__smmStkOnly = true; window.__smmScrPending = { view: 'stk' };
+    }
     _resume = true;
     try {
       if (typeof window.showPage === 'function') window.showPage('smartmoney');
@@ -5360,7 +5372,8 @@
   // Dipakai acct-nav.js untuk tautan dari Home (#go=smartmoney/<label>). view 'stk' = StockPro.
   // Logika kunci akses sama dengan klik di bilah samping.
   function openSub(sub, view) {
-    if (!smmMenuOn()) return;   // Smart Money dimatikan admin
+    window.__smmStkOnly = sub === 'screener' && view === 'stk';
+    if (!stkGate()) return;   // Smart Money dimatikan admin: hanya StockPro
     if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
     if (sub === 'screener' && !smmFull()) {
       if (smmLocked(view === 'stk' ? 'stockpro' : 'screener')) return;

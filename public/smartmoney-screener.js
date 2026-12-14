@@ -1702,11 +1702,19 @@
   var SC_TH = 25;        // skor >= +25 = Layak dibeli, <= -25 = Hindari
   var SC_MIN_KNOWN = 3;  // minimal modul berdata
   var SC_MIN_AVAIL = 6;  // minimal total bobot modul berdata (mencegah kesimpulan dari modul pelengkap saja)
+  // Saklar admin "Menu Smart Money" OFF (non-admin): modul Broker & Insider disembunyikan dari StockPro
+  // dan tidak ikut dihitung di skor. Modul lain tetap.
+  var SMM_HID = { broker: 1, insider: 1 };
+  function smmOff() { return window.__ES_IS_ADMIN !== true && !!(window.__ES_SMM && window.__ES_SMM.menu === false); }
+  function secKeys() { return smmOff() ? SEC_KEYS.filter(function (k) { return !SMM_HID[k]; }) : SEC_KEYS; }
+  function sigKey() { return SIG_KEY + (smmOff() ? '_nb' : ''); }
   var _sigVer = 0;
   function sigBump() { _sigVer++; if (V.stk && V.stk.sig) { V.stk.sigStale = V.stk.sig; V.stk.sig = null; } }
   function scoreOf(m) {
     var by = {}, g = 0, r = 0, known = 0, core = 0, raw = 0, avail = 0;
+    var off = smmOff();
     SEC_KEYS.forEach(function (k) {
+      if (off && SMM_HID[k]) { by[k] = { k: k, t: k, ico: 'info', v: V_('d', 'Disembunyikan'), lines: [], acts: [] }; return; }
       var x; try { x = SEC_FN[k](m, m.code); } catch (e) { x = { t: k, ico: 'info', v: V_('d', 'Error'), lines: [], acts: [] }; }
       x.k = k; by[k] = x;
       if (x.v.c === 'g') { g++; raw += SEC_W[k]; } else if (x.v.c === 'r') { r++; raw -= SEC_W[k]; }
@@ -1721,14 +1729,15 @@
   // Keterangan bobot untuk pengguna: deret bobot + rumus.
   function weightsHtml() {
     var chip = function (k, cls) { return '<span class="' + cls + '"><b>' + SEC_NAME[k] + '</b> ×' + SEC_W[k] + '</span>'; };
-    return '<div class="sp-wt"><div><em>Inti</em>' + ['trade', 'broker', 'insider', 'swing'].map(function (k) { return chip(k, 'c'); }).join('') + '</div>' +
+    var vis = function (k) { return !(smmOff() && SMM_HID[k]); };
+    return '<div class="sp-wt"><div><em>Inti</em>' + ['trade', 'broker', 'insider', 'swing'].filter(vis).map(function (k) { return chip(k, 'c'); }).join('') + '</div>' +
       '<div><em>Pelengkap</em>' + ['invest', 'cons', 'holder', 'news'].map(function (k) { return chip(k, 'p'); }).join('') + '</div></div>';
   }
   function howHtml(calc) {
     return '<details class="sp-how"><summary>Cara menghitung skor dan arti bobot</summary>' +
       '<p>Tiap modul bernilai hijau (positif), kuning (netral), merah (waspada), atau tanpa data. Hijau menambah sebesar bobotnya, merah mengurangi, kuning dan tanpa data bernilai 0.</p>' +
       '<p><b>Skor = (bobot hijau − bobot merah) ÷ bobot modul berdata × 100</b>, rentang −100 sampai +100. <b>Layak dibeli</b> bila skor ≥ +' + SC_TH + ', <b>Hindari</b> bila ≤ −' + SC_TH + ', selain itu Netral.</p>' +
-      '<p>Modul inti (Trade, Broker, Insider, Swing) dibobot lebih besar karena paling dekat ke pergerakan harga. Modul pelengkap (Valuasi, Konsensus, Kepemilikan, Berita) hanya menguatkan atau menahan.</p>' +
+      '<p>Modul inti (' + (smmOff() ? 'Trade, Swing' : 'Trade, Broker, Insider, Swing') + ') dibobot lebih besar karena paling dekat ke pergerakan harga. Modul pelengkap (Valuasi, Konsensus, Kepemilikan, Berita) hanya menguatkan atau menahan.</p>' +
       '<p>Saham dihitung bila minimal ' + SC_MIN_KNOWN + ' modul berdata, minimal 1 di antaranya modul inti, dan total bobot modul berdata minimal ' + SC_MIN_AVAIL + '. Urutan daftar: skor tertinggi, lalu bobot data terbanyak.</p>' +
       '<p>Berita dinilai otomatis dari kata kunci pada judul 7 hari terakhir, jadi paling kasar. Kesimpulan per gaya (Trading, Swing, Investasi) memakai bobot sendiri yang tertera saat kartunya disentuh.</p>' +
       (calc ? '<p class="sp-calc">' + calc + '</p>' : '') + '</details>';
@@ -1746,12 +1755,12 @@
         SEC_KEYS.forEach(function (k) { by[k] = [x.by[k].v.c, x.by[k].v.t]; });
         out[c] = [x.g, x.r, x.known, x.score, x.liq, by, x.core, x.avail];
       });
-      localStorage.setItem(SIG_KEY, JSON.stringify({ t: Date.now(), brk: !!U.brokerReady, map: out }));
-    } catch (_) { try { localStorage.removeItem(SIG_KEY); } catch (__) {} }
+      localStorage.setItem(sigKey(), JSON.stringify({ t: Date.now(), brk: !!U.brokerReady, map: out }));
+    } catch (_) { try { localStorage.removeItem(sigKey()); } catch (__) {} }
   }
   function sigFromCache() {
     var j = null;
-    try { j = JSON.parse(localStorage.getItem(SIG_KEY) || 'null'); } catch (_) { j = null; }
+    try { j = JSON.parse(localStorage.getItem(sigKey()) || 'null'); } catch (_) { j = null; }
     if (!j || !j.map || !j.t || !U) return null;
     var map = {};
     Object.keys(j.map).forEach(function (c) {
@@ -1853,7 +1862,7 @@
   function colorOf(c) { return c === 'g' ? 'var(--green)' : c === 'r' ? 'var(--red)' : c === 'n' ? 'var(--yellow)' : 'var(--text3)'; }
   function dotsOf(x) { var s = ''; for (var i = 0; i < 8; i++) s += '<i class="' + (i < x.g ? 'p' : i >= 8 - x.r ? 'w' : '') + '"></i>'; return s; }
   function reasons(x, c) {
-    return SEC_KEYS.filter(function (k) { return x.by[k].v.c === c; }).slice(0, 3).map(function (k) {
+    return secKeys().filter(function (k) { return x.by[k].v.c === c; }).slice(0, 3).map(function (k) {
       return '<span class="sp-rs ' + c + '">' + esc(SEC_NAME[k]) + ': ' + esc(x.by[k].v.t) + '</span>';
     }).join('');
   }
@@ -2057,14 +2066,14 @@
     var lab = scoreOk(s0) ? scoreLab(s0.score) : { c: 'd', t: 'Data minim' };
     var pos = (clamp(s0.score, -100, 100) + 100) / 200 * 100;
     var gSum = 0, rSum = 0;
-    SEC_KEYS.forEach(function (k) { if (by[k].v.c === 'g') gSum += SEC_W[k]; else if (by[k].v.c === 'r') rSum += SEC_W[k]; });
+    secKeys().forEach(function (k) { if (by[k].v.c === 'g') gSum += SEC_W[k]; else if (by[k].v.c === 'r') rSum += SEC_W[k]; });
     var calc = '<b>Saham ini:</b> bobot hijau ' + gSum + ', bobot merah ' + rSum + ', bobot modul berdata ' + s0.avail + ' → (' + gSum + ' − ' + rSum + ') ÷ ' + s0.avail + ' × 100 = <b>' + (s0.score > 0 ? '+' : '') + s0.score + '</b>.' +
       (scoreOk(s0) ? '' : ' Data belum cukup untuk menyimpulkan (perlu minimal ' + SC_MIN_KNOWN + ' modul berdata, 1 modul inti, bobot data ' + SC_MIN_AVAIL + ').');
     var hz = horizons(by);
     var secs = [
       ['s1', 'Peta harga', 'swing', by.swing], ['s2', 'Konsensus analis', 'cons', by.cons], ['s3', 'Trade', 'trade', by.trade], ['s4', 'Valuasi', 'invest', by.invest],
       ['s5', 'Broker summary', 'broker', by.broker], ['s6', 'Insider', 'insider', by.insider]
-    ];
+    ].filter(function (z) { return !(smmOff() && SMM_HID[z[2]]); });
     var sec = function (id, title, k, x, bodyHtml) {
       return '<section class="sp-sec" id="sps-' + id + '"><div><h4>' + esc(title) + '</h4><span class="sp-tag ' + x.v.c + '">' + esc(x.v.t) + '</span>' +
         x.acts.map(function (a) { return '<button class="sp-lk" data-sx="' + a[0] + '" data-v="' + esc(a[2] || code) + '">' + esc(a[1]) + '</button>'; }).join('') + '</div><div>' + bodyHtml + '</div></section>';
@@ -2081,13 +2090,14 @@
       return '<div><b class="' + sc(d) + '">' + (d > 0 ? '+' : '') + nf(d, 2) + '%<br><small>' + esc(e.name) + ' · ' + nf(e.prev, 2) + '% › ' + nf(e.cur, 2) + '%</small></b><span>' + esc(dShort(U.axis[e.t])) + '</span></div>'; }).join('') + '</div>' : leadHtml(hd);
     out += '<section class="sp-sec" id="sps-s7"><div><h4>Berita &amp; kepemilikan</h4><span class="sp-tag ' + nw.v.c + '">' + esc(nw.v.t) + '</span><button class="sp-lk" data-sx="gopage" data-v="pasar">Buka Pasar Live</button></div>' +
       '<div><h5 class="sp-h5">Berita 7 hari</h5>' + newsHtml + '<h5 class="sp-h5">Pemegang saham &gt;5%</h5>' + holdHtml + '<button class="sp-lk" data-sx="open" data-v="' + esc(code) + '">Buka Kepemilikan</button></div></section>';
-    var navs = [['s0', 'Ringkasan'], ['s1', 'Peta harga'], ['s2', 'Konsensus'], ['s3', 'Trade'], ['s4', 'Valuasi'], ['s5', 'Broker'], ['s6', 'Insider'], ['s7', 'Lainnya']];
+    var navs = [['s0', 'Ringkasan'], ['s1', 'Peta harga'], ['s2', 'Konsensus'], ['s3', 'Trade'], ['s4', 'Valuasi'], ['s5', 'Broker'], ['s6', 'Insider'], ['s7', 'Lainnya']]
+      .filter(function (n) { return !(smmOff() && (n[0] === 's5' || n[0] === 's6')); });
     return '<div class="sp sp-det"><nav class="sp-dnav" id="spNav"><button class="back" data-sx="spback">‹ Radar</button><i></i>' + navs.map(function (n, i) { return '<button data-sx="spgo" data-v="' + n[0] + '"' + (i === 0 ? ' class="on"' : '') + '>' + n[1] + '</button>'; }).join('') + '</nav>' +
       '<header id="sps-s0"><div class="sp-dhero"><div><div class="sp-crumb">' + esc(m.name) + ' · ' + esc(m.sector || '') + '</div><div class="sp-dtk">' + esc(code) + '</div></div>' +
         '<div class="sp-dpx"><b class="mono">' + px(pxv) + '</b><span class="mono ' + sc(ch) + '">' + fp(ch, 2) + '</span></div>' +
         '<div class="sp-radar"><div class="sc2 mono ' + (lab.c === 'g' ? 'sx-up' : lab.c === 'r' ? 'sx-dn' : 'sx-y') + '">' + (s0.score > 0 ? '+' : '') + s0.score + '<small> / 100</small></div><div class="sp-rsb"><i style="left:' + pos + '%"></i></div><span class="sp-rv ' + lab.c + '">' + lab.t + '</span>' +
           '<div class="sp-rl mono"><span>≤ −' + SC_TH + ' Hindari</span><span>Netral</span><span>≥ +' + SC_TH + ' Layak</span></div></div></div>' +
-        '<div class="sp-mods">' + SEC_KEYS.map(function (k) { var x = by[k], tg = { swing: 's1', cons: 's2', invest: 's4', trade: 's3', news: 's7', broker: 's5', insider: 's6', holder: 's7' }[k];
+        '<div class="sp-mods">' + secKeys().map(function (k) { var x = by[k], tg = { swing: 's1', cons: 's2', invest: 's4', trade: 's3', news: 's7', broker: 's5', insider: 's6', holder: 's7' }[k];
           return '<button class="sp-mod" data-sx="spgo" data-v="' + tg + '" style="--c:' + colorOf(x.v.c) + '"><i></i><div><b>' + SEC_NAME[k] + ' <em class="sp-wx" title="' + (SEC_CORE[k] ? 'Modul inti' : 'Modul pelengkap') + ', bobot ' + SEC_W[k] + '">×' + SEC_W[k] + '</em></b><span>' + esc(x.v.t) + '</span></div></button>'; }).join('') + '</div>' +
         howHtml(calc) +
         '<div class="sp-hz">' + hz.map(function (z) {

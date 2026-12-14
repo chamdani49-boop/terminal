@@ -365,7 +365,14 @@ async function handleApi(request, env, url, ctx) {
     if (!acc.allowed) return json({ error: 'Smart Money hanya untuk pelanggan aktif.', upgrade_required: true }, 402);
     // Saklar admin "Tampilkan Menu Smart Money" OFF → seluruh data Smart Money (termasuk Screener,
     // StockPro, notifikasi insider) tidak dikirim ke user. Admin tetap bisa.
-    if (!acc.admin && acc.menu === false) return json({ error: 'Smart Money sedang dinonaktifkan.', hidden: true }, 403);
+    // Menu Smart Money OFF: halaman Smart Money disembunyikan, tetapi StockPro tetap jalan untuk akun Full.
+    // StockPro hanya butuh ringkasan (/screener), daftar kode (/index), dan data per saham (?code=);
+    // bagian Broker & Insider di StockPro disembunyikan di tampilan (smartmoney-screener.js).
+    if (!acc.admin && acc.menu === false) {
+      const sub = path.replace(/^\/api\/smartmoney/, '');
+      const stockProData = sub === '/screener' || sub === '/index' || (sub === '' && url.searchParams.has('code'));
+      if (!(acc.full && stockProData)) return json({ error: 'Smart Money sedang dinonaktifkan.', hidden: true }, 403);
+    }
     if (!acc.admin) {
       const limitPerMin = parseInt(env.RATE_LIMIT_PER_MIN || '120', 10) || 120;
       const rl = await rateLimit(env, { identity: session.uid, limit: limitPerMin });

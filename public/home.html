@@ -635,7 +635,8 @@ body.hub-lock{overflow:hidden}
   function isHidden(key) {
     if (!ACCESS.known) return false;
     // Menu Smart Money OFF: semua yang ada di halaman Smart Money ikut hilang (Screener, StockPro, Screening).
-    if (!ACCESS.smmMenu && (/^smartmoney(\/|$)/.test(key) || key === 'screener' || key === 'stockpro' || key === 'screening')) return true;
+    // Pengecualian: StockPro tetap tampil (Broker & Insider di dalamnya disembunyikan). Simulasi tidak terkait Smart Money.
+    if (!ACCESS.smmMenu && key !== 'stockpro' && key !== 'smartmoney/StockPro' && (/^smartmoney(\/|$)/.test(key) || key === 'screener' || key === 'screening')) return true;
     if (key === 'smartmoney/Broker Activity') return !ACCESS.smmBroker;
     return false;
   }
