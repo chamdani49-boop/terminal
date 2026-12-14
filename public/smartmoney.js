@@ -2900,7 +2900,7 @@
   function netGraph(F, N, hold) {
     var me = F.ix[N], nodes = [{ k: 'p' + me, t: 'c', i: me, label: F.names[me], r: NET_RC }], edges = [], at = {};
     at['p' + me] = 0;
-    var stocks = hold.filter(function (h) { return h.pct != null; }).slice(0, 10);
+    var stocks = hold.filter(function (h) { return h.pct != null; }).slice(0, 15);
     stocks.forEach(function (h) {
       var si = nodes.length; nodes.push({ k: 's' + h.c, t: 's', c: h.c, label: h.c, pct: h.pct, r: NET_RS });
       edges.push([0, si, 96]);
@@ -3088,11 +3088,13 @@
     var rows = hold.map(function (h) {
       var d = (h.pct || 0) - (h.prev || 0), up = d > 0.0005, dn = d < -0.0005;
       return '<button class="smm-nh" data-act="ppstock" data-v="' + esc(h.c) + '"><span class="c">' + esc(h.c) + '</span>' +
-        '<span class="p">' + nf(h.prev || 0, 2) + '% → <b class="' + (up ? 'smm-up' : dn ? 'smm-dn' : '') + '">' + (h.pct == null ? 'keluar' : nf(h.pct, 2) + '%') + '</b></span>' +
+        '<span class="p">' + nf(h.prev || 0, 2) + '% → <b class="' + (up ? 'smm-up' : dn ? 'smm-dn' : '') + '">' + (h.pct == null ? 'keluar' : nf(h.pct, 2) + '%') + '</b>' +
+          (F.as && F.as[h.c] ? ' <small class="smm-net-as" title="Data KSEI saham ini terakhir ' + netMonthLbl(F.as[h.c], true) + '">· data ' + netMonthLbl(F.as[h.c]) + '</small>' : '') + '</span>' +
         '<span class="d ' + (up ? 'smm-up' : dn ? 'smm-dn' : '') + '">' + (up ? '↗ ' : dn ? '↘ ' : '') + nf(Math.abs(d), 2) + '%</span></button>';
     }).join('');
     var html = head(m, info) +
-      '<div class="smm-desc" style="margin:2px 0 4px"><b>Kepemilikan &gt;1%</b> · ' + now.length + ' saham' + (F.prev ? ' · ΔMoM dibanding ' + netMonthLbl(F.prev) : '') + '</div>' +
+      '<div class="smm-desc" style="margin:2px 0 4px"><b>Kepemilikan &gt;1%</b> · ' + now.length + ' saham · ΔMoM dibanding data KSEI sebelumnya di tiap saham' +
+        (F.as && hold.some(function (h) { return F.as[h.c]; }) ? '. Saham yang data ' + netMonthLbl(m) + ' belum terbit memakai data terakhirnya' : '') + '</div>' +
       '<div class="smm-pp-list">' + rows + '</div>';
     if (!now.length) return html + note('Tidak ada kepemilikan >1% di bulan ini, jadi network tidak ditampilkan.');
     var G = netGraph(F, N, hold), W = 360, H = netHeight(G.nodes.length), key = N + '|' + m + '|' + H, P = NET.lay[key];

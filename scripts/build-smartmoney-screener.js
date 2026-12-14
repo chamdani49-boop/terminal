@@ -268,7 +268,11 @@ function buildInsiderRecent(dir, codes, days = 30, max = 200) {
 // Satu file per bulan supaya popup hanya mengunduh bulan yang dipilih:
 //   network/index.json   → { v, months: ['YYYY-MM', ...] }  (maks 12 bulan terakhir)
 //   network/YYYY-MM.json → { v, m, prev, names: [...], ty: ['D'|'A'], cat: [...], s: { KODE: [[iNama, pct|null, pctBulanLalu|null]] } }
-// pct null = keluar dari daftar >1% bulan ini (masih ada bulan lalu). ty: Domestik/Asing dari field kebangsaan
+// pct null = keluar dari daftar >1% (dibanding data saham itu sebelumnya).
+// Data KSEI tiap saham tidak terbit bersamaan. Untuk bulan m, tiap saham memakai data TERAKHIR miliknya
+// yang ≤ m (maks NET_STALE bulan ke belakang), sama seperti Stockbit. Tanpa ini, saham yang data bulan m
+// belum terbit dianggap semua pemegangnya "keluar", dan saham dengan data lebih lama hilang dari graf.
+// as: { KODE: 'YYYY-MM' } = bulan data yang dipakai bila bukan m. ty: Domestik/Asing dari field kebangsaan
 // di data KSEI bila ada, lalu dari tipe transaksi insider nama tsb, lalu tebakan dari bentuk badan usaha asing.
 const FOREIGN_RX = /\b(PTE\.?|LTD\.?|LIMITED|INC\.?|CORP(ORATION)?\.?|LLC|L\.?P\.?|PLC|GMBH|AG|S\.?A\.?|B\.?V\.?|N\.?V\.?|SDN\.?\s*BHD|BHD|CO\.?,?\s*LTD|PUBLIC COMPANY|HOLDINGS? LIMITED|INVESTMENTS? LIMITED|S\.?A\.?R\.?L|K\.?K\.?)\b/;
 function holderNat(x) {
@@ -281,6 +285,8 @@ function holderNat(x) {
   if (x.foreign === false || x.foreign === 0) return 'D';
   return '';
 }
+const NET_STALE = 3;   // maks umur data saham (bulan) yang masih dibawa ke bulan terbaru
+function monthDiff(a, b) { return (+a.slice(0, 4) - +b.slice(0, 4)) * 12 + (+a.slice(5, 7) - +b.slice(5, 7)); }
 function buildNetwork(dir, codes, maxMonths = 12) {
   const tradeTy = {};   // normName → 'D'|'A' dari transaksi insider
   const rows = [];      // [code, month, name, pct, type, nat]
@@ -309,25 +315,35 @@ function buildNetwork(dir, codes, maxMonths = 12) {
     const o = cm[k];
     if (o) { o.pct += pct; if (!o.nat && nat) o.nat = nat; } else cm[k] = { nm, pct, type, nat };
   });
+  // Bulan data yang tersedia per saham (urut naik).
+  const codeMonths = {};
+  Object.keys(byM).forEach(m => Object.keys(byM[m]).forEach(c => (codeMonths[c] = codeMonths[c] || []).push(m)));
+  Object.keys(codeMonths).forEach(c => codeMonths[c].sort());
   const files = {};
   months.forEach(m => {
     const pi = allMonths.indexOf(m), prev = pi > 0 ? allMonths[pi - 1] : null;
-    const cur = byM[m] || {}, pre = (prev && byM[prev]) || {};
-    const names = [], ty = [], cat = [], idx = {}, s = {};
+    const names = [], ty = [], cat = [], idx = {}, s = {}, as = {};
     const ni = (k, o) => {
       if (idx[k] !== undefined) return idx[k];
       idx[k] = names.length; names.push(o.nm);
       let t = o.nat || tradeTy[k] || (FOREIGN_RX.test(k) ? 'A' : 'D');
       ty.push(t); cat.push(o.type || ''); return idx[k];
     };
-    Object.keys(cur).concat(Object.keys(pre)).forEach(c => {
-      if (s[c]) return;
-      const a = cur[c] || {}, b = pre[c] || {}, list = [];
+    Object.keys(codeMonths).forEach(c => {
+      const cms = codeMonths[c];
+      let j = -1;
+      for (let q = cms.length - 1; q >= 0; q--) if (cms[q] <= m) { j = q; break; }
+      if (j < 0 || monthDiff(m, cms[j]) > NET_STALE) return;
+      const cm = cms[j], pm = j > 0 ? cms[j - 1] : null;
+      const a = byM[cm][c] || {}, b = (pm && byM[pm][c]) || {}, list = [];
       Object.keys(a).forEach(k => list.push([ni(k, a[k]), +a[k].pct.toFixed(3), b[k] ? +b[k].pct.toFixed(3) : null]));
-      Object.keys(b).forEach(k => { if (!a[k]) list.push([ni(k, b[k]), null, +b[k].pct.toFixed(3)]); });
-      if (list.length) s[c] = list.sort((x, y) => (y[1] == null ? -1 : y[1]) - (x[1] == null ? -1 : x[1]));
+      // Keluar daftar hanya bila saham itu punya data bulan ini (cm === m) dan nama tsb tidak ada lagi.
+      if (cm === m) Object.keys(b).forEach(k => { if (!a[k]) list.push([ni(k, b[k]), null, +b[k].pct.toFixed(3)]); });
+      if (!list.length) return;
+      s[c] = list.sort((x, y) => (y[1] == null ? -1 : y[1]) - (x[1] == null ? -1 : x[1]));
+      if (cm !== m) as[c] = cm;
     });
-    files[m] = { v: 1, m, prev, names, ty, cat, s };
+    files[m] = { v: 2, m, prev, names, ty, cat, s, as };
   });
   return { index: { v: 1, months }, files };
 }
