@@ -17,11 +17,12 @@
  *   dipakai notifikasi. Grup yang sudah ada saat fitur ini dipasang tidak diberi `at`
  *   (Home memakai tanggalnya) supaya tidak muncul serentak sebagai "baru".
  *
- * File lama dipertahankan bila input tidak terbaca. Dijalankan oleh
- * .github/workflows/refresh-data.yml (langsung setelah data.json dibangun, termasuk run manual)
- * dan .github/workflows/refresh-headlines.yml (tiap ~15 menit, cadangan).
+ * File lama dipertahankan bila input tidak terbaca. Dijalankan oleh:
+ *   .github/workflows/refresh-data.yml       mode consensus & full (konsensus + laporan keuangan)
+ *   .github/workflows/refresh-valuation.yml  --val-only (laporan keuangan saja; konsensus lama dipertahankan)
+ * Run berita, live, dan history TIDAK membangun file ini → tidak memunculkan notifikasi.
  *
- * Usage: node scripts/build-home-notif.js
+ * Usage: node scripts/build-home-notif.js [--val-only]
  */
 
 const fs = require('fs');
@@ -41,9 +42,10 @@ function wibMs(iso) { return Date.parse(iso + 'T00:00:00+07:00'); }
 function finAtMs(v) { v = String(v || ''); return /(Z|[+-]\d\d:?\d\d)$/i.test(v) ? Date.parse(v) : Date.parse(v.replace(' ', 'T') + '+07:00'); }
 
 function main() {
-  const data = readJson(path.join(PUB, 'data.json'));
+  const valOnly = process.argv.includes('--val-only');
+  const data = valOnly ? null : readJson(path.join(PUB, 'data.json'));
   const vidx = readJson(path.join(PUB, 'valuation', 'index.json'));
-  if (!data || !data.consensus_slim) {
+  if (!valOnly && (!data || !data.consensus_slim)) {
     console.log('⏭  data.json / consensus_slim tidak terbaca — home-notif.json tidak diubah.');
     return;
   }
@@ -59,7 +61,12 @@ function main() {
   }
 
   const groups = {};
-  Object.keys(data.consensus_slim).forEach((code) => {
+  if (valOnly) {
+    // Konsensus dipertahankan apa adanya (hanya yang sudah lewat jendela DAYS dibuang).
+    (havePrev ? prevOut.consensus : []).forEach((g) => {
+      if (g && g.firm && g.date && wibMs(g.date) >= cut) groups[g.firm + '|' + g.date] = g;
+    });
+  } else Object.keys(data.consensus_slim).forEach((code) => {
     (data.consensus_slim[code] || []).forEach((r) => {
       if (!r || !r.firm || !/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return;
       if (wibMs(r.date) < cut) return;
@@ -68,7 +75,7 @@ function main() {
       if (g.tickers.indexOf(code) < 0) g.tickers.push(code);
     });
   });
-  Object.keys(groups).forEach((k) => {
+  if (!valOnly) Object.keys(groups).forEach((k) => {
     const g = groups[k], pg = prevGroups[k];
     if (pg) {
       // Sudah dikenal: pertahankan `at`; bila ada saham baru di grup ini, waktunya = sekarang.

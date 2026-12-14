@@ -132,9 +132,11 @@ jobs:
 
       # ── Bahan notifikasi Home (konsensus & laporan keuangan baru) ─────────
       #    Dibangun DI SINI, langsung setelah data.json, supaya notifikasi konsensus
-      #    muncul begitu run ini selesai (dulu hanya dibangun refresh-headlines tiap
-      #    ±15 menit dgn commit [skip ci], sehingga telat). File hanya berubah bila isinya berubah.
+      #    muncul begitu run ini selesai. HANYA mode consensus & full (run manual): run
+      #    live & history tidak memunculkan notifikasi. Konsensus baru yang terbawa run history
+      #    baru muncul di notifikasi saat run consensus/full berikutnya.
       - name: Build home-notif.json
+        if: steps.mode.outputs.mode == 'consensus' || steps.mode.outputs.mode == 'full'
         run: node scripts/build-home-notif.js
 
       # ── Rebuild screening.json (hanya mode non-live; universe konsensus
@@ -187,7 +189,7 @@ jobs:
               break
             fi
             echo "⚠️  Push gagal (attempt $attempt) — rebase ke origin/main lalu retry…"
-            # -X theirs: bila bentrok (mis. home-notif.json juga diubah refresh-headlines), versi run ini yang dipakai.
+            # -X theirs: bila bentrok (mis. home-notif.json juga diubah refresh-valuation), versi run ini yang dipakai.
             git pull --rebase -X theirs --autostash origin main || { git rebase --abort 2>/dev/null; true; }
             sleep $(( (RANDOM % 5) + 2 ))
           done

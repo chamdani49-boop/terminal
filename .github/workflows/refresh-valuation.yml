@@ -68,10 +68,16 @@ jobs:
       - name: Rebuild screening.json
         run: node scripts/build-screening.js
 
+      # Notifikasi laporan keuangan baru di Home. --val-only: bagian konsensus tidak disentuh
+      # (konsensus hanya diperbarui oleh run consensus/full di refresh-data).
+      - name: Build home-notif.json (laporan keuangan)
+        continue-on-error: true
+        run: node scripts/build-home-notif.js --val-only
+
       - name: Commit & push if valuation changed
         id: commit
         run: |
-          if git diff --quiet -- public/valuation public/screening.json; then
+          if git diff --quiet -- public/valuation public/screening.json public/home-notif.json; then
             echo "⏭  Tidak ada perubahan valuasi/screening — skip commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -83,6 +89,7 @@ jobs:
           # sbg deletion. Monolith valuation.json sudah dihapus permanen (jangan di-add).
           git add -A public/valuation
           git add public/screening.json
+          git add public/home-notif.json
           # CATATAN: SENGAJA TANPA [skip ci] supaya Cloudflare redeploy.
           git commit -m "valuation: refresh $(date -u +%FT%TZ)"
 
@@ -108,7 +115,7 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         continue-on-error: true
         run: |
-          for f in valuation/index.json valuation/dividends.json; do
+          for f in valuation/index.json valuation/dividends.json home-notif.json; do
             response=$(curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/public/$f" || true)
             echo "Purge $f: $response"
           done
