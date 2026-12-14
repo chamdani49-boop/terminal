@@ -87,3 +87,4 @@ jobs:
         run: |
           response=$(curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/public/headlines.json")
           echo "Purge headlines.json: $response"
+          echo "Purge home-notif.json: $(curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/public/home-notif.json" || true)"

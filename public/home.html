@@ -1570,7 +1570,27 @@ body.hub-lock{overflow:hidden}
     document.addEventListener('click', function (e) { if (!pop.contains(e.target) && e.target !== btn) { if (pop.classList.contains('open')) { close(); renderNotif(); } } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('open')) { close(); renderNotif(); btn.focus(); } });
   })();
-  get('/home-notif.json').then(function (n) {
+  // home-notif.json: ambil dari jsDelivr (di-purge tiap workflow selesai → terbaru dalam hitungan detik)
+  // DAN dari situs (baru terbarui setelah deploy Cloudflare). Dipakai salinan yang isinya paling baru.
+  function notifStamp(n) {
+    var m = '';
+    ((n && n.consensus) || []).forEach(function (g) { var t = g.at || g.date || ''; if (t > m) m = t; });
+    ((n && n.val) || []).forEach(function (x) { var t = String(x.fin_at || ''); if (t > m) m = t; });
+    return m;
+  }
+  function loadHomeNotif() {
+    var v = Math.floor(Date.now() / 60000);   // cache-bust tiap menit
+    var a = fetch('https://cdn.jsdelivr.net/gh/chamdani49-boop/terminal@main/public/home-notif.json?v=' + v, { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var b = fetch('/home-notif.json', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.all([a, b]).then(function (x) {
+      var ok = x.filter(function (n) { return n && Array.isArray(n.consensus); });
+      if (!ok.length) throw new Error('home-notif.json tidak terbaca');
+      return ok.sort(function (p, q) { return notifStamp(q) < notifStamp(p) ? -1 : notifStamp(q) > notifStamp(p) ? 1 : 0; })[0];
+    });
+  }
+  loadHomeNotif().then(function (n) {
     NOTIF.consensus = notifFromConsensus(n && n.consensus);
     NOTIF.val = notifFromValuation(n && n.val);
   }).catch(function () { NOTIF.consensus = []; NOTIF.val = []; }).then(renderNotif);

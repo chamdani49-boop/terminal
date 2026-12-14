@@ -130,6 +130,13 @@ jobs:
           REFRESH_MODE:       ${{ steps.mode.outputs.mode }}
         run: node scripts/build-data.js --mode=${{ steps.mode.outputs.mode }}
 
+      # ── Bahan notifikasi Home (konsensus & laporan keuangan baru) ─────────
+      #    Dibangun DI SINI, langsung setelah data.json, supaya notifikasi konsensus
+      #    muncul begitu run ini selesai (dulu hanya dibangun refresh-headlines tiap
+      #    ±15 menit dgn commit [skip ci], sehingga telat). File hanya berubah bila isinya berubah.
+      - name: Build home-notif.json
+        run: node scripts/build-home-notif.js
+
       # ── Rebuild screening.json (hanya mode non-live; universe konsensus
       #    berubah saat consensus/history/full). Mode live di-skip agar tidak
       #    menambah commit tiap 5 menit. ─────────────────────────────────────
@@ -145,7 +152,7 @@ jobs:
       - name: Commit & push if data changed
         id: commit
         run: |
-          if git diff --quiet -- public/data.json; then
+          if git diff --quiet -- public/data.json public/home-notif.json; then
             echo "⏭  No data changes — cache hit, skipping commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -166,7 +173,7 @@ jobs:
           SKIP_CI=""
           if [ "$MODE" = "live" ]; then SKIP_CI=" [skip ci]"; fi
 
-          git add public/data.json
+          git add public/data.json public/home-notif.json
           if [ "$MODE" != "live" ] && [ -f public/screening.json ]; then
             git add public/screening.json
           fi
@@ -180,7 +187,8 @@ jobs:
               break
             fi
             echo "⚠️  Push gagal (attempt $attempt) — rebase ke origin/main lalu retry…"
-            git pull --rebase --autostash origin main || true
+            # -X theirs: bila bentrok (mis. home-notif.json juga diubah refresh-headlines), versi run ini yang dipakai.
+            git pull --rebase -X theirs --autostash origin main || { git rebase --abort 2>/dev/null; true; }
             sleep $(( (RANDOM % 5) + 2 ))
           done
 
@@ -195,6 +203,8 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         continue-on-error: true
         run: |
+          # Notifikasi Home dibaca dari jsDelivr dulu → purge supaya langsung terbaru.
+          echo "Purge home-notif.json: $(curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/public/home-notif.json" || true)"
           response=$(curl -fsS \
             "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/public/data.json")
           echo "Purge response: $response"

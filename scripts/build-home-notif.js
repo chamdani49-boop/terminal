@@ -18,7 +18,8 @@
  *   (Home memakai tanggalnya) supaya tidak muncul serentak sebagai "baru".
  *
  * File lama dipertahankan bila input tidak terbaca. Dijalankan oleh
- * .github/workflows/refresh-headlines.yml (tiap ~15 menit).
+ * .github/workflows/refresh-data.yml (langsung setelah data.json dibangun, termasuk run manual)
+ * dan .github/workflows/refresh-headlines.yml (tiap ~15 menit, cadangan).
  *
  * Usage: node scripts/build-home-notif.js
  */
