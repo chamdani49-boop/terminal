@@ -1080,6 +1080,7 @@ def main():
 
     r2_docs = financials_overlay.load_docs()
     r2_used = {}
+    q_fixed = {}
     if r2_docs:
         print(f'[build-valuation] R2: {sum(len(v) for v in r2_docs.values())} file laporan keuangan untuk {len(r2_docs)} saham')
 
@@ -1107,6 +1108,14 @@ def main():
                         r2_used[code] = ov
                 except Exception as e:
                     warnings.append(f"{code}: data R2 gagal digabung ({type(e).__name__}: {e}) — memakai Excel saja")
+            # Kolom kuartal Excel diisi TERBARU DULU (D = kuartal terakhir), padahal dibaca sebagai Q1..Q4: susun ulang per periode asli.
+            try:
+                nq = financials_overlay.normalize_quarters(data, grid, r2_docs.get(code), hist_monthly, hist_close_at)
+                if nq:
+                    q_fixed[code] = nq
+            except Exception as e:
+                data.pop('_slot_periods', None)
+                warnings.append(f"{code}: urutan kuartal gagal disusun ({type(e).__name__}: {e}) — memakai urutan Excel")
             # Lewati saham yang SEMUA datanya 0/kosong (Excel belum terhitung —
             # rumus cached 0). Tidak ditampilkan sbg 'Rp 0'; tunggu re-upload.
             if _is_empty_stock(data):
@@ -1253,6 +1262,7 @@ def main():
         'source_files': source_files,
         'r2_overlay': {'stocks': len(r2_used), 'latest': max((v.get('latest') or '' for v in r2_used.values()), default=None,
                                                            key=lambda x: (x[-4:], x[:2]) if x else ('', ''))},
+        'quarter_order_fixed': len(q_fixed),             # saham yang kolom kuartalnya disusun ulang menurut periode asli
         'count': len(stocks),
         'assumptions': ASSUMPTIONS,
         'note': note,

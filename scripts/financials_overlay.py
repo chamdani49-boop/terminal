@@ -297,9 +297,10 @@ def apply(stock, grid, docs, monthly, hist_close_at):
     if src.latest_q and (base_latest is None or src.latest_q > base_latest):
         y, latest_qn = src.latest_q
         old_q = stock.get('quarters') or {}
-        new_q, libur = {}, {}
+        new_q, libur, periods = {}, {}, {}
         for i, qn in enumerate(range(latest_qn, 0, -1)):   # terbaru di D (Q1 = kolom D)
             col = 'Q%d' % (i + 1)
+            periods[col] = (y, qn)
             base_col = hdr.get((y, qn))
             if base_col and _has(old_q.get(base_col) or {}):
                 f = dict(old_q[base_col])                    # angka laporan dari Excel tetap dipakai, hanya pindah kolom
@@ -323,6 +324,7 @@ def apply(stock, grid, docs, monthly, hist_close_at):
                 note['quarters_from_r2'].append('Q%d %d' % (qn, y))
             libur[col] = False
         if new_q:
+            stock['_slot_periods'] = {c: p for c, p in periods.items() if c in new_q}   # dipakai normalize_quarters
             stock['quarters'] = new_q
             stock['q1'] = new_q.get('Q1') or stock.get('q1')
             stock['q_price_libur'] = libur
@@ -374,3 +376,118 @@ def apply(stock, grid, docs, monthly, hist_close_at):
     note['latest'] = 'Q%d %d' % src.latest_q[::-1] if src.latest_q else None
     stock['r2_overlay'] = note
     return note
+
+
+# ═══════════════ urutkan kuartal sesuai periode ASLI (bukan posisi kolom) ═══════════════
+# Baris 1-40 Excel mengambil angka dari data mentah yang urutannya TERBARU DULU (header baris ~50: "Q3 2026 | Q2 2026 | ..."),
+# padahal label baris 1 (D1="Q1", E1="Q2") dan seluruh frontend/screener membaca kolom D..G sebagai Q1..Q4 berurutan.
+# Akibatnya UNVR (data s/d Q3 2026) tampil "Q1" = angka Q3 2026, "Q2" = angka Q2 2026, Q1 2026 hilang.
+# Di sini tiap kolom dicocokkan ke periode aslinya (nilai pendapatan / laba / ekuitas sama dengan kolom data mentah),
+# lalu disusun ulang: quarters['Q1'] = Q1 tahun berjalan, dst. Kuartal tahun berjalan yang kosong diisi dari R2 bila ada.
+
+_MATCH_ROWS = (('total_revenue', ('total pendapatan',)), ('net_income', ('pemilik entitas induk',)),
+               ('total_equity', ('total ekuitas',)))
+
+
+def _num(v):
+    try:
+        return float(str(v).replace(',', ''))
+    except (TypeError, ValueError):
+        return None
+
+
+def _same(a, b):
+    return a is not None and b is not None and a != 0 and abs(a - b) <= abs(b) * 0.001
+
+
+def _raw_columns(grid):
+    """{kolom: (tahun, kuartal)} + nilai pencocok per kolom dari bagian data mentah (header 'Qn YYYY' di kolom D, baris 38-71)."""
+    for r in range(38, 72):
+        if qkey(grid.get((r, 4))):
+            cols = {c: qkey(grid.get((r, c))) for c in (4, 5, 6, 7) if qkey(grid.get((r, c)))}
+            vals = {}
+            for field, subs in _MATCH_ROWS:
+                for rr in range(r + 1, r + 80):
+                    lab = str(grid.get((rr, 3)) or '').strip().lower()
+                    if any(lab.startswith(sb) for sb in subs):
+                        vals[field] = {c: _num(grid.get((rr, c))) for c in cols}
+                        break
+            return cols, vals
+    return {}, {}
+
+
+def _slot_periods_from_sheet(stock, grid):
+    cols, vals = _raw_columns(grid)
+    if not cols:
+        return {}
+    out = {}
+    for slot, f in (stock.get('quarters') or {}).items():
+        if not _has(f or {}):
+            continue
+        hit = None
+        for field, _ in _MATCH_ROWS:                     # cocokkan nilai, tidak bergantung urutan kolom
+            for c, v in (vals.get(field) or {}).items():
+                if _same(f.get(field), v):
+                    hit = cols[c]
+                    break
+            if hit:
+                break
+        if hit is None:                                  # tidak ada nilai yang cocok -> posisi kolom yang sama
+            hit = cols.get(4 + int(slot[1]) - 1)
+        if hit is None:
+            return {}
+        out[slot] = hit
+    return out if len(set(out.values())) == len(out) else {}
+
+
+def normalize_quarters(stock, grid, docs, monthly, hist_close_at):
+    """Susun ulang stock['quarters'] menurut periode asli. -> catatan perubahan (dict) atau None bila tidak ada yang berubah."""
+    q = stock.get('quarters') or {}
+    periods = stock.pop('_slot_periods', None) or _slot_periods_from_sheet(stock, grid)
+    if not periods:
+        return None
+    year = max(periods.values())[0]
+    code = stock.get('code')
+    libur = stock.get('q_price_libur') or {}
+    blank = {k: None for k in next((f for f in q.values() if f), {})}
+    new, new_libur, moved, filled = {}, {}, [], []
+    for slot, (y, qn) in periods.items():
+        if y != year:
+            continue
+        key = 'Q%d' % qn
+        f = dict(q[slot])
+        if key != slot:
+            moved.append('%s->%s' % (slot, key))
+            px = hist_close_at(monthly, code, y, QMONTH[qn])      # harga Excel ikut tanggal kolom, bukan periode datanya
+            if px is None:
+                px = (q.get(key) or {}).get('price')               # kolom Excel yang labelnya memang kuartal ini
+            f['price'], f['market_cap'] = px, None                # market cap dihitung ulang dari harga ini (fill_holiday_prices)
+            f['p_fcf'] = px / f['fcf_per_share'] if (px is not None and f.get('fcf_per_share')) else None
+            new_libur[key] = px is None and bool(libur.get(slot))
+        else:
+            new_libur[key] = bool(libur.get(slot))
+        new[key] = f
+    latest = max(qn for (y, qn) in periods.values() if y == year)
+    if docs:                                              # kuartal tahun berjalan yang tidak ada di Excel -> dari R2
+        src = Source(docs)
+        a_lab, c_lab = sheet_labels(grid)
+        for qn in range(1, latest):
+            key = 'Q%d' % qn
+            if key in new:
+                continue
+            f = fields_for(src, a_lab, c_lab, 'q', (year, qn))
+            if not _has(f):
+                continue
+            f['price'] = hist_close_at(monthly, code, year, QMONTH[qn])
+            if f['price'] is not None and f.get('fcf_per_share'):
+                f['p_fcf'] = f['price'] / f['fcf_per_share']
+            new[key], new_libur[key] = f, False
+            filled.append('Q%d %d' % (qn, year))
+    if not moved and not filled:
+        return None
+    stock['quarters'] = {k: new.get(k) or dict(blank) for k in ('Q1', 'Q2', 'Q3', 'Q4')}
+    stock['q_price_libur'] = {k: new_libur.get(k, False) for k in ('Q1', 'Q2', 'Q3', 'Q4')}
+    stock['q1'] = new['Q%d' % latest]                     # mesin valuasi memakai q1 sebagai neraca TERBARU (sama seperti sebelumnya)
+    stock['q_label'] = 'Q%d' % latest
+    stock['q_year'] = year
+    return {'moved': moved, 'filled_from_r2': filled, 'latest': 'Q%d %d' % (latest, year)}

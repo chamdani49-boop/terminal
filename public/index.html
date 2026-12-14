@@ -30516,7 +30516,10 @@ body.vl-maxing{overflow:hidden}
     const _runYr = yearsDesc.length ? (parseInt(yearsDesc[0],10)+1) : new Date().getFullYear();
     // Kuartal Q1..Q4 — tampil OTOMATIS & lengkap, HANYA yang sudah terisi (label "Q1".."Q4").
     // Begitu Excel diupload dgn Q3 (kolom F) / Q4 (kolom G) terisi, kolomnya muncul sendiri.
-    if(_hasVals(s.q1)) cols.push({ key:'q1', label:'Q1', a:s.q1 });
+    // quarters.Q1..Q4 = kuartal 1..4 tahun berjalan (disusun build-valuation menurut periode asli). s.q1 = kuartal TERBARU
+    // (dipakai mesin valuasi), bukan selalu Q1 → kolom Q1 diambil dari quarters.Q1; s.q1 hanya cadangan data lama.
+    const _q1 = s.q_year ? _q.Q1 : (_q.Q1 || s.q1);
+    if(_hasVals(_q1)) cols.push({ key:'Q1', label:'Q1', a:_q1 });
     ['Q2','Q3','Q4'].forEach(function(qn){
       if(_hasVals(_q[qn])) cols.push({ key:qn, label:qn, a:_q[qn] });
     });
