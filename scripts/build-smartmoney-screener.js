@@ -336,7 +336,7 @@ function buildNetwork(dir, codes, maxMonths = 12) {
 // Tiap item memuat semua kolom kartu: saham, tanggal transaksi, investor, aksi, lembar & % yang diperdagangkan,
 // kepemilikan sesudah/sebelum, broker, nilai, tipe investor (D/A), sumber. `at` = saat transaksi itu PERTAMA KALI
 // terbaca mesin kita (dibawa dari insider-feed.prev.json, salinan R2 sebelumnya); tanpa file itu `at` tidak diisi.
-function buildInsiderFeed(dir, codes, days = 30, max = 400) {
+function buildInsiderFeed(dir, codes, days = 30, max = 1500) {
   const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const nowIso = new Date().toISOString();
   const prev = readJson(path.join(dir, 'insider-feed.prev.json'));
@@ -372,8 +372,13 @@ function buildInsiderFeed(dir, codes, days = 30, max = 400) {
     });
   });
   const tm = it => it.at ? Date.parse(it.at) : Date.parse(it.d + 'T00:00:00+07:00');
-  items.sort((x, y) => (tm(y) - tm(x)) || (y.v - x.v));
-  return { v: 1, updated: nowIso, items: items.slice(0, max) };
+  // Batas `max` dipilih menurut TANGGAL TRANSAKSI (terbaru dulu), baru setelah itu diurutkan menurut saat pertama terbaca.
+  // Dulu batas dipotong setelah urut `at`: scrape susulan ratusan transaksi lama (at = jam itu) menggeser transaksi yang
+  // lebih baru tetapi terbaca lebih dulu keluar dari feed (mis. GOTO 11 Des hilang, GOTO 25 Nov tampil).
+  items.sort((x, y) => (y.d < x.d ? -1 : y.d > x.d ? 1 : 0) || (tm(y) - tm(x)) || (y.v - x.v));
+  const keep = items.slice(0, max);
+  keep.sort((x, y) => (tm(y) - tm(x)) || (y.d < x.d ? -1 : y.d > x.d ? 1 : 0) || (y.v - x.v));
+  return { v: 1, updated: nowIso, items: keep };
 }
 
 function main() {
