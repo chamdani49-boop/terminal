@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-16T15:15:49+00:00",
+"generated_at": "2026-12-16T15:30:58+00:00",
 "count": 300,
 "items": [
 {
@@ -115,6 +115,12 @@
 "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNOWNKeWxYbTZOY3hrLV9TY3Vsd29tckdTUVN2ZHNISWRTYUxNUnBxeWtJVUdxeXh3cFBsWUNQS21PX0t5N1pNSW9rNHhQVkRXaVl1ZkI2S1VhSmdZUUdEZlo3dHJlNkQ4dFA5WEZqUkNqUHZrSkZ4V2ZDX0R3MmVxSWZPOGhCd0VqTzFkMkhUYmJCbU1zVkRfOFhzM0phNDdydzVF?oc=5",
 "source": "Kontan",
 "ts": 1797419843
+},
+{
+"title": "OASA - घोषणाएँ",
+"link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOeWxDVDFick1GZkM1M3Q2cGhvZXJ4bDJ2N3ppSHBVMWoyR2Y5OWtaWm9FRjhRcVhEMi1PRlB0Nk40dkU2WnZrM1IwSHNZZF9UdjNEY01KLWhWd0p0bkdkVWV5SVJwaThmWk4yaTZhVVYzX1BvVnN5NVg5RFFtOFhNOTBWQXdHUQ?oc=5",
+"source": "IDN Financials",
+"ts": 1797419837
 },
 {
 "title": "Curah Hujan Tinggi Jadi Risiko Tambahan Produksi Sawit 2027",
@@ -411,6 +417,12 @@
 "ts": 1797408000
 },
 {
+"title": "Proyeksi Pasar Saham Indonesia 2027: Perjuangan Panjang - Market",
+"link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQa2tUcWsxR2JpX2VhNV83VFg0WFY2U3lBVmdqUE9qVnFLaHNLR2REUmo4OVhmRXlqcWYwTkx1a0szQ1V2WFgxRHd3Z2lCR1p3RDZvTmUtR3lmSmVHWXRKWm5FOXZucVE2YlotdlJwbzMwVjhIOVk0dU9HbFg4dWdTTTBYa1JiUWFFZGIyRDFLUnhWVzNwT01zV3ZuWWNuU2JYZWprRnlLNUpWdw?oc=5",
+"source": "Bloomberg Technoz",
+"ts": 1797407557
+},
+{
 "title": "BEI Tetapkan Saham Arkora Hydro Jadi Saham Hijau",
 "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQSzEtRTJsdUNpZ3VMTDZyVng1X09iRnVSZm85OUs1NUJEcUdWd1RxS0lXTnpOcVltWlhabHdhd3cxWEI3dWdkVmd6djFUYUd1UWN1eTRUcnprNE9QUVVneG1zREpEMGhlLU1uOWRBN2tpcXRWWVlzQWhLNXdoX3FSLWJwZXBJaE81WXpaWG0wcGNQLVg4WWc?oc=5",
 "source": "Kabar Bursa",
@@ -619,6 +631,12 @@
 "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPY2V1bVNiX3Vkenk4Z2JZNUtuNlE0OUE0ZWl1UGEzZ3EyNjNWT210QWVsV3hfM1d6NkVuSWdPVGtJZ2VNak50VnhXaWtTNUhqRTRKT1BIMFdQbTVveFdOOGp2dmh1aVh3amZ4ajhmWlM4dXZ0d2xDR250YVFSUEMzV2luZkdYTnVaUGJGaTdGaDEtZXdEeUF1WkhwZ3FpeEg3ZlBpWjEyUjBCcjlINzFxLQ?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1797399600
+},
+{
+"title": "WGSH Teken Term Sheet Investasi dari Investor Timur Tengah Rp296M",
+"link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNUjBXQ19ubGFRRERrUjVwM0RQWHphckhQV0JZVlpwbTBXeEVMYWpLM2RCcFM0LUtaTTg4dVN2aTV1WklGQXJOV1RudjAyNUdkLXZ2cG9qTWtfcFVkbFlrbkNTMDBNaUlSNEtQN0xMVk9Hak8wZkU0ZFhUU1Robm9HSTd2eURiWlhHcnVXNkZaLThmZVVPZjkydQ?oc=5",
+"source": "EmitenNews",
+"ts": 1797399480
 },
 {
 "title": "Proyek PLTA Anak Usaha Tak Lolos Tender PLN, Ini Rencana HGII",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQdnlKeHpHcUZjeG9aY2FyX1ZpeEVTaWVpUnhtS1V6ZEE0UDlMUC16M3pmSHBpbGNFSjZLeGdhOFVPTGp4UUVaUnBGVV9neWhxVDl2amtTUGZFRUtTSkExYmFQcUcyY1lCRkN5ZDUyYjZkbzAzOWJqRElHeXVrckJRa0lLUFJfVEdhWk8yMV95VlRyMFZxT2JKaVNmdy02RktUVkVMU3UzcFZaQkxjeGh1MFl5UG9mOVE?oc=5",
 "source": "InvestorTrust",
 "ts": 1797334140
-},
-{
-"title": "PP Persero (PTPP) Raih Kontrak Rp4,19 Triliun, Garap Proyek Jaringan Gas di Bogor hingga Cirebon",
-"link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNcXlIYnRmS3VBUi1NOHJLaV9uZzlOeXJxblRJbVF5NURuREVpM2dVTkZ2akR3UjBfTXBhVnh1MTFTRnB3Nk5DeHhKdnU4UUtzOW5Xa3Z4dW80RzZIOEJmUnh3NGpSMllQMF9sb216OGlFRjJwMmVTcU5UYVRWZTY4Q3R6YUN1bHJfUzdHRkF3TkotSDBzU1pETTRKUTNVVmF2amUxTVRnekp5d0hpMldRd05CcGphUQ?oc=5",
-"source": "Stockwatch",
-"ts": 1797333987
-},
-{
-"title": "First Media (KBLV) Rombak Pengurus, Rusbianto Wijaya Jadi Presiden Direktur",
-"link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQQU1ReWRWZ0NZMG9rei1DdDZ4VHZsM2JINXJ0bml2WE5GR3RfVWkzRkV4a09tSDQ0azdPSjNJajRycGk1WXZMaVM4bzF0d2xiVXJNT3g0T0pTM3EyemtabVlRNVFhdWE3U09RZFM5ei1WUkRlc3BlX05kcUxBcjJUSkY4U01JMzVGN1hDWVpXcVdvWlFYa0dJRHZWbw?oc=5",
-"source": "Stockwatch",
-"ts": 1797333987
-},
-{
-"title": "Main Markets for Indonesian Coal in September 2026",
-"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNEYzdzdCYXZ0SFhfaXRNYnNMZmxYX28wYVVWWTBlenVaVXZWamd6d1REbFhWRjFPZlRxUGlDVDk3TlY1ODZrQ1A0ajN0a0FVZzdZTUVDX2ZyQkZ6Tlo1dFNQcVFyTE9iM2xzOHNkYTZrT2h0c3hHOGdaQTdGNjhja1Fnc19qdzZlM3JaRkVfaGdLSWpUdGVwNzBHRW5DSEpCOFlrWkZXMWtDaFE?oc=5",
-"source": "Katadata",
-"ts": 1797333986
 }
 ]
 }
