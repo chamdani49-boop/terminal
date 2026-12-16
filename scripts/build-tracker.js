@@ -2188,7 +2188,10 @@ async function main() {
 
 // Ringkasan rilis stockpick per sekuritas per tanggal (untuk lonceng notifikasi
 // di Home). File kecil terpisah supaya Home tidak perlu memuat tracker.json (±4 MB).
-// `ts` = jam submit rilis (kolom timestamp sheet), paling akhir dalam grup.
+// `at` = saat rilis itu PERTAMA KALI tampil di tracker (ditandai run ini), sama seperti notifikasi
+// konsensus & insider. Rekomendasi yang di-approve belakangan jadi muncul sebagai notifikasi baru,
+// bukan tenggelam di jam submit-nya. Grup yang sudah ada mempertahankan `at`-nya; grup yang bertambah
+// saham baru diberi waktu sekarang. Tanpa file sebelumnya: `at` = jam submit (kolom timestamp sheet).
 const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
 // Kolom timestamp sheet berisi jam dinding WIB, tetapi gvizTableToItems membacanya lewat Date.UTC
 // sehingga `_ts` terlambat-label "UTC" (jam 09.20 WIB terbaca 09:20Z, lalu tampil 16.20 WIB di Home).
@@ -2196,6 +2199,12 @@ const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
 const SHEET_TZ_OFFSET_MS = 7 * 3600000;
 function writeReleases(recs) {
   const cutoff = Date.now() - 30 * 86400000;
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(RELEASES_PATH, 'utf8')); } catch (_) { prev = null; }
+  const havePrev = !!(prev && Array.isArray(prev.items));
+  const prevMap = new Map();
+  if (havePrev) prev.items.forEach(p => { if (p && p.firm && p.date) prevMap.set(p.firm + '|' + p.date, p); });
+  const nowIso = new Date().toISOString();
   const groups = new Map();
   for (const r of recs) {
     if (!r._ts || !r.firm) continue;
@@ -2210,7 +2219,14 @@ function writeReleases(recs) {
   const items = [...groups.values()]
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 100)
-    .map(g => ({ firm: g.firm, date: g.date, at: new Date(g.ts).toISOString(), tickers: g.tickers }));
+    .map(g => {
+      const p = prevMap.get(g.firm + '|' + g.date), sub = new Date(g.ts).toISOString();
+      let at;
+      if (p) at = g.tickers.some(t => (p.tickers || []).indexOf(t) < 0) ? nowIso : (p.at || sub);
+      else at = havePrev ? nowIso : sub;
+      return { firm: g.firm, date: g.date, at, tickers: g.tickers };
+    })
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const out = { items };
   fs.writeFileSync(RELEASES_PATH, JSON.stringify(out));
   console.log(`✓ Wrote ${RELEASES_PATH} (${items.length} rilis)`);

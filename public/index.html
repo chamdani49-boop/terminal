@@ -12635,6 +12635,15 @@ body.is-mobile-device.force-desktop .pl-col-main{
         }
       });
   }
+  // Terminal yang dibiarkan terbuka (terutama aplikasi PWA di HP) tidak memuat ulang tracker.json. Saat
+  // tab/aplikasi kembali terlihat dan data terakhir > 3 menit, ambil ulang supaya rekomendasi baru langsung tampil.
+  var _trLastFresh = Date.now();
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden || !window.__TR_DATA_FRESH__) return;
+    if (Date.now() - _trLastFresh < 180000) return;
+    _trLastFresh = Date.now();
+    loadTrackerData(true);
+  });
   // Expose untuk debugging manual (mis. bust cache dari console).
   window.__TR_clearCache = function(){
     try { localStorage.removeItem(_TR_CACHE_KEY); } catch(_){}
