@@ -1,9 +1,39 @@
 {
-"generated_at": "2026-12-17T01:15:48+00:00",
+"generated_at": "2026-12-17T01:30:54+00:00",
 "count": 300,
 "items": [
 {
+"title": "GIAA Memperkuat Armada dan Mengandalkan Rights Issue",
+"link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNVVRFQkVzZlAtTFN5LVRFS053QkR0eVBoNWR6WWZDWF9TVlFnM3BvQXNuUUpUdVlSM0dwbEl0ZGdrVDFxanhlSk9JZWRFd3hsNE4wS0Rka2RVNG5EcUk5WGlyX3dfR1BhcWdzblJjNllyMW44aFEwYXpvNC1DQlp5S2ZLRUFwV2NxaG1tR1pHRQ?oc=5",
+"source": "Kontan",
+"ts": 1797470774
+},
+{
+"title": "Harga Minyak Mendingin, Kinerja Emiten Migas Berpotensi Lebih Moderat",
+"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxObmRwWFB0MXljTTdtSnhmemxqeDVPM3lhQnNqQVkwYjl5ZlNpcTlfNV94YTZ1dlVhd1dja3ZmUjBNYXZrT21ObmFaYlk0YjVIVzZTWVppWVhNWUxOeHVMYzItQU5kSFVrSmZLM2dvS1RwUktjd3RIdm1OMXRnRmg1Y0MzUVFGOWd0OUFPcHEzR09WX0tTY0pmeEozeEtIZThZRHdnOUhFZ1FXY25xSFdsb1l5YUhIczFHMjVRTmZ4RQ?oc=5",
+"source": "Kontan",
+"ts": 1797470329
+},
+{
+"title": "Pengelola Indeks Global Getol Depak Saham HSC, Dana Asing Kian Mengering",
+"link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOWGZtcWtPSUZJdFlDWE9SYkMtY3gzdW51eGFZZjZYTEs2QnZOUlpTUVpVYlJYM1BtQ01IZ254LWJHTTZ3d09VWDhCWnRpdDhHdkFhWmM2WWRzaHhGZkhJTmpSZzdjTmpPMkFmNFRvS3o2Yy1xMTRiMUdnZ2p5Mm1ETTVSVVF6cjh0RTdpSmlVaDh4WTFaekdSSmVoNDJjODNJNUx3cVIxcFlxaUJ0SjdGSDdlYTBwMm9qUmVNMkduQ2tvR3M?oc=5",
+"source": "Kontan",
+"ts": 1797470301
+},
+{
+"title": "Emiten Ramai Jajaki Peluang Bisnis Data Center",
+"link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOdjQ5ajdZNmwtNlFjd3JmVzhFQ1NENl9RRXdiLWZVNkpkYmNHclBoLUR6MDVKdFVORnJ0allEMlNVSUhGa0t1eWVscU5heDEyX0xwSWdZTDFYTGVrd2MzRzIyWktzcjhnT3k4RndlQk42V1dDV0VId0hFY3AwLS1xY2RpSkNobHM?oc=5",
+"source": "Kontan",
+"ts": 1797470245
+},
+{
 "title": "Harga Saham RANS Jatuh Terdalam Sejak IPO",
+"link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNX1ExckVNUHgxbmEyTnZXbEJsWmVYWWRicjl0eWptZFQ0NFNIaTBrNGtfTTd2SlM0X3JuQlZ0YUhXeXlMdWJKUGY2RWZ1b1dGQnJqUUlYeHBVYjVzcTREakEtbW8zeWRITmVLWXN1NmZnMDlDeEd5NU9xMnM1MXRfaXR3UW5TN2JINE44UGpjOF80NXVEdmZHaVZCdHVJZ0ZQWVZPRzJ3?oc=5",
+"source": "Katadata",
+"ts": 1797469200
+},
+{
+"title": "Harga Saham RANS Jatuh Terdalam Sejak IPO | Pusat Data Ekonomi dan Bisnis Indonesia",
 "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNX1ExckVNUHgxbmEyTnZXbEJsWmVYWWRicjl0eWptZFQ0NFNIaTBrNGtfTTd2SlM0X3JuQlZ0YUhXeXlMdWJKUGY2RWZ1b1dGQnJqUUlYeHBVYjVzcTREakEtbW8zeWRITmVLWXN1NmZnMDlDeEd5NU9xMnM1MXRfaXR3UW5TN2JINE44UGpjOF80NXVEdmZHaVZCdHVJZ0ZQWVZPRzJ3?oc=5",
 "source": "Katadata",
 "ts": 1797469200
@@ -1771,36 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNOUJJa255dWcwUmFNRUF2X0ZvOF9NWXpHTXFUeFg3dWJ0UVNENTlOczA2SW1GdlZSdk4yU2plcllwSF9tWGRILUk5ZHRLdDc0NFRIU05zLU94VWNfckxydWxpWjVxZHpaOWJWZGRobkxMOTdTOVJnMHZLMmtac0pIODBBczBSaEs0dmhCMDNiRm8xdXBtbEt2ZkNETXhaVDUyeVNNcmxVY2wxdWJW0gGmAUFVX3lxTE1yNklRbkRwQzVHa1FxcGlOLXFxcXhKNEdRSTk1WUVUVEh2WmZDc21FT25saHp6SzJzeGJpUG9lSktuaWQ3Y3VFZmppSWNWX3RKaWtQelFuQWRrN2ZoaUh4VmJHWVVTeFluUGNfYVN5azUzXzhqcDhIb0RqRUVQcTB0MkJuUjZaVUJJeHdYMlNESGxobE5WQkpYaloyNWxBQmV0WDZkeUE?oc=5",
 "source": "Kontan",
 "ts": 1797376656
-},
-{
-"title": "Rupiah pada Rabu (16/12) Menanti Kebijakan BI",
-"link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQM1kzcE5JZ2VBbEUxZHlGa0VMbldhOVo0Wlc5ODFfRVRwRld4SlBreEhVejNSQVFLeC1pYlhuTUtsa2phdVZFTEtoSjQyU0FqM2NfdHNDR2dOQUpuOUgzanVER2VSTmUwaXdmZU1IVFlZMUpsY3lUY1hhQTZCYUZIUVNB?oc=5",
-"source": "Kontan",
-"ts": 1797376545
-},
-{
-"title": "Jawab BEI, DKFT Akui Salah Catat Saham Pengendali dan Data Pemegang Saham",
-"link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOeVMyaVF3anlPNy14cmJfdEhIZ1daSmdwbHZQUzl6cU15QW1aLTh0X0ZTbXA2M0I2VG5LelZMREdzQ3FpcWc4dnNYZHBvLWRFaktxX2l5ZlZEUHI3YzFkejBpWUNqRGlXSEsxTHI4MDdMSl9Dc2U1Y1RRS1kzT19ucVRCeVZnTC1ZZTRqbDNsbV9OVExILVVTS3pXaw?oc=5",
-"source": "Stockwatch",
-"ts": 1797376491
-},
-{
-"title": "Bursa Saham Asia-Pasifik Kompak Terkoreksi, Indeks Kospi Turun 2,36% dan Nikkei Melemah",
-"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQjlleHNWb1FacUQxZTBBT2lKMFV4R2xuYnRZOElxVFg4MDNOTzJoMUp2X2lQU1pmX0dmMEpEQWVSc3FtVkZoa2pQdXJQel94cVh1MmFGc24yRGZEVS0tQzNfam8ya0xPaVpDWXo3bmJaaFR6OXFJYlJYSmFwRUtXUjZLTmtHdUR6WnVvV3VsdW9ISGc4LUxzNy1tTUJpWkRzNjdFdGg3MFFWQ0U?oc=5",
-"source": "Stockwatch",
-"ts": 1797376491
-},
-{
-"title": "Simak Rekomendasi Teknikal Saham TPIA, EXCL dan BBCA untuk Rabu (16/12)",
-"link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNamNYN0VBSDRpR1QteDc1QzVMekxES192U3lXbGd3M0RlYl9meEhuYzNyYkFnUTBycWVhNFJEbm1mcHpfbE4tUnhManJ4NmFGMy1obDA2eXNEM1ZnU0Jxb3RYVmZnNXF5ZzFzcVpDbGNoT1hKZnFrQUIzXzNpRFZpMEd6SjNydXBFZEFVaXpJejlKemQtQjNZTmF4SXRBdm9mcm1tOHhn0gGeAUFVX3lxTFBvVHZUbmlPQlVwWTU2RWNPakdQa2Q0STdqajYzRWtTc0I4WGZXSXB1NGx6RXdyUV9uM3NDbHBhRzcwdnRRSXhUM2xKQzBHNkxPRUgxbUpMX045aHlXRk5TOUFVU28xVmlvZ2d0emp4MHhydnJJSVFEWFhyUjNaLThJM1diYU9yOURETmZrdlFCYzB6NjJ5cEYtYUVTa0hR?oc=5",
-"source": "Kontan",
-"ts": 1797376247
-},
-{
-"title": "Biaya Utang Pemerintah Kian Mencekik",
-"link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9RSFVPck5WMVJvYm14M3VuLUU1RDc3NDN5T2JtTDZ5NnNuYjY5OXpHUk1IZ2pxenpZNEhiSUZwc3JpUlFUWTZpZXZSeU02RDRkaU16NVVwODBVRjRqQnBuYy1oLXhjQXoxZXZSU3dGTS1zd3dxM2U3R0h3?oc=5",
-"source": "Kontan",
-"ts": 1797375657
 }
 ]
 }
