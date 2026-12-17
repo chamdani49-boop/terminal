@@ -1483,9 +1483,7 @@ body.hub-lock{overflow:hidden}
   function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
   function notifFromTracker(t) {
     return ((t && t.items) || []).map(function (g) {
-      // ts (urutan & tanda baru) = saat pertama tampil di tracker; jam yang ditampilkan = jam submit (sub).
-      var sub = g.sub ? Date.parse(g.sub) : NaN;
-      return { ts: Date.parse(g.at), show: isFinite(sub) ? sub : null, hasTime: true, ico: '📈', url: '/dashboard#go=tracker', lk: 'tracker',
+      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', url: '/dashboard#go=tracker', lk: 'tracker',
         html: '<b>' + esc(g.firm) + '</b> merilis stockpick ' + esc(listTickers(g.tickers || [])) + ', <span class="notif-go">cek Tracker</span>' };
     });
   }
@@ -1528,7 +1526,7 @@ body.hub-lock{overflow:hidden}
   function fmtNotifTime(n) {
     var o = { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' };
     if (n.hasTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
-    try { return new Date(n.show || n.ts).toLocaleString('id-ID', o) + (n.hasTime ? ' WIB' : ''); } catch (_) { return ''; }
+    try { return new Date(n.ts).toLocaleString('id-ID', o) + (n.hasTime ? ' WIB' : ''); } catch (_) { return ''; }
   }
   function notifSeen() { try { return +localStorage.getItem(NOTIF_SEEN_KEY) || 0; } catch (_) { return 0; } }
   // Tiap sumber (stockpick, consensus, laporan keuangan, insider) dibatasi NOTIF_PER_SRC item
