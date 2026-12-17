@@ -2188,9 +2188,9 @@ async function main() {
 
 // Ringkasan rilis stockpick per sekuritas per tanggal (untuk lonceng notifikasi
 // di Home). File kecil terpisah supaya Home tidak perlu memuat tracker.json (±4 MB).
-// `at` = saat rilis itu PERTAMA KALI tampil di tracker (ditandai run ini), sama seperti notifikasi
-// konsensus & insider. Rekomendasi yang di-approve belakangan jadi muncul sebagai notifikasi baru,
-// bukan tenggelam di jam submit-nya. Grup yang sudah ada mempertahankan `at`-nya; grup yang bertambah
+// `sub` = jam submit (kolom timestamp sheet) → jam yang DITAMPILKAN di notifikasi.
+// `at`  = saat rilis itu PERTAMA KALI tampil di tracker (ditandai run ini) → dipakai Home untuk URUTAN
+// dan tanda "baru", jadi rekomendasi yang di-approve belakangan tetap naik ke atas. Grup yang sudah ada mempertahankan `at`-nya; grup yang bertambah
 // saham baru diberi waktu sekarang. Tanpa file sebelumnya: `at` = jam submit (kolom timestamp sheet).
 const RELEASES_PATH = path.join(ROOT, 'public', 'tracker-releases.json');
 // Kolom timestamp sheet berisi jam dinding WIB, tetapi gvizTableToItems membacanya lewat Date.UTC
@@ -2224,7 +2224,7 @@ function writeReleases(recs) {
       let at;
       if (p) at = g.tickers.some(t => (p.tickers || []).indexOf(t) < 0) ? nowIso : (p.at || sub);
       else at = havePrev ? nowIso : sub;
-      return { firm: g.firm, date: g.date, at, tickers: g.tickers };
+      return { firm: g.firm, date: g.date, at, sub, tickers: g.tickers };
     })
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const out = { items };
