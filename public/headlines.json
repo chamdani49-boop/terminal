@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-17T15:45:53+00:00",
+"generated_at": "2026-12-17T16:01:04+00:00",
 "count": 300,
 "items": [
 {
@@ -73,6 +73,12 @@
 "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOOVp0aXBURWctWUtyMzJIZGZlYU8yNWJ3bFRrdjFNNzhhaUdMSklFQVlYWHAtb3lqMkdENlFJcGxIYlVfcjBnWEpBSTBpV0tzR05mSFE1ZkZ5WC1GNWpodVlLVnMzN3JlanN3R19xZ2g4eWowT1hkSUFJd1hBOVFpTjRhNk0wQldiX2YwcXVUdnlKbFlqaUFTZEFDZ9IBlAFBVV95cUxPUnNtbS1kYkRKcTRyQnVEcXlvMjRIeFQ0eHdBbFRRV2FZQ3Z2Q1hfbTNXcEcybFdULUk1UTdBdDFvbC1YX2xxVWZ6RE5BaXE1NnhKQmRVVDlsSFZ0OFl2Q3ZtbnI3ak1qS3BqaU9WU3dOUFNIWUZ0M19GaGhVaU5oUXpNVTRkTFZyRFVheHpSQ2cwR2c0?oc=5",
 "source": "Kontan",
 "ts": 1797513280
+},
+{
+"title": "OJK Pastikan Indonesia Tetap Bertahan di MSCI Emerging Market",
+"link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNRm4xX193YmR2QTR6X2ZLVXFKdjZqMi1Fd1lTUnB0bVNmSm9GU2JkVks2UFBJcGIxb0Rsd0Zkejh4VXRnUnJsZmZzaWFreS1MT2VHdGU4b1o0dVpKOXBFYnFjS0xGOWw2aUdvUDZ5N1ExanhzTHdtWmVQeUV4WklBaDFISm9nWXR0ZnlYSGhVREVPcG1STnZZ?oc=5",
+"source": "EmitenTrust",
+"ts": 1797513011
 },
 {
 "title": "Kemendag Soroti Produk Impor yang Diklaim Lokal, Pakaian Legal Tetap Boleh Beredar",
@@ -291,16 +297,16 @@
 "ts": 1797501767
 },
 {
+"title": "Lagi, IHSG Turun 0,29% ke 5.061,281 Terseret 369 Saham Melemah",
+"link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNbmpaeGRiczVYbVdSNUUyNmR3V1hwdVU1UGZuQV9JS3l3bUlnNWJ3RU5XaWIxVU5XeWxoT25FekgycVNOTXliSjdjdF9xaWtKQnRfb3pjWW05S1lCQnRQdDRPeW1PbHlFUGRwXzZnQ0c4cXRNa29ETWdwS3llVGxSd2NwNGxVcUNH?oc=5",
+"source": "Stockwatch",
+"ts": 1797501558
+},
+{
 "title": "PLN Nusantara Power Optimalkan Lebih dari 1 Juta Ton Residu PLTU",
 "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQTlBXSUROSWRyRGRoTnRIUEFmRVJ3X2NycFhVcFBBcDlfdjlMWkpjMFVNVWpzSXBPeWFhejRFX000bjBNZ2NTd19VMGNpaVhhRG5NaVBNdHdGbDVYVjQzdHRyc0FuZFljRzlJLTdzaFlieXluU3lJSWNVcGNOMktxQmdlT2FPV2V2cTBGRzVDaDhJTVJxZ19WU1pMM1lZLTBs0gGaAUFVX3lxTE9JR1N6UUNNc2cwWHZ1RTdtVTlUaTZaN2pOQXk4REw1MjZSaFhpSkQ4SXhzcTZFdFVnQmRNbmRmVENtWHk5ZENFeGNIUEwzWlVJbmZaU2t6U0hiWVgtY19lM1VmZVlLcTZfWF9tY0IyTkQ1aV9INU4tbjl1VWNWaTl2anRvNkhoeGNmR3NuZXRjbTFIZGEyLXJEeVE?oc=5",
 "source": "Kontan",
 "ts": 1797501310
-},
-{
-"title": "Lagi, IHSG Turun 0,29% ke 5.061,281 Terseret 369 Saham Melemah",
-"link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNbmpaeGRiczVYbVdSNUUyNmR3V1hwdVU1UGZuQV9JS3l3bUlnNWJ3RU5XaWIxVU5XeWxoT25FekgycVNOTXliSjdjdF9xaWtKQnRfb3pjWW05S1lCQnRQdDRPeW1PbHlFUGRwXzZnQ0c4cXRNa29ETWdwS3llVGxSd2NwNGxVcUNH?oc=5",
-"source": "Stockwatch",
-"ts": 1797501309
 },
 {
 "title": "Saham Big Banks Tertekan Usai BI Rate Naik",
@@ -1795,12 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOUXR1Ty0ydFlPV3hIdktPVEN2cEtCMjI1OXhVUTAzYlR4ckFsTkNfbElzRWpRRXJBeEtlbW5yMFVIb0xScDN6OHZqU2d5OEt0MWNldEtyODlyaHhKZ2RUbGkxTWdBZnNnaXZtLVRINUcwVG1JYlZIU3hkMG9jQ0F3UW1abWdsRVNTbVhYcGJTb2pkZ2hSczN1NHFWdWVQUDlMYjd1SDlnYTJjU0lNT0tHMWFyOThtZTQ?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1797418800
-},
-{
-"title": "IHSG Anjlok Lagi 0,87% Dekati Level 5.000, Sebanyak 501 Saham Berguguran",
-"link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPVnRuMXhwcjhDRWRPSUtwTlAteExUbzFTeXItdXR4VUNJRkYtZnZxWVlLdmRrQS1zdEtiYmk4elMyYTVjeTZ6dzhPREozaUZjdmpUNjVEQTc1Q2Q2T1dYbklDRmhFYTlTVlgzVDE0NUM2RjRkTmk4TDV5a00wMi1aNzhDUHUzNWNZSXczMy1Fb2Rfam9KdzFN?oc=5",
-"source": "Stockwatch",
-"ts": 1797418710
 }
 ]
 }
