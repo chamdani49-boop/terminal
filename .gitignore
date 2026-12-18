@@ -6,3 +6,6 @@ node_modules/
 *.log
 __pycache__/
 data/financials-r2/
+
+# Histori chart lokal (scripts/export-chart-history.py)
+chart-history/

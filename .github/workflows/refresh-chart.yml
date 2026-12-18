@@ -1,0 +1,72 @@
+name: Refresh Chart (histori harian → R2)
+
+# ═══════════════════════════════════════════════════════════════════════
+# Data menu Chart & Volume. Tiap hari bursa setelah tutup:
+#   - ambil ±40 hari terakhir per saham dari Yahoo (permintaan kecil, TIDAK seluruh histori)
+#   - gabung dengan histori dari laptop (R2 chart/hist/, dibuat scripts/export-chart-history.py)
+#   - stock split baru → harga lama disesuaikan otomatis
+#   - tulis R2 chart/{KODE}.json + chart/index.json
+# Lihat docs/CHART_HISTORY.md.
+#
+# Secret: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (butuh izin TULIS), atau
+# CLOUDFLARE_API_TOKEN (izin R2 Edit) sebagai cadangan bila kunci R2 hanya-baca.
+# Tidak meng-commit apa pun ke repo.
+# ═══════════════════════════════════════════════════════════════════════
+
+on:
+  schedule:
+    - cron: '50 10 * * 1-5'   # 10:50 UTC = 17:50 WIB, Senin–Jumat
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: 'Kode tertentu, pisah koma (kosong = semua)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-chart
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node (wrangler cadangan untuk menulis ke R2)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gabung data harian ke R2
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1b2515ab92c6d6c1c776a9ab160f1dec
+          CODES: ${{ github.event.inputs.codes }}
+        run: |
+          pip install --quiet boto3
+          # Kunci R2 di repo ini hanya-baca → baca lewat kunci R2, tulis lewat API token Cloudflare.
+          MODE=s3
+          if ! python scripts/chart_lib.py --write-test; then
+            if [ -n "$CLOUDFLARE_API_TOKEN" ]; then MODE='s3+api'; else echo "::error::Kunci R2 tidak bisa menulis dan CLOUDFLARE_API_TOKEN tidak ada."; exit 1; fi
+          fi
+          echo "Penyimpanan: $MODE"
+          if [ -n "$CODES" ]; then
+            python scripts/update-chart-r2.py --store "$MODE" --codes "$CODES"
+          else
+            python scripts/update-chart-r2.py --store "$MODE"
+          fi
