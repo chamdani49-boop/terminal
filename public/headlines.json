@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-20T14:31:08+00:00",
+"generated_at": "2026-12-20T14:45:51+00:00",
 "count": 300,
 "items": [
 {
@@ -59,6 +59,12 @@
 {
 "title": "Chanel - Berita",
 "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBoaDZJMGZ6SnJlVWpQN0JFMi1IZ2h5eThXbnFRMFl0VExOaHZvTGJQczBWTWFuZlYtU3E1c2xxM2NzM3NOZTE3akplYVdHM1NLYnkzd3p6ZWQ1ZWdSX2RN?oc=5",
+"source": "IDN Financials",
+"ts": 1797768000
+},
+{
+"title": "Icicle - Berita",
+"link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1hVGo2a0RSelZ1cmQyZXgxZklSOURZMlRZNWthNUdrR1hBQl9mM1pMeFJKT3VtY2EwRHhCVVNxbFpSSlhoMGZ2VG1NU1YxaG1CSVFDWjZ1V0VUbDZ5RlBz?oc=5",
 "source": "IDN Financials",
 "ts": 1797768000
 },
@@ -145,6 +151,12 @@
 "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOLWg2MGE2NEtmMHpzelhsSlNna0xXc2ktRDBMOVlXcUdOSjZSMXZuaENUdjBJNUpWNTZWYXYzNWl0RzhNZ1FjVGhUVUFXeTZEWHNORjlxVThNVGhZV1dUVkFnRndtcFBwVHRCRmx4cUEzWncyX0NseGJERTQzSkQ1TS1pc0E0dU9xck1WRDdTdTNJcUU?oc=5",
 "source": "IDX Channel",
 "ts": 1797759837
+},
+{
+"title": "Pasar Kambing dan Domba Membesar, Peternak Masih Terjebak Lemahnya Posisi Tawar",
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTWx0RG1VcHFDWTl2WVY2X0VFTk9MZnBCLXpjUlI0WlZBMmpRa0RKeE5yMnFWMmx3S0xzcUFvMHpnd1dVSDhrQzBFN0VuSEd3bVV0aHBSYlNQbS1nN0VVYmtRNkphTFpLWWE2R2wyaEZRVUF1d2pNVzY1ZjlNNWttNG45TjNwczlSWTJJMjlNcU81bjFPOW5IaENwckdmYkM0c3BkUGZwMk1uX1NFdTlxTnY3Y9IBrAFBVV95cUxPeWk1WlhqbTVpNEFBSVRhalphRkF4RFlSLTlJc3J4X2JaY25FcXdJbzhJeDBDTVJsdmhyUUgtRGpqQVVyczh1b1lCbXBCQUJiNXg1M3hSSGNNWklUcUNCQkRiNEFaUWFVcVdnRl96OEJ1WG1XdkIxMy1IaTNDcG5JWm9sU3lTRGpveUhiVEJfYTZZSjFrSmRETGJmMGVZV2NCcHFIM0xURWZjT2Zf?oc=5",
+"source": "Kontan",
+"ts": 1797759670
 },
 {
 "title": "VKTR Genjot Bisnis Kendaraan Listrik, Penjualan Naik 91% - Bisnis.com",
@@ -1407,6 +1419,12 @@
 "ts": 1797670800
 },
 {
+"title": "ADCP Ganti Pengurus! Daniel Ongkowidjaja Jadi Dirut Baru",
+"link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQdUFycUZnN3lJVGdOd1R3OU1WWjFGdm9DX1J4SzNCbmtNWDJLV1VoRG53eW10NTM4VGxDbEwxT2l4ekNpZFE1cGZjb1FNZWVvYV9VaUZ1MGg1bDVUS0c4MGx1SU1MclljNW1tUDhVNWdPY0J1UGVPNXZOTjY5TUtQc2o3ODVtdw?oc=5",
+"source": "EmitenTrust",
+"ts": 1797670800
+},
+{
 "title": "OJK Cabut 2 Izin Profesi Rudy Eks Dirut Supra Sekuritas, Ini Pelanggarannya",
 "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPbEkxTWdRX0t2TE1qbUFDMERieU1iRk5fNDF4b3ZYdlhtYWluSDB4ZjVQa1ZYTVM4S3lMQ0poV25vUG5nTlRJTHlSNUZ6ZnNPQ1Y3d2ZmNkJ1T1NNRmVmbVctUFpDUUdMVXlUSFI3WDdaS0R0UVF1WmFaMVJ2NTQzZ3FMc1BnZHROM05odDAxSF9MSDFxZ29rNEpFWXExdw?oc=5",
 "source": "Stockwatch",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPNFQ3dUF1MkEzNjB2UXZGeGpKVEhzb2xtYnlDM25uTlBhLXJocmhYMTM2QjAyaEczbUhxbGcxM3dJV0FvaE9NaWZsYjB2V3d0QlJDYzJKcHJDanlzcUM5VzhjT3V3TVVOUlV5UC1KMEJOMGhvLXI5YVJZMEVidXYtZExuWnB0WG5DaExWbXpoenpaWVRqZVQ5ZmE0UXp4TFZzVFJ5SXowcw?oc=5",
 "source": "IDX Channel",
 "ts": 1797647038
-},
-{
-"title": "Perpres Ojol Disahkan, Komdigi Siapkan Aturan Harga Layanan Antar Barang dan Makanan",
-"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPVGdRWHFiUDMyZ2JUanBZS1B4YnRZZWJfOXVTM29DTTgta21abFM3dDRvbDBROWFxMFlFNU5JalUwRkZEcDA4aUNLWjhhX1RJczgwTkxTN0RHYzBJSVZSdzdRSWQwTHU0dVBBc29KZlpXSU9rU0JKZDF1ZzZOTlhoa29OaFNrQVdJaE1uYWxwMDl3cjRXLWlmbE5hTUxlT0xOZ0RHZUNVWWRfVFJyRFdmOEtNY3dpcElBaG5sdQ?oc=5",
-"source": "IDX Channel",
-"ts": 1797647031
-},
-{
-"title": "DPRD Desak Pemkab Lima Puluh Kota Sumbar Tetapkan Status Tanggap Darurat",
-"link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWDc0TWZDS3hNb0ZFUUVjMndhdTVSa3c3alYwTDFiNUdmYlAyT2xwdXZSd1FIaFpBSkZaZmNLMXYtZ19qYlotdWw2T09MeUx6QW1fVk1XcHRaNkJHa05iWVBxSU1ZU29lay1rRTBXSFRoRzFMTkJmRkp0elp0NmZpMUJaRTgzdml6Q21jREdSa2dGMk04cFpZUkxSOE9iU0UtcnpVLUFkQWduT0ljMkkxdlVTUWF0ejVraUpJZXRmOFlWOUk?oc=5",
-"source": "Bisnis.com",
-"ts": 1797646291
-},
-{
-"title": "Pembahasan Rencana Kenaikan PTKP Masih Alot",
-"link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPX25MNnpFTllxc2l5Mzc0MXVxb18yc0RHdzZEbHg1dFo0dmNVT0VhQVBpb1dDQkJxa1hhc3Vwb1FIOGlrSU54dllEZi0yM00tUU43N293WXhWanJsUklNSUlhanNZTE14UGREZ25CQ24xQ3o0SlcxQjVCWFdDYTAyMDNsZw?oc=5",
-"source": "Kontan",
-"ts": 1797646249
 }
 ]
 }
