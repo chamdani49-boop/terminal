@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-22T07:30:59+00:00",
+"generated_at": "2026-12-22T07:45:54+00:00",
 "count": 300,
 "items": [
 {
@@ -741,10 +741,22 @@
 "ts": 1797886996
 },
 {
+"title": "Comunicados - 1281",
+"link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9uZHlmRkE0cHpkZjlnSmpiR2hPNE5vZ1FqMklVNnhFdjlqOWs3THVoOUNLZmxaV1RNbWY1dmI2RlA5T1hYSU1GWktMMXhsaUFHQkY5NXBVeVIzbUpqeGVBRFp1TzJCY2M?oc=5",
+"source": "IDN Financials",
+"ts": 1797885764
+},
+{
 "title": "Duyurular",
 "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9zdXNIT3h2ZnFKQjlOM3FGZmtQclFINVNHc0d4blpRaDVKQmhoTGJSSGhzRjl6eXVld0czNDl0alQtOGJMWVk0WkdiZ0ROejdPbjdheHpmUkJGR3F5bXVlUDVfSkk2UQ?oc=5",
 "source": "IDN Financials",
 "ts": 1797885713
+},
+{
+"title": "WIKA - घोषणाएँ",
+"link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQT2JzYzdvZzJsZ0dXdkZpNER5QUY0OGw5UU9jdE5XMTQ3NFNOMWNDUjZPN3o1NjdKX21tV1hxbEQxQkZMY1c5X3FfNnYyR3kxRDdGQ0dMTVdhRElBRHV4ci1CX1BCc280SmFTaE4xSzhpZzdrQk1fNXUyZ2g0UWcxMDZiWnE?oc=5",
+"source": "IDN Financials",
+"ts": 1797885697
 },
 {
 "title": "JTPE - Comunicados",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOTWhUZlUyWGVYNWdCTDZuV1hBUkhuNEg3T3dQd09QTXdlcU5TOHhXZmxQanpJaTlTeVRsWHl1bDY4YmFHSXBaY1FNZTMycG1YOWV5SUZYbExwRGFiOUZFeWY5NzBIanVrbkV1dXRkcF9QX29vVklCN3p6ZHBsSHdqc3prTXBoclZOeXFSNWl5ckdoY3I2MXEtc2ZPUTVJX2VRQ3pTdWhBanZMNWlDbU11a2RwVDNQV2s?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1797843000
-},
-{
-"title": "Ekonom Ingatkan Risiko Penggunaan SAL untuk Biayai BUMN dan LPS",
-"link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQYWdNNUJwbUgxVmpMa2lUd1E1Z2FqcWdMMHBNMHBMMmw5V2V1WVVzeThmRWp4RExURWtsSU9DV3gtLWZEb3lhTHBPdDlHTG1BTzBMZmdTa3ppRnUzQnJPOVhVeWJHdUN2d2Ixbno5bVh5bnMyT3J6ZWlNVmZYOVhJQ0dXZXRrUEl3VHp6SWNJbGVkaU1KbnlodHhVQTNra2fSAZgBQVVfeXFMTm9Id3B6Z2pSdy04Sk5tSDVBUXQzZWstR1ZoMDdnQ1c2VkJ5TVRhLXBlTHNLTlI4MFpDN3d5UkxVdFpiQTA5ODF0SHlVZUlJZWNIT1Rna3B4dFUwNTBIamx0STdXZGtWME5xdUZqN0lRVzVVMnRSLWN6V0VRZ0RmWjdSYV82aDR5UUVtbExJWkpra1V2OGVvS0o?oc=5",
-"source": "Kontan",
-"ts": 1797842589
-},
-{
-"title": "Rupiah Ditutup Menguat Sentuh Rp18.402 per Dolar AS - Bisnis.com",
-"link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxORmU0am55YzJGZEFvSWVRbFJ2QjhYeVRfa1hxSEVaNEw2TWVkcThKN01RQ0FUU0ltbE41bE9McE04b1BDcF9aMjJnVWRjOW91eXQ2aDhmSnc5UVU5bnZ0LUlDTUQ1TTZZbWJwWkdmX05ZMkIwTDl4X2prOWozdnJ3UEhVOFoydmZWMjFoUnV4Tks1OUFuZmlxTTVnUEE0OV9hb21Z?oc=5",
-"source": "Bisnis.com",
-"ts": 1797842461
 }
 ]
 }
