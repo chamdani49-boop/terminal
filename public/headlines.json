@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-24T19:15:52+00:00",
+"generated_at": "2026-12-24T19:31:01+00:00",
 "count": 300,
 "items": [
 {
@@ -27,6 +27,12 @@
 "ts": 1798131937
 },
 {
+"title": "Duyurular - 1446",
+"link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFAyLUlqWmlobXo2RmtWZi1IblV3MVpxVG0wV19pYWgteElaSjdRbWt4MGJXRElibTk0TGw4VFJEd1hNUFVhVFRlaDBJQUtDLWlJeGlRUENzb3RqemE5VktuMVlGckVsR2s?oc=5",
+"source": "IDN Financials",
+"ts": 1798131348
+},
+{
 "title": "Penjualan Mobil Hybrid Toyota Pertama Kalinya Salip Mobil Bensin",
 "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOYkZrcWFnTjJaS2NrYkJnUGg5M2tlS2d6VllSNzFNYXlfWFVMc2pHZlUwclgxQjdUd0twVlg1dlk4WF9OYmgzQ2tkZFNub1Biazg3eEozaDNSdEdBRXN3NkZWa05SUURUTzZiem5lQjVpaUFWTmg3UUcxRGRaSGs3alRuQURjZTJZVi00S0RKSTVoaEhGWVFhM2NXM2c?oc=5",
 "source": "EmitenNews",
@@ -49,6 +55,12 @@
 "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE54cDNkejVjb0IxNlNwOTNRNVIxLWFhMm42NTAybnZQMjREaXp6VjVURWEtVVZSNWpqWHZ4OF8wR3VET0ZvRlpoYVJ4U3MzcmZCYjVLOHdETFBnS01XcHhzdV93UWxyYVE?oc=5",
 "source": "EmitenNews",
 "ts": 1798123368
+},
+{
+"title": "Duyurular - 1448",
+"link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1fTWZqd0V4eVlwSFJBX1J4SHZTaDUtLTNzdjJKaERSNmVhQ2VYeEhJYlRjUnU2NjVOcTZwVVpUNy1kazgyOUtjeXpNX1dua2hiLXBveTlybE1WQjlCNWtWWnBGdFRJNFk?oc=5",
+"source": "IDN Financials",
+"ts": 1798123066
 },
 {
 "title": "Insiden Asap di Pesawat IP213, Pelita Air Evaluasi Penyimpanan Baterai Lithium di Kabin",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQYll3NHlMN045VUFhdS0xUmhWUXYtZmNRd09aMl9xaTk1QjREakVLSm1CUV9PaHBSQ1JvV2pUOVF2aFctb051Rmc4QWFXVjJ1UkhFZnN5U0FvdmVtaXNLc0FQbDBhaGZHUXZSU2tHWXJhM05SdUc2ZEU5ODJ0WU9DNzFHSGJtdW9lQXdRS3B1bm1nZV9NZE9malVQTDg0TWtIVVg1RDBkNFp2U3pY0gGmAUFVX3lxTFBlYkZaekdoUkZwUy1TVDhydFFvUm5MTGpjTFVyWE9BUW1xLWhxOVFhblRDOFRYNVcxcFNPakEyOVhYWXd3VFN4UENqQjZfVTdzWmxpQlBZLWdTOTB5cEhialRac1NrNXo5V0FWcV84OUVwRXBUcmZ3d0xXWjZmLUhGT1F2MjNiUTVJZE9BVFJKdks0M1BSdGsxNkxhRVBGUWpJZU5mbEE?oc=5",
 "source": "Kontan",
 "ts": 1798016204
-},
-{
-"title": "Investor Pasar Modal RI Melonjak 76% di 2026, tetapi Gairah Transaksi Saham Melemah",
-"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNRUJZYVhkUWl5NVlET1ZnY1I2N3lHQmtRdG9DeU1yVldJeV9NV2ZsLWZiM1dXaG1FX2VqRlpuYXNXYkl0cHNPOG5DYUJWRXJSbzZBZFlNTlNQLV9mUmdCcDhrMjczelBxQUFITHNVOGg4Qkp1Rk4tWm9keGZrWHFLZ2hIakt1ZUZsMVV3cW9Md08zMTVYZlZmUnYyTWNZZ0tOU1hwaHh1NTE2WnN5UEZ5VnFOQjI0SEhlNllONw?oc=5",
-"source": "InvestorTrust",
-"ts": 1798015980
-},
-{
-"title": "MK Batasi Pembebasan Lahan PSN oleh Swasta, Ini Konsekuensinya ke Proyek Hilirisasi",
-"link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOOFVscTY2ckFyVk1IUmt6T3dlbXFpOFBJMmd1c04zZmk2QUpGM2JrQTZiSEtBR1BaM1dCV25IYS1fY0kxeFFLMEd0R21KenBIaXh4TlJjZk93QUZHTVlYWXhvdHhTblp2OU5SMEpqYktBLUVCUi14bkV1ZHBxcHpydGc5TC1sLWowbVFVTlhSZjk5ZGprbmgwSkJTM0wxaDlXb3d5dWpsYzZfTFAxUERyNG82V0pXc1B20gGyAUFVX3lxTE8zRldHZnVHcVlDb0g0S2lSUXpGOUFlZXBoZlo1dUNZbTBmTEtCeWlBTXpyMWtRd1BqLWpjdEI3d2MwekluRVpHdGEwNEowUk11OWVLRzVZdkdQWUhUWkhYY3l1c3RoSV9CRGJwOFozT3h1UzFwWDg5NjVrdE1rdTBVWmI5UW53RkNMZ293dG1OMXctQkhZblhSdVNFX1RHN04xc08wcEg4R0ZvY3VyemV6cVE?oc=5",
-"source": "Kontan",
-"ts": 1798015929
 }
 ]
 }
