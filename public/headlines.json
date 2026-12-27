@@ -1,7 +1,19 @@
 {
-"generated_at": "2026-12-27T23:31:00+00:00",
+"generated_at": "2026-12-27T23:45:53+00:00",
 "count": 300,
 "items": [
+{
+"title": "Menguji Kelompok Kerja Pendampingan Investasi",
+"link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQNmVLNHJ0alVYZmh4eFJJWk1tdjFaTEtVS1BLNm4xUk92NjN1NUJjT2cxRVh4TUhZcTJSbnY3WkM0Q2dpU1RhU043dHhqWGx6UWN5ZTR5b0pTRTlaNG9vZnU3a1BoaXdpWV9oN2RCZEZ3d3dwVGVVVXhaRDhiRjdONFNRWEI4dw?oc=5",
+"source": "Kontan",
+"ts": 1798414724
+},
+{
+"title": "Prospek 2027, Tekanan ke Aset Kripto Masih Besar",
+"link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNbEd6dW5zTVI3UjBEdDhrakE4UkMwSlhBVHZhekFPWmxobFQ1bzF1ajlpRERDeWVnT29uRm9Pb0lKd2VBaFpPOEZ5SFlESmJHc3dUUGlLbm04SURMbEV3M3VZcjJYT0FQNFV1c3FkeE5LQlBoRVpSYnNDUUJ1Z3BTX0o3VUxpLU5o?oc=5",
+"source": "Kontan",
+"ts": 1798414241
+},
 {
 "title": "Hanya 3 Hari Perdagangan, Simak Arah Gerak IHSG Sebelum Tahun Baru",
 "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNQ05YWi15eW9FQVNLUHBPbS1MNktwV1dIQ1EtbHIzSkQ3eE1ZUDZsZmUwUlluemR6WGF4V3lGajR1Wm9udXhxc0oyd0M2b3Z6bHJlb2N2VExCaldMSVZpYlZOOUt4U3NaVnE1Z2l4R1RVZDFrMEpLdWwwalEzZnhwVTk0cFJlYklpeDZiY0pPMVAtTFhiSWV4UTFrdFBHQQ?oc=5",
@@ -83,6 +95,12 @@
 {
 "title": "DigiFT - Berita",
 "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB1eTRyZWFGZE5Na3luOTRVWjZFOTN3ZXU1MWNxT0cxN2RiVXZzVnRKcjNfeFcxSlhxbXlkcEtITWZySncySnpMZkVKak9EOXVhVHhOUkdzVTBVNnlHMGZF?oc=5",
+"source": "IDN Financials",
+"ts": 1798410305
+},
+{
+"title": "JYM - Berita",
+"link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1qUlM0QkJVVHFiQ1NyLVh2WmVlUVJWR0tvbzZrWWhwdGhiR292UWtqejNtQ2EtanIxTHY5cmk0LTUzQW1LOFJobU5MeVdPQ3BqSWFBSHA3UlRZc0E?oc=5",
 "source": "IDN Financials",
 "ts": 1798410305
 },
@@ -239,6 +257,12 @@
 {
 "title": "Kecelakaan Lalu Lintas Nataru Turun 12,77% - Bisnis Indonesia e-Paper",
 "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPenBiVVM5SFBWOFpudzhtYjl3QWZHUHZKMWdDZFJ6ZG5NcTlkSUpIbnhRN09jaUh1akJQdzQ2WTludmZtSUs3aVp3d3JVenlwYkJLNVlOVzVKYjRQbTNPM0lmNG1hT1p4dHc2d3FIM1RPU0NULTFGaDc1VlZ3VWFsWHgyZ1ExUEhoTnQyZURmM2dmdHY0aWRIT01BSXJjWXQtZGhr?oc=5",
+"source": "Bisnis.com",
+"ts": 1798398000
+},
+{
+"title": "Peluang RI Bertahan di Emerging Market 60% - Bisnis Indonesia e-Paper",
+"link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOWE1rckVXX21tSldURmdWd0U5WTZoWENIcjhtNGo5cVhiek0wcmhVT3cxZlFfdTJBLThmckxsMHZkeUlVNk9jWTl3d2E2bEVVN1F5Z1k1b0tiaHRSMTd4UGNvb2lWR2F5NmhyV1F2cEZaaFZpWGpMRm00RXN5Wm94di1YZy12Tld2Sms5czBwdi01STVWYU03MGpHdzc3NlNfTlgzYw?oc=5",
 "source": "Bisnis.com",
 "ts": 1798398000
 },
@@ -1777,30 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOZ3Nib094QVE0ZEtfaFB4RHFtOFZXUFlKSnpPd0ZSODZwLWpDR1dIUVZLVjVKcVM4OGpPaVFVRWRUVmhsc214bUg5RWZWcjQyQ1BDSVloaHJQZ3VnSlFIaEdOQ3Noa2hvdXdGVms2RGo3V3lxYTYxdHJVSVpRcTRWT1VJOW4tSHAzRVR0bjM3T3hCZ3d2bjIxVjJaR1gtWWFjZ1hYZ2QwMG1nLS0yMUpoaVNUNUtGd2M?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1798277400
-},
-{
-"title": "Daftar Kode Redeem Genshin Impact Desember 2026",
-"link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQRUZnU1l0bVUyd3RyQURheU5KSG5YVlpqQVpZN0NzaDA0LUVrY1ZOUi1YUnJyYkE5Y1hDQ2NGRkc0RGZfcjNIbW5NazdnWlAtXzV2ZEJGTUpoWkxwdGhYQi1DYXR0MVkxRUlyWG1waE1nOUNWT1Y4NjdqRXU1a3VpT0U3MlFKQTFHRE93T2lGZG16U2dsMlRtVXRB?oc=5",
-"source": "Bloomberg Technoz",
-"ts": 1798277293
-},
-{
-"title": "Selain Arirang, Ini 8 Lagu Ikonik yang Dibanggakan Rakyat Korea",
-"link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQQ3lCbHU1cGhrMHlXZldmNTBfSUZSMV9iLUVGN3JQcDVROEZ4MGNIZlc2QU9SNWxRSC02RmtBcU1WSkhEeTA2eGJ5cWJnbGZFNFJrN2owVkR2QjJ3dElua2NfcmhRVnNycFNoTXR5R0J6Qy1vaUtoLVNLVjRMWWJ6Sm9EbFNmd2FyRFJiS0hKcS1DTUM2V3hxYmZELVhTNlJTSXNiUzdZbE8xUm5hS1BnUWhPNlpUaE5FY3lzVnluMFRRZFk5LVE?oc=5",
-"source": "CNBC Indonesia",
-"ts": 1798276959
-},
-{
-"title": "Tren Pesan Kopi Online Bertahan, GrabFood Permudah Akses ke Gerai Terdekat",
-"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPaGhvOXlXakhmYTZTNHd3a2RxSkI0X0JUdkpQdzQwLVVlTmJJNWZyRkxxempVeDA1d2dzNlBWX0Y4X3JVRy0yZG45UEw3bU55RGZIMHMtUHdEQnU4ZVM5UWVyRy1hMmxHcHZhb3VMNjFzWno0dXpkekoxZ3pUMEJkVkVrN0ZPVXVGVHFSUVRIMFVjbGVsek1PMWFmVGhMY2ZRUHg2T1FGa1ZMVG560gGmAUFVX3lxTE11QkRyOVBtdm53eXpaVllHdlQyTS1yV0Y2ZmVDQ3RPY1BmaFBlSGhoY05Lc2RyNF9jTFYzTlVlXzdWMXZUcHo1czB3a0Q4N1h2X3JrOTBnQTlzaHdETmo1YldGME9ubkNoR2hLbExuWkRlazRBUk9malpkZ09lODlWcUU1LWY2N1JHM2laNzMwc1VpMkpvdVRmMEFmbjJRbXZ1M25ZVXc?oc=5",
-"source": "Kontan",
-"ts": 1798276955
-},
-{
-"title": "Jadwal Pelayaran Pelni Batam Januari 2027",
-"link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOemNlbzFWZ3ZVallnSGxPNW9paUxBMEpOMGQ1ZGtIYW1ram9DbXZiZ3BhWllwal9wVnRQbUp1QTlrLU54WWhzaUp1X3lDY0NxSzNwOEZrNEt1RTFWd0FDbU9qLUpFdzBqenc1QjdxVVEzSEtKOWI0VmhCcENJQ3l0NTlmU0lRX3lqRWVSa3A4MmtzcThhQkxhaEFB?oc=5",
-"source": "Bisnis.com",
-"ts": 1798276837
 }
 ]
 }
