@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-27T01:15:53+00:00",
+"generated_at": "2026-12-27T01:31:01+00:00",
 "count": 300,
 "items": [
 {
@@ -43,6 +43,12 @@
 "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQNzZRRGpfVlMyUXlmQmVZcHM5LVh0YXV5TnQ5REtvMENmWE1GVlh5N1YzZVgzVUc1cE9XS2dTdkVSTk42Z1dVTEJ3YTgzbThqQ0l5TFNEUWNCdXF3TUlsWm9ac2Q1azdNNFdCa2l0ZkoxRldpNDc3dzBOVGlmNV9WVHJrc1FmeFA3ckp0WmVjT2doeV9D?oc=5",
 "source": "Kabar Bursa",
 "ts": 1798326000
+},
+{
+"title": "ITMG, SMAR, PTBA, BUMI, AALI Jadi Saham Paling Terdampak Tarif DSI - Bisnis.com",
+"link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQTW01dzRxTkFoZE9Yc3VkYU4tTlJWN095RXZrUTA3QVJoSzh5Wm00LVcyTS1JeGpZV0xLSzNKRkVnS0ROTklnLXJwT2pVMHBkV2tHVl9JRE94Qk1TMGU2MEVGa3p6ZXZIYjFTdk0ySmpjQk00dl92ZlRGM0V6VFpmaWlodHI4MjU3OEk3aHptSDZiQllIOEtTRVFCdDUteTlGV2I1ai1rUGNDR2E0MlNGQ1dVak4?oc=5",
+"source": "Bisnis.com",
+"ts": 1798322181
 },
 {
 "title": "Cek Simulasi Deposito BCA Mulai Rp10 Juta beserta Suku Bunga Sesuai Nominal",
@@ -505,6 +511,12 @@
 "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaGcyRy1sQUxvYXZVYlB4b09sUWg2cEduZXNUeXVQWHUxWEhpQ05fWUFvYjJKSWY0MGtIUWU3bUI3YVBUOW5pUFYxNHdPdjFfeUlwdS0zM2UxeWtKZWdaRF9VRkEyX3FlNG04SGc5NlloWmx3QzRpUEtGcDY1Z0p6YU1jYWRGYlUySVZqcVo1cWFyaHd3QVl0WTJCcTFSdzdfOXFPTmRUYUgwLVVpc09wOFg5MjY?oc=5",
 "source": "IDN Financials",
 "ts": 1798272000
+},
+{
+"title": "Rupiah Diperkirakan Masih Melemah, Bisa Sentuh Rp18.470!",
+"link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNMmNsMGRBOGw5dEZ1Zk1yelE1M2Jvck1UU0p4akpqX3BhV1JxRU5PUzBaMmo2TnJJZ2VhaGpfY2tsUGdrdmlzdG0wUDlzenh4b2pzZ2NGM1FKWDhVVFQxdkhadDBsVXVZeVYyc2RYekNPUVFIb2RtUEltbUtqUFE2RFJfT2d3Z3ZB?oc=5",
+"source": "EmitenNews",
+"ts": 1798271940
 },
 {
 "title": "Brigit Biofarmaka (OBAT) Lepas 51% Saham Anak Usaha",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQTlRxdjZCSUZmU2U5a3pBX0U5ZjFZVWZxSV9ZRl9IUUsxelU1Q0hHa29oeGFRdFVoaE83NjVScWtkbk9hWE8tS2Raamh6OXdZaFNOa2xrTWtXcTBsSVRBVnRiTXl4UHo5TmZDNWl1ekVzTmlHUWdvb1ZoZDk5alNLeFlrVkYtbDJ1U2lHR1JxdlI2N2o1NnNoV2JhSW05Y3k3YlpLVjFQZ2xLRmd1cHp5T2VLODU2UUnSAbwBQVVfeXFMT0RkclRKTDY0YVcwOUJtLXY5cTZjMDFzUE55c1JHUThMdTVqV0o0NUFMUHlDaUcwWklFNFJOQ1p6cERVajY3aWU1ZEtZVzZ6ZVVxcUx0Ym1maGp6aGRSOVVDUWxWQlk2a0tCUjB3aDFueGZtemEyVUFSVTVvSWlRaVhsMjlTWDZHNVZhM3N6MTRaWGxnaW9SLVY0MVMtTGdvVS02cDZGaGpCc2NfbFJpRS14b1VTaDBoek9sOUM?oc=5",
 "source": "CNBC Indonesia",
 "ts": 1798172100
-},
-{
-"title": "Virus MERS Muncul Lagi di Cina, Bagaimana Risiko bagi Indonesia?",
-"link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQWmNKMzlOU0tpMTJueEFBUXYzUGhVSnZMZl8wajdMdnhiWjc5ZXhBUDZxMFpaeWEybWhiTUVMZzVzR2M4QXZsTUxFazZ0bmh0X3dIZlJTOFRMeHhpMjZiSExCdEJVRjMxeDZ2SUc3OFp0RjF2Tm9FUFJ0N1ZBX2wzTEc4c3RqZnJPUzZGYk4xc3djbFhWOEZieWJJNnZKcWN5aTBmb19SeWFpbGtnYld2M0QySHYzVDZx?oc=5",
-"source": "Bisnis.com",
-"ts": 1798171500
-},
-{
-"title": "Berita terkini oleh Kokok Susanto hari ini",
-"link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE0wcjJHRkpadU9fZU5ESFBhcHdRcmswSjNnMl9nRnpNWTVWbFlxSVA0eXAwcVdSLUEzR0t2OFlIRlowV1JDZE85TnRxQUYxa3BlNTdSRUE1dmo0QQ?oc=5",
-"source": "Bisnis.com",
-"ts": 1798171265
 }
 ]
 }
