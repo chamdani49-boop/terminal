@@ -637,6 +637,9 @@
     '.smm-head .smm-sub{margin-top:2px}',
     '.smm-bar{position:sticky;top:var(--smm-top,0px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 -4px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:14px}',
     '.smm-bar-pick{display:flex;gap:6px;align-items:center}',
+    '.smm-bar-act{display:none;gap:6px;align-items:center;min-width:0}',
+    '.smm-bar-act .smm-input{width:240px;text-transform:none}',
+    '#page-smartmoney[data-smm-sub="activity"] .smm-bar-act{display:flex}',
     '.smm-subtabs{display:inline-flex;gap:4px;padding:4px;background:var(--bg2);border-radius:12px}',
     '.smm-subtabs button{font:inherit;font-size:14px;font-weight:800;padding:9px 18px;border:0;border-radius:9px;background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s}',
     '.smm-subtabs button:hover{color:var(--accent)}',
@@ -1028,7 +1031,7 @@
       '.smm-totals{grid-template-columns:1fr 1fr 1fr;gap:6px}.smm-totals b{font-size:11px}',
       '.smm-seg button,.smm-btn,.smm-sel{min-height:34px}',
       '.smm-h3{font-size:15px;flex-wrap:wrap}.smm-h3 small{flex-basis:100%;order:3}',
-      '.smm-bar{flex-wrap:wrap}.smm-bar-pick{flex:1 1 100%}.smm-searchwrap{flex:1}.smm-input.smm-search{flex:1;width:auto;min-width:0}',
+      '.smm-bar{flex-wrap:wrap}.smm-bar-pick,.smm-bar-act{flex:1 1 100%}.smm-searchwrap{flex:1}.smm-input.smm-search{flex:1;width:auto;min-width:0}.smm-bar-act .smm-input{width:auto}',
       '.smm-subtabs{flex:1 1 100%;display:flex}.smm-subtabs button{flex:1}',
       '.smm-bkkpi{grid-template-columns:1fr 1fr}',
       '.smm-dvhead,.smm-dvrow{grid-template-columns:50px minmax(0,1fr) 78px}.smm-dvrow .hm2,.smm-dvhead .hm2{display:none}',
@@ -1127,6 +1130,26 @@
     '.smm-act-wrap{max-width:none;margin:0}',
     '#smmActList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}',
     '#smmActList>.smm-card{grid-column:1/-1}',
+    '#smmActList.tbl{display:block}',
+    '.smm-at-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--card)}',
+    '.smm-at{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1100px}',
+    '.smm-at th{position:sticky;top:0;background:var(--bg2);text-align:left;font-weight:700;color:var(--text);padding:10px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:bottom}',
+    '.smm-at th small,.smm-at td small{display:block;font-weight:500;color:var(--text3);font-size:11px;margin-top:2px}',
+    '.smm-at td{padding:10px;border-bottom:1px solid var(--border2);vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}',
+    '.smm-at tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}',
+    '.smm-at tbody tr:last-child td{border-bottom:0}',
+    '.smm-at .n{text-align:right}',
+    '.smm-at td.ar{color:var(--text3);text-align:center;padding:10px 2px}',
+    '.smm-at td.dt small{white-space:nowrap}',
+    '.smm-at .tk{font-weight:800;cursor:pointer}',
+    '.smm-at .tk:hover{color:var(--accent)}',
+    '.smm-at td.nmc{white-space:normal;min-width:180px;max-width:280px}',
+    '.smm-at .nm{color:var(--accent);font-weight:600;cursor:pointer}',
+    '.smm-at .rb{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid var(--green,#059669);color:var(--green,#059669);vertical-align:1px}',
+    '.smm-at .bk{color:var(--accent);font-weight:700;cursor:pointer}',
+    '.smm-at .ty{font-weight:800}.smm-at .ty.d{color:var(--accent)}.smm-at .ty.f{color:var(--red)}',
+    '.smm-at td.tj{white-space:normal;min-width:120px;max-width:200px;color:var(--text2)}',
+    '.smm-at .mu{color:var(--text3)}',
     '.smm-act-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}',
     '.smm-act-bar .smm-input{flex:1 1 200px;min-width:0}',
     '.smm-act-side{display:inline-flex;gap:4px}',
@@ -1540,6 +1563,10 @@
         '<div class="smm-bar-pick">' +
           '<div class="smm-searchwrap"><input class="smm-input smm-search" id="smmCode" maxlength="80" autocomplete="off" placeholder="Saham, broker, atau nama" aria-label="Cari kode saham, kode broker, atau nama insider" enterkeyhint="search"><div class="search-drop smm-drop" id="smmDrop" role="listbox"></div></div>' +
           '<button class="smm-btn primary" data-act="load">Cari</button>' +
+        '</div>' +
+        '<div class="smm-bar-act">' +
+          '<input class="smm-input smm-search" id="smmActQ" maxlength="40" autocomplete="off" placeholder="Saham atau investor" aria-label="Cari kode saham atau nama investor" enterkeyhint="search">' +
+          '<span class="smm-act-side">' + [['all', 'Semua'], ['B', 'Beli'], ['S', 'Jual']].map(function (x) { return '<button type="button" class="smm-btn" data-act="actside" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span>' +
         '</div>' +
         '<div class="smm-subtabs" role="tablist">' +
           '<button role="tab" data-act="sub" data-v="broker" aria-label="Broker Activity" title="Broker Activity">📊 <span class="l">Broker Activity</span><span class="s">Broker</span></button>' +
@@ -4896,6 +4923,32 @@
       actRow('Source', esc(it.sr)) +
       '</div>';
   }
+  // Layar besar: tabel (seperti feed insider Stockbit). HP & tablet: kartu.
+  function actWide() { return !!(window.matchMedia && window.matchMedia('(min-width:1025px)').matches); }
+  function actTable(rows) {
+    var pc = function (x) { return x == null ? '–' : nf(x, 2) + '%'; };
+    return '<div class="smm-at-wrap"><table class="smm-at"><thead><tr>' +
+      '<th>Tanggal</th><th>Kode</th><th>Nama</th><th>Aksi<small>Est. nilai</small></th><th class="n">Perubahan<small>Lembar</small></th>' +
+      '<th class="n">Sebelum<small>Lembar</small></th><th></th><th class="n">Sesudah<small>Lembar</small></th><th class="n">Harga</th><th>Broker</th><th>Tipe</th><th>Tujuan</th><th>Sumber</th>' +
+      '</tr></thead><tbody>' + rows.map(function (it) {
+        var buy = it.a === 'B', cls = buy ? 'smm-up' : 'smm-dn';
+        var dPct = it.cp != null && it.pp != null ? Math.abs(it.cp - it.pp) : null;
+        return '<tr>' +
+          '<td class="dt">' + esc(fmtDate(it.d, true)) + (it.at ? '<small>' + esc(actAtLabel(it)) + '</small>' : '') + '</td>' +
+          '<td class="cd"><span class="tk" data-act="feedstock" data-v="' + esc(it.c) + '" role="button">' + esc(it.c) + '</span></td>' +
+          '<td class="nmc"><span class="nm" data-act="person" data-v="' + esc(it.nm) + '" role="button">' + esc(it.nm) + '</span>' + (it.ro ? '<span class="rb">' + esc(it.ro) + '</span>' : '') + '</td>' +
+          '<td><b class="' + cls + '">' + (buy ? 'BUY' : 'SELL') + '</b><small class="' + cls + '">' + esc(fmtVal(it.v, true)) + '</small></td>' +
+          '<td class="n"><b class="' + cls + '">' + (buy ? '↗ ' : '↘ ') + (dPct != null ? nf(dPct, dPct < 0.01 ? 4 : 2) + '%' : '–') + '</b><small>' + nf(it.sh) + '</small></td>' +
+          '<td class="n">' + pc(it.pp) + '<small>' + (it.pv != null ? nf(it.pv) : '–') + '</small></td>' +
+          '<td class="ar">→</td>' +
+          '<td class="n"><b class="' + cls + '">' + pc(it.cp) + '</b><small>' + (it.cu != null ? nf(it.cu) : '–') + '</small></td>' +
+          '<td class="n">' + (it.pr ? nf(it.pr) : '–') + '</td>' +
+          '<td>' + (it.br ? '<span class="bk" data-act="bkpop" data-v="' + esc(it.br) + '" role="button">' + esc(it.br) + '</span>' : '<span class="mu">–</span>') + '</td>' +
+          '<td><b class="ty ' + (it.ty === 'A' ? 'f' : 'd') + '" title="' + (it.ty === 'A' ? 'Asing' : 'Domestik') + '">' + (it.ty === 'A' ? 'F' : 'D') + '</b></td>' +
+          '<td class="tj">' + (it.tj ? esc(it.tj) : '<span class="mu">–</span>') + '</td>' +
+          '<td>' + esc(it.sr || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
   function actSyncSide() {
     root.querySelectorAll('.smm-act-side .smm-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === ACT.side); });
   }
@@ -4911,20 +4964,23 @@
       return (ACT.side === 'all' || it.a === ACT.side) && (!q || it.c.toLowerCase().indexOf(q) >= 0 || it.nm.toLowerCase().indexOf(q) >= 0);
     });
     if (!all.length) { msg('Tidak ada transaksi untuk filter ini.'); return; }
-    list.innerHTML = all.slice(0, ACT.n).map(actCard).join('');
+    var wide = actWide();
+    list.classList.toggle('tbl', wide);
+    list.innerHTML = wide ? actTable(all.slice(0, ACT.n)) : all.slice(0, ACT.n).map(actCard).join('');
     info.textContent = 'Menampilkan ' + Math.min(ACT.n, all.length) + ' dari ' + all.length + ' transaksi · 30 hari terakhir · urut tanggal transaksi · jam = saat pertama terbaca';
     more.style.display = all.length > ACT.n ? '' : 'none';
   }
   function showActivity() {
     var pg = document.getElementById('smmPgActivity');
-    if (!document.getElementById('smmActQ')) {
+    if (!document.getElementById('smmActList')) {
       pg.innerHTML = '<div class="smm-act-wrap">' +
-        '<div class="smm-act-bar"><input class="smm-input" id="smmActQ" maxlength="40" autocomplete="off" placeholder="Cari kode saham atau nama investor" aria-label="Cari kode saham atau nama investor">' +
-        '<span class="smm-act-side">' + [['all', 'Semua'], ['B', 'Beli'], ['S', 'Jual']].map(function (x) { return '<button type="button" class="smm-btn" data-act="actside" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
-        '<div class="smm-desc" style="margin-bottom:10px"><span id="smmActInfo"></span></div>' +
+        '<div class="smm-desc" style="margin:4px 0 10px"><span id="smmActInfo"></span></div>' +
         '<div id="smmActList"></div>' +
         '<button type="button" class="smm-btn" id="smmActMore" data-act="actmore" style="display:none;width:100%;margin:12px 0 10px">Muat lebih banyak</button></div>';
-      document.getElementById('smmActQ').addEventListener('input', function () { ACT.q = this.value; ACT.n = 20; actList(); });
+      var aq = document.getElementById('smmActQ');
+      if (aq && !aq.__b) { aq.__b = 1; aq.addEventListener('input', function () { ACT.q = this.value; ACT.n = 20; actList(); }); }
+      // Layar besar ↔ sempit: tabel ↔ kartu.
+      if (window.matchMedia) { var mq = window.matchMedia('(min-width:1025px)'), fn = function () { actList(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
     }
     actSyncSide(); actList();
     cachedJson('/api/smartmoney/insider-feed').then(function (j) {
