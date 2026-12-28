@@ -5494,7 +5494,19 @@
     if (sub) setSub(sub, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  window.SmartMoney = { open: open, restore: restore, openScreening: openScreening, openSub: openSub };
+  // Dari notifikasi insider: buka Smart Money › Insider (saham terkait) lalu popup orang tsb.
+  function openPersonFrom(name, code) {
+    if (!name) return;
+    if (!stkGate()) return;
+    if (!smmAllowed()) { if (smmLocked('smartmoney')) return; }
+    if (typeof window.showPage === 'function') window.showPage('smartmoney');
+    open(true);
+    if (smmSubs().indexOf('insider') >= 0) setSub('insider', true);
+    if (code && /^[A-Z0-9]{2,6}$/.test(String(code).toUpperCase()) && _built) { try { setCode(String(code).toUpperCase()); } catch (_) {} }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(function () { openPerson(name); }, 150);
+  }
+  window.SmartMoney = { open: open, restore: restore, openScreening: openScreening, openSub: openSub, openPerson: openPersonFrom };
 
   // Tunggu hasil /api/me (window.__ES_IS_ADMIN & window.__ES_SMM di-set oleh _ensureAccess).
   // Menu tampil untuk admin, atau user yang diizinkan (switch Smart Money di panel admin).

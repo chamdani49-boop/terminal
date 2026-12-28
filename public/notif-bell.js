@@ -45,7 +45,7 @@
   // ── Sumber notifikasi (sama dengan Home) ──
   function fromTracker(t) {
     return ((t && t.items) || []).map(function (g) {
-      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', go: { page: 'tracker' }, lk: 'tracker',
+      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', go: { page: 'tracker', firm: g.firm }, lk: 'tracker',
         html: '<b>' + esc(g.firm) + '</b> merilis stockpick ' + esc(listTickers(g.tickers || [])) + ', <span class="esb-go">cek Tracker</span>' };
     });
   }
@@ -75,7 +75,7 @@
     return ((d && d.items) || []).filter(function (g) { return g && g.c && /^\d{4}-\d{2}-\d{2}$/.test(g.d || ''); }).map(function (g) {
       var buy = g.a !== 'S', who = (g.n || []).join(', ') + (g.np > (g.n || []).length ? ' +' + (g.np - g.n.length) + ' lainnya' : '');
       var at = g.at ? Date.parse(g.at) : NaN, hasAt = isFinite(at);
-      return { ts: hasAt ? at : wibDate(g.d), rd: g.d, hasTime: hasAt, ico: buy ? '🟢' : '🔴', lk: 'smartmoney', go: { page: 'smartmoney' },
+      return { ts: hasAt ? at : wibDate(g.d), rd: g.d, hasTime: hasAt, ico: buy ? '🟢' : '🔴', lk: 'smartmoney', go: { page: 'smartmoney', person: (g.n || [])[0], stock: g.c },
         html: 'Insider <b>' + esc(g.c) + '</b> ' + (buy ? 'membeli' : 'menjual') + (who ? ' (' + esc(who) + ')' : '') +
           (g.v ? ' ' + esc(fmtRp(g.v)) : '') + ', <span class="esb-go">cek Smart Money</span>' };
     });
@@ -120,6 +120,10 @@
   function openTarget(go) {
     if (!go) return;
     var page = go.page;
+    // Paket yang punya akses: langsung ke halaman analis / popup insider (lihat acct-nav.js openSpecial).
+    if ((go.firm || go.person) && !isLocked(go.page) && typeof window.__esOpenSpecial === 'function') {
+      if (window.__esOpenSpecial({ firm: page === 'tracker' ? go.firm : null, person: page === 'smartmoney' ? go.person : null, stock: go.stock })) return;
+    }
     if (page === 'smartmoney') {
       var tab = document.querySelector('.nav-tabs .nav-tab.smm-nav');
       if (tab) { tab.click(); return; }

@@ -232,15 +232,55 @@
     var f = window.__esGoReveal; if (typeof f !== 'function') return;
     if (delay) setTimeout(f, delay); else f();
   }
+  // Tujuan khusus dari notifikasi (dipakai deepLink & lonceng terminal, lihat notif-bell.js):
+  //   { firm }   → Tracker › Analis, halaman sekuritas/analis tsb
+  //   { person } → Smart Money › Insider (saham `stock` bila ada) + popup orang tsb
+  // Menunggu data/menu siap (maks ±15 dtk). true = ditangani di sini.
+  function openSpecial(t) {
+    var tries = 0;
+    if (t.firm) {
+      (function waitFirm() {
+        var d = window.__TR_DATA__;
+        var ok = typeof window.__TR_openFirm === 'function' && typeof window.__TR_switchTab === 'function' && d && !d.pending && d.byFirm;
+        if (!ok) { if (tries++ < 75) setTimeout(waitFirm, 200); else reveal(); return; }
+        var tab = navTabFor('tracker');
+        if (tab && !pageActive('tracker')) tab.click();
+        try { window.__TR_switchTab('analis'); } catch (_) {}
+        try { window.__TR_openFirm(t.firm); } catch (_) {}
+        // Halaman Analis memilih sekuritas bawaan saat pertama aktif → pastikan pilihan kita yang tampil.
+        setTimeout(function () { try { window.__TR_openFirm(t.firm); } catch (_) {} }, 500);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        reveal(120);
+      })();
+      return true;
+    }
+    if (t.person) {
+      (function waitPerson() {
+        var sm = window.SmartMoney;
+        if (sm && typeof sm.openPerson === 'function' && document.getElementById('page-smartmoney')) { sm.openPerson(t.person, t.stock); reveal(120); return; }
+        if (tries++ < 75) setTimeout(waitPerson, 200); else reveal();
+      })();
+      return true;
+    }
+    return false;
+  }
+  window.__esOpenSpecial = openSpecial;
   function deepLink() {
-    var m = /^#go=([^&]*)(?:&stock=([^&]*))?/.exec(location.hash || '');
+    var m = /^#go=([^&]*)(&.*)?$/.exec(location.hash || '');
     if (!m) { reveal(); return; }
-    var target, stock = null;
-    try { target = decodeURIComponent(m[1]); stock = m[2] ? decodeURIComponent(m[2]) : null; } catch (_) { reveal(); return; }
+    var target, stock = null, extra = {};
+    try {
+      target = decodeURIComponent(m[1]);
+      (m[2] || '').slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) extra[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+      stock = extra.stock || null;
+    } catch (_) { reveal(); return; }
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (_) {}
     var parts = target.split('/');
     var page = parts[0], subLabel = parts.slice(1).join('/');
     var tries = 0;
+    if ((page === 'tracker' && extra.firm) || (page === 'smartmoney' && extra.person)) {
+      if (openSpecial({ firm: page === 'tracker' ? extra.firm : null, person: page === 'smartmoney' ? extra.person : null, stock: stock })) return;
+    }
     // Screening (dulu Pasar Live › Screening, tautan lama #go=pasar/Screening) kini di menu Screener.
     if (page === 'screening' || (page === 'pasar' && subLabel === 'Screening')) {
       (function waitScr() {

@@ -1483,7 +1483,9 @@ body.hub-lock{overflow:hidden}
   function listTickers(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' +' + (arr.length - 3) + ' lainnya' : ''); }
   function notifFromTracker(t) {
     return ((t && t.items) || []).map(function (g) {
-      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', url: '/dashboard#go=tracker', lk: 'tracker',
+      // Klik → halaman sekuritas/analis tsb di Tracker › Analis (paket tanpa akses: menu Tracker terkunci).
+      return { ts: Date.parse(g.at), hasTime: true, ico: '📈', lk: 'tracker', lockUrl: '/dashboard#go=tracker',
+        url: '/dashboard#go=tracker&firm=' + encodeURIComponent(g.firm),
         html: '<b>' + esc(g.firm) + '</b> merilis stockpick ' + esc(listTickers(g.tickers || [])) + ', <span class="notif-go">cek Tracker</span>' };
     });
   }
@@ -1518,7 +1520,10 @@ body.hub-lock{overflow:hidden}
       var buy = g.a !== 'S', who = (g.n || []).join(', ') + (g.np > (g.n || []).length ? ' +' + (g.np - g.n.length) + ' lainnya' : '');
       // Jam = saat transaksi itu pertama muncul (g.at); tanpa `at` → tanggalnya saja.
       var at = g.at ? Date.parse(g.at) : NaN, hasAt = isFinite(at);
-      return { ts: hasAt ? at : wibDate(g.d), rd: g.d, hasTime: hasAt, ico: buy ? '🟢' : '🔴', url: '/dashboard#go=smartmoney', lk: 'smartmoney',
+      // Klik → Smart Money › Insider (saham terkait) + popup orang tsb.
+      var who1 = (g.n || [])[0];
+      return { ts: hasAt ? at : wibDate(g.d), rd: g.d, hasTime: hasAt, ico: buy ? '🟢' : '🔴', lk: 'smartmoney', lockUrl: '/dashboard#go=smartmoney',
+        url: who1 ? '/dashboard#go=smartmoney&stock=' + encodeURIComponent(g.c) + '&person=' + encodeURIComponent(who1) : '/dashboard#go=smartmoney',
         html: 'Insider <b>' + esc(g.c) + '</b> ' + (buy ? 'membeli' : 'menjual') + (who ? ' (' + esc(who) + ')' : '') +
           (g.v ? ' ' + esc(fmtRp(g.v)) : '') + ', <span class="notif-go">cek Smart Money</span>' };
     });
