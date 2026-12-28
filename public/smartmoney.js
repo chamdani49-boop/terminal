@@ -5028,15 +5028,27 @@
     }
   }
   // Tinggi header + running ticker → posisi bar lengket
+  // Tinggi area lengket di atas bilah (header + running ticker) SAAT KEDUANYA MENEMPEL di atas layar.
+  // Dihitung dari posisi tempel (top CSS + tinggi), bukan posisi saat ini, supaya tidak meleset saat
+  // ticker baru terisi / berubah tinggi sesudah halaman dibuka (dulu bilah tertutup ticker saat di-scroll).
+  function stuckBottom(el) {
+    if (!el) return 0;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.position === 'static' || cs.position === 'relative') return 0;
+    var top = parseFloat(cs.top); if (!isFinite(top)) top = 0;
+    return Math.max(top + el.offsetHeight, cs.position === 'fixed' ? el.getBoundingClientRect().bottom : 0);
+  }
   function stickyTop() {
-    var off = 0;
-    var tb = document.querySelector('.top-bar');
-    if (tb && getComputedStyle(tb).position !== 'static') off = Math.max(off, tb.getBoundingClientRect().bottom);
-    var tk = document.getElementById('stockTicker');
-    if (tk && getComputedStyle(tk).display !== 'none' && getComputedStyle(tk).position !== 'static') off = Math.max(off, tk.getBoundingClientRect().bottom);
+    var off = Math.max(stuckBottom(document.querySelector('.top-bar')), stuckBottom(document.getElementById('stockTicker')));
     return Math.max(0, Math.round(off));
   }
-  function updateSticky() { if (root) root.style.setProperty('--smm-top', stickyTop() + 'px'); updateCompact(); }
+  var _stTop = -1;
+  function updateSticky() {
+    if (!root) return;
+    var t = stickyTop();
+    if (t !== _stTop) { _stTop = t; root.style.setProperty('--smm-top', t + 'px'); }
+    updateCompact();
+  }
   // Bilah lengket diringkas begitu halaman di-scroll melewati posisi aslinya. Patokannya penanda
   // nol-tinggi di atas bilah, jadi perubahan tinggi bilah tidak memicu bolak-balik.
   var _compact = false;
@@ -5273,7 +5285,7 @@
     var _cq = false;
     window.addEventListener('scroll', function () {
       if (_cq) return; _cq = true;
-      window.requestAnimationFrame(function () { _cq = false; if (_built) updateCompact(); });
+      window.requestAnimationFrame(function () { _cq = false; if (_built) updateSticky(); });
     }, { passive: true });
     var rt;
     window.addEventListener('resize', function () {
