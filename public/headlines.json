@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-28T16:16:07+00:00",
+"generated_at": "2026-12-28T16:31:04+00:00",
 "count": 300,
 "items": [
 {
@@ -23,6 +23,12 @@
 {
 "title": "Berita dengan Tags \"Daftar Efek Short Selling\"",
 "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1hb2NUbmJhR3NGT2lNOXp3dXNKVThPNTB3Ym4tbmJ5d1FMMVJtM3BzeXpSenRwZzVLWGNvdkhMVm9iQnRIR0tXcHBtQjVUNXlrOW8wazF6ZHVhcXpvbUE1WEcwRXBVdjg?oc=5",
+"source": "EmitenNews",
+"ts": 1798466884
+},
+{
+"title": "Berita dengan Tags \"Saham DANA DSSA\"",
+"link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1lb1owMERzT1FEQ3VHUUowdTQzSzB1dTdxb0dsSFY1UVcwVnp3ZVRvQWRvUkNWY0pzWWlxczMza1FiZHpLbWdWdmpGQTE0OUlLOWVfMFFxeTcxUQ?oc=5",
 "source": "EmitenNews",
 "ts": 1798466884
 },
@@ -61,6 +67,12 @@
 "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE8yUmJwbjY0XzJ1QkpsdjM4YVFEYlZ5N3JZY0VrRUJ1THBWNG5hWVVmOUEyMG1LbnVLVXVJbnowb3Z0b1RLd25GS0hoal9MbTNzTGFyTDFsaXh0X3U3UGc?oc=5",
 "source": "EmitenNews",
 "ts": 1798466874
+},
+{
+"title": "Berita dengan Tags \"PT Keramika Indonesia Assosiasi Tbk\"",
+"link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5VY0cwRWZVNUtzMFRtQUlTTzQ2cG5Ea21OYzBvcy1adDR2cGk3MURmOUFCNGVGZHphWEJ1bEd1THdOT2FkSlZkMFlIYlhmNnhfd1VQWnAzYlhTdzBKVVliOWRXcThDZ21pdkJNWUF6Q1VFN1Va?oc=5",
+"source": "EmitenNews",
+"ts": 1798466872
 },
 {
 "title": "AS Serang Kuba",
@@ -1185,6 +1197,12 @@
 "ts": 1798432500
 },
 {
+"title": "Video: Harga Beras & Cabai di Jakarta Melonjak Menjelang Akhir Tahun",
+"link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQY3REMG9PQk8xZUdPLWU3QWc5bFk1TWUzMXhoMU1lUmNfS0lrS3pSVThfSGFZdTQxa2FjbERZVkx2UGo3NWY0WXZLeXdRdXFIZGdYM1ktRHNzTUJQR25MVkpMTXpmcVNTVWJHODdYdFlkLVNDS2VmTGh1LWVoT1RCNFlXWVc0b2VJRlBIXzlrQWRSb2hjbTZyT2JwSm5iNm15a1lBVEF0TnJadzZQQTdtSXV1aUdseDYwdFZpdi1ubXpZZw?oc=5",
+"source": "CNBC Indonesia",
+"ts": 1798432251
+},
+{
 "title": "Jadi mitra Danantara, CDIA mulai garap PSEL Serang Raya pada 2027",
 "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOekV5WVNNX0FLZERLbVpIeGRLQjlKT3JBalI5N28zYUpCaF9SSFBDUFN5Y3NzcFlSMWJGQnZsQjRjUDNYV0NqWlp5V1hUVG45dy05YzFVRG9JSGR2QzI1S3ItVXdRV1V1VFRDdFZyZThvelIwenhQQm56Q1I2VjNmckVNWVI5REhxZWcxSDFLdzF5ZklnTlc4cVRBRnBPM2IxRGJNWDhSa2VlUWo2?oc=5",
 "source": "IDN Financials",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQVUphT0lVYXNyU3VWX1dPTG9pQUp4TVh0c09YWVpfd3haOU43SURvU0o4UDFoc2xvQzMwTW1ab0xQN2hwOHlMVDU1cE9sT0pDOW9zYlBNMWxBRnktYWdKc3RhczlSLWcydFd0YklJdFJ3dFY4cjJoVGItY3pjU2l2Q285WWNBa0NnbV83a2ZlSDFaTjVXZ2RvQm9WOWdYZw?oc=5",
 "source": "Stockwatch",
 "ts": 1798419203
-},
-{
-"title": "Kontrak Berjangka Wall Street Mendatar Jelang Pekan Terakhir 2026, Pasar Cermati Inflasi dan Risalah The Fed",
-"link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNQWZFejVSbG40YTgzRVN0UFN4VUdYRlJUeE1mY1JwUmpHd08tQXdCMTNXYUFNU295U1N3TlU0ZkdyYzEzZlZBWUxuZF94THBZWnJNQVVna3RfZTExS1l1b2JEakZrU050T1ByUkVBSmk4VDNKMFRYT1Z2NnJvRGV5TWJpbXVMaHZTMzl0eXJCS3hwVF9DQ1dqdjNfbXZzaWdKWTJwQ0djcVZBTERXYzlNekhTNlpsa3plZ1M0SElZLVpQV0poUU5pcHNn?oc=5",
-"source": "Stockwatch",
-"ts": 1798419137
-},
-{
-"title": "Harga Minyak Turun, Pasar Pantau Serangan Kapal di Selat Hormuz - Energi",
-"link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOekk4bUJ1eEhzb3hBOGo3UDdUYThSUDZRUy1ucmwteHh0RzRvejYwV09CUndsaEVEMER4bmNzM1ZLcVVhb2dFaVk3T3F5Skw1WE5pWGZ6b2h1b3owSDI5V2hJRnNCT0JCM3ZBZ2N2dHUweEtlckgzSnhVNVZsZ0xCZDgzSXRHdmNtLWFrVk1xLUVDRW02bWJnUS1HczVCMTdxY2dXb0hhZXA2bm1wZ3dDaHZ4M2g?oc=5",
-"source": "Bloomberg Technoz",
-"ts": 1798419050
-},
-{
-"title": "Dana Asing Kabur Rp1,8 T, Saham Bank dan Tambang Banyak Dilego",
-"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOWnBRM0V0WElUYmx5SzhCVFV5dGNudEk4RUVRLVdtR2FOQnBhenZtMDJUajIxRFNIX1ptUnVHVUctZktSdzhSUzNRbjNzdDlTMm1obC1iUmotODNuX2JxT0NscjNvcXkzUjhRRnhpWDI1S3p0MVhjbTZDMVEyd043cGp4TENXU0gtOUhQLTZ0WVVrY1dWWjdKZWcxMzFwRXVGX29PYVY1UnVRRlFjM0lESTRPV2tZNjJYVHBXWHVFUdIBxAFBVV95cUxPVXM5VDNIdmxYV2p1dzBzSHVMRU9mWnJVbGhOQ1dENTJaeFlQaUh2eEpvb05WR21ndU1qTnRLdVhuUkJFLWF0dzNvOEg3LU9Nd1l2eF9jSFVrdFM2b29xMENMVDNvSUZPQmtOekk5NU9iZ0l0MjdEZDdsWmFkVEQxS1c3SzNBM1k2WVUxSGVpNjRwYUJXc0tJUG94SVl0a2Vab2YweXRfSGtONHJlWHYxaXBjYV8tMEtwSFkxVjRRQ2NMczZZ?oc=5",
-"source": "CNBC Indonesia",
-"ts": 1798419043
 }
 ]
 }
