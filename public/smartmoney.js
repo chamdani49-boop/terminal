@@ -1123,19 +1123,25 @@
     '.smm-mp .nt{min-height:18px;text-align:center;font-size:12px;color:var(--text3);margin-top:10px}',
     // Insider Activity: feed kartu; pencarian ada di halamannya sendiri.
     '#page-smartmoney[data-smm-sub="activity"] .smm-bar-pick,#page-smartmoney[data-smm-sub="activity"] #smmActive{display:none!important}',
-    '.smm-act-wrap{max-width:680px;margin:0 auto}',
+    // Lebar penuh seperti halaman Smart Money lain; kartu tersusun dalam grid (1 kolom di HP, 2–4 di layar besar).
+    '.smm-act-wrap{max-width:none;margin:0}',
+    '#smmActList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}',
+    '#smmActList>.smm-card{grid-column:1/-1}',
     '.smm-act-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}',
     '.smm-act-bar .smm-input{flex:1 1 200px;min-width:0}',
     '.smm-act-side{display:inline-flex;gap:4px}',
     '.smm-act-side .smm-btn.on{background:var(--grad);color:#fff;border-color:transparent}',
     '.smm-act-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--text2)}',
-    '.smm-fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px}',
+    '.smm-fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;margin:0;min-width:0}',
     '.smm-fc .fh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:11.5px;color:var(--text3);font-weight:600}',
     '.smm-fc .fh b{color:var(--text2);font-weight:800}',
     '.smm-fc .fl{font-size:14.5px;margin-bottom:6px;font-weight:700}',
     '.smm-fc .fl .tk{color:var(--green,#059669);cursor:pointer}',
-    '.smm-fc .fr{font-size:13.5px;line-height:1.55;color:var(--text)}',
-    '.smm-fc .fr .k{font-weight:700}',
+    // Baris label | nilai sejajar (seperti tabel kecil), nilai panjang turun ke baris berikut tanpa keluar kartu.
+    '.smm-fc .fr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.5;color:var(--text);padding:3px 0;border-top:1px dashed var(--border2)}',
+    '.smm-fc .fr:first-of-type{border-top:0}',
+    '.smm-fc .fr .k{font-weight:600;color:var(--text2)}',
+    '.smm-fc .fr .v{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}',
     '.smm-fc .fr .nm{color:var(--accent);font-weight:700;cursor:pointer}',
     '.smm-fc .fr .bk{color:var(--accent);font-weight:700;cursor:pointer}',
     '.smm-fc .fr .ro{color:var(--text3);font-size:11.5px;margin-left:6px}',
@@ -4871,7 +4877,7 @@
       return new Date(it.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':') + ' WIB';
     } catch (_) { return fmtDate(it.d, true); }
   }
-  function actRow(k, v) { return '<div class="fr"><span class="k">' + k + '</span>: ' + v + '</div>'; }
+  function actRow(k, v) { return '<div class="fr"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
   function actCard(it) {
     var buy = it.a === 'B', cls = buy ? 'smm-up' : 'smm-dn', sg = buy ? '+' : '−';
     var dPct = it.cp != null && it.pp != null ? Math.abs(it.cp - it.pp) : null;
@@ -4917,7 +4923,7 @@
         '<span class="smm-act-side">' + [['all', 'Semua'], ['B', 'Beli'], ['S', 'Jual']].map(function (x) { return '<button type="button" class="smm-btn" data-act="actside" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></div>' +
         '<div class="smm-desc" style="margin-bottom:10px"><span id="smmActInfo"></span></div>' +
         '<div id="smmActList"></div>' +
-        '<button type="button" class="smm-btn" id="smmActMore" data-act="actmore" style="display:none;width:100%;margin:4px 0 10px">Muat lebih banyak</button></div>';
+        '<button type="button" class="smm-btn" id="smmActMore" data-act="actmore" style="display:none;width:100%;margin:12px 0 10px">Muat lebih banyak</button></div>';
       document.getElementById('smmActQ').addEventListener('input', function () { ACT.q = this.value; ACT.n = 20; actList(); });
     }
     actSyncSide(); actList();
