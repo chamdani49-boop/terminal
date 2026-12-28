@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-28T13:15:53+00:00",
+"generated_at": "2026-12-28T13:31:21+00:00",
 "count": 300,
 "items": [
 {
@@ -681,6 +681,12 @@
 "ts": 1798438907
 },
 {
+"title": "BMKG Peringatkan Hujan Lebat Disertai Petir di 29 Kecamatan Sulawesi Selatan Malam Ini, Mulai Pukul 20.15 WIB",
+"link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxNVEVncVhnajFBVUkxX25TUFd5ZHBTeDVXbzlMRlNIWXktQXFMRmppMi15UjY0Z2dzZkl1cnFuN1hMRXNMUENWZVdnU3NkX2d1R0Z6SUZ1Ti1TWWdHUnJwYk1ab1h0TjItYjlFUnc4TmNYYUhhV01qcFZzVFFEclRfd1ZxSmxDMlIxNUk4amJWT1RMejJzeTFCaFk4NFVOOERId2VwenlocEtlcTc4Vm9fOGRSajI1VlZhSFctMXFILUlCTEg3WE1GdE5fTGgwUVdYVldDUm9HdEl1WmRraHlMZ2UwRzdMME5ROTh0NzVPb0NQbjFkalRaRF8xUW4zc01YX3Z6MDFQQVY?oc=5",
+"source": "Katadata",
+"ts": 1798438882
+},
+{
 "title": "Bus Listrik Berkembang, Layanan Transportasi Umum Daerah Terjegal Anggaran",
 "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQVV9vNW1sUS13YS1tY3FwcjctRktIejM4amNGY1phNGlGTmhpeFdjU3hKRTFOWHVneTNXUk42dUlhTnNfREtMY1hkVmpSMnpnd0lZQndlT2hrcDc1VGVRLVlDN0R1Wm1nUTJMckhNLVp2TU1TREhMU2VBamxWWUo1YkZoVkZBR09BakgweHh5RC1EcWZYb0VTOG02UGJPM1lvMzFhdWhEbWVLZw?oc=5",
 "source": "Kabar Bursa",
@@ -691,6 +697,18 @@
 "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOYnFHLTViUU5PU1BSWUgza0RjLWs0dnNkOHZGdU5tdTVSWkI2X2h3dHc0bzZyOGFSRTRsN0ZpZ21SbDg4NGFVMnA0Zm1FM3loRVhldzEyaE5vYTc2TThXY01ILW9vbmhlY0JOS3c3M2gxZTVZaUtEVDdtUVZnRnpPdlZBRVl0TTYzcGRNcUVDQUZWZVdHYTRGc2ktN2JNQm1TNUh4MGhOczFROTlkUmVESkJDUUVMY0RG0gGyAUFVX3lxTE16VmRkR0lJMHlGc0c4R0dJOHhMV0xKWFVHRVR4QzZoSElHOWdBTGdQTGRjTmZvQkRXdG5kRnRZdEFXcEhLSzdabjZGbjhXeE9WYWMxS0V3T3NMYzlUVEZ3REpyamcwcjJCei11dDBIZmRjRWNtVEtJVlVxWURiVVl5SURwdGhFZ0VqT2EyMF9jM1FtUzNFOC1PQXhZV25nTUo3cU5RR1ZJeEN2dzFmNGVIOVE?oc=5",
 "source": "Kontan",
 "ts": 1798438857
+},
+{
+"title": "Peringatan Dini Cuaca Kalimantan Selatan: Hujan Lebat Disertai Petir Malam Ini, Mulai Pukul 20.30 WIB",
+"link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxON0hqd0hxWWh1d3FCNWk2OG92b0JQM19EWG4ydlNlMndCQUJLR0gxZHd2MGJWdm9UWk1mSmhuaXo1eUljSGpmcjBwODRvOXExa1BCeDlzbzR2Y0xpN0RBckN3T2JFb3h4ZE1HZWlPbFE2N1NTMW52Z0VBNzhjdHI5TlJBNFp1UGYzVnhmdWgwemtsZTNOd1lzWWVjdmdMVGhCcG9zeGs0RlBkcWd1ZGd5TktmamJMU21oLWc1R0ZEN0tDOFNJbHVQMUdaYTJiSHhkUkh2ZVl5eW5yMTVRWTB3VUFFNV9LTTRyajFVbXhDNEpQNVJha2FoSHhjUWw?oc=5",
+"source": "Katadata",
+"ts": 1798438697
+},
+{
+"title": "Wilayah Solo Raya Berpotensi Diguyur Hujan Lebat Disertai Petir Malam Ini",
+"link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQSXVoMmtmVndmNlFodzM0Ymk2ZndvZDNpbnBxZWVyWWJna1kwNlRJWVA2TGQzN2I0LTZxaTNQUlNHNDkzNGgxQnR4TkIzdW96UFEtamR1Uk9tVUFhVDZqaGI3VFJKYXhxYTZZNWhqamlLaUxPVGZLUU4tWHFzLUI5NFM5ekFJM2hJZURFZV93czhrQW02S3FnbVFCbUxfVkZWLVVIdlZoQ2F3X3lYYVdpeUlqMVlWNkFLWHVXcGk5TXdqODdON3JYb2lBVHhONTJSMFU1cnRXaFpZUQ?oc=5",
+"source": "Katadata",
+"ts": 1798438159
 },
 {
 "title": "Seludupkan Server Chip AI, Singapura Tuntut Megaspeed",
@@ -907,6 +925,12 @@
 "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOM3JOb3daX2Z5dU9uYTFDZV93TU1JUnIzUktQOHdCQks1RGFjS1BnVllXRTdidHZLc3dxM0V3bXlLVXZCVDhhV25zemc4RTNHVTRseDlkLVotbjNXeEJibmwta1VtOTVqSDlmenp4UjF5cEFWbXJtRlIzdFhJQk1UZUZBS1c1a0c2akVZM0lxSWdsMFU2QlNqYzZEUEtqVEI4SG1SRkdFNFFYZkctcXJGLURIZ0N2TDZ3cDhyZGxzWEVFUkg2Z1NiXy1mbVQtNHlfaFVpaDlTSW9Rc1B3Q1c4cXVlU0RuRDZBdUFJUEpsZjFEQWZvYjdQMi1zQnFnZXJoaFNHQUpR?oc=5",
 "source": "Katadata",
 "ts": 1798432763
+},
+{
+"title": "BMKG: Waspada Hujan Lebat Disertai Petir di Kalimantan Selatan Malam Ini, Mulai Pukul 18.30 WIB",
+"link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQNS1xai1aaWQ2dTBycE9aZWxqTC1FTWprMjNHUkp4N1lRMzhIczF6TkVLOTZHRDJLVkU4cVJwODN1NTd2VzlMaXJpTFhiLWxiaF95ZU5uVmhraUMtWnNYSUdZVGVQUFRPdE1ZZTdxbmxkOVRRWTYzak1JT3FTOGJQT3pwR3ExNWxPaWZjbUVfVXFuR1ltdjNWUHRtNU9SSTRWaDdnSEEwRUpiamFMa25hRnFITmVyYkNBdm05Wl9RZ0VseUgyQUt1RjlCVVpVOTI1dWZfWjlyZV9rTEV1cmhhalctMThsZzVsNlhkWWtCSUpJZzUy?oc=5",
+"source": "Katadata",
+"ts": 1798432761
 },
 {
 "title": "Selain Dolar AS, Ini Sejumlah Faktor yang Membayangi Rupiah hingga 2027",
@@ -1777,30 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQSURvUlNKbW5BZW5ZOEZBSTQ1WnpnVHc0bzRiSjdrUmhFYUZXQ1FGdVFHYW4wOVpValh6cF9lcl96Z1VPRlJPTDVPWXRaeUlWQTJBMFV1cmxFbl9ZNVhMTldvSEUwQzJITVhybDlkM1pZeU9GbzRVV2ZSQjA0NUp6VG8xUV94NkFFXzdScVdwRGtNRHc?oc=5",
 "source": "EmitenNews",
 "ts": 1798412700
-},
-{
-"title": "Avengers: Doomsday Kembali Puncaki Box Office Selama Libur Natal",
-"link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPR3lRZzBFdjlfNkhXUUlWWHZ1dnZJOExEWXBPOURFdGJQLXZaMjBZUVY4RXdjVllhYlpkNVpHU0ZnY0YxMW5sRHRycWVYaEp4eDFUYXpvSVU0VTVoLXIyUUpVMWkyMkRWcVFrbjNhWUdLbC1jYVBDb2xCM1B5MlVxLUplczV5LU5DdHhKMVhyNXJpcHVzV3NsWHhFMmY2OUhBbGUzZDRCRnNSYnl3RXFDVl9CeUlXZw?oc=5",
-"source": "Bloomberg Technoz",
-"ts": 1798412514
-},
-{
-"title": "IHSG Berpotensi Sideways pada Pekan Terakhir 2026, Simak Level Support dan Resistance",
-"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNdjdOd0l4NTFJTXMtOU1rUXZNUXBncG1ra29iQUdaTW5CSUhtTTgwNkhBaktoZ3hJcXFVRW5HVTR4ckV3WEVseklJQVhnRWFEOG1YYzNXNlVSa2dvVHpCa0hYNDJ5UENmYlVnVGJfYXVvd1FtejZkUFBWbmREdWdGQ0c1YlR6Ml9oVTNHYU9IMWJRVkFxQ2g3NU83OER0WFZseWp0d21WdUxrMWM5akNFTFhRSG9lR3RBWlVWSdIBtAFBVV95cUxQMzJHSnNjT0NqN3RuaS1tZFRKelJxZ3BEYjQyQUlOOGhNSjl2cGZBcVNWRkhBWXA3VmNBUF83d1dzMW5PempGU0d5TlVhMlBWRlJuMS12S1JVRE1vZU8zVmVqSlJMeGlFZUdDcnR6cjRMdHhGeDk0dDIyLXZ4WmRnR1VqMnpYZjkxTkhNUzdocGVNVjhid3lzQ0RXcng5dWt2cDJXenhpOEM4c2lFZXprS0F0QVE?oc=5",
-"source": "Kontan",
-"ts": 1798412447
-},
-{
-"title": "Menakar Dampak Kuota Produksi ke Emiten Batubara",
-"link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQZXNJNVYya1lyRlNpRWNSdWtQSW9iT25QMTFvUEZBNzBhWDN3Q251SmZqTDl6NHl2NDZkb2xEMkJoTFh6RHVvSnNsY2FreGJVanF6dFhsdkNSQ0lQelFvaWNObzg4VjVUUUlJOTBXMEF2MGRmUzRIdXVPNDZEWUtrM0hzU1BuTzRzZUE?oc=5",
-"source": "Kontan",
-"ts": 1798412421
-},
-{
-"title": "Takaichi perintahkan Jepang beralih ke kriptografi pascakuantum",
-"link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQeW5OM2g4SWxnMXQza0hLcUVIMnJwYXdidFNSNXdWVHk1RUVHNHFWWUVMMzJjSktza3NrTFpieWdXQ1Rna0o5MWxIV2hSWGFMR196TUhSeGE5RnRYTnZvY2FjbGxCaHhXWmtYOF9RTXNuREt1YmpYb19FenZZZ3ZBRkVyZV85S3dzU2p2aktYQjZfVnJ3NmpVRWJENF8tT29wUHctNVREamFscm8?oc=5",
-"source": "IDN Financials",
-"ts": 1798412400
 }
 ]
 }
