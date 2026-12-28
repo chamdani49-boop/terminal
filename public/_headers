@@ -68,6 +68,9 @@
 /smartmoney.js
   Cache-Control: no-cache, must-revalidate
 
+/notif-bell.js
+  Cache-Control: no-cache, must-revalidate
+
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
