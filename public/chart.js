@@ -16,7 +16,7 @@
  * Bila belum ada di R2: jatuh ke /ohlc.json (±18 bulan, tanpa volume).
  *
  * Modul BERDIRI SENDIRI (aturan protected-areas): halaman #page-chart, tab nav, item bottom-nav,
- * dan grup menu samping disuntikkan lewat JS. Navigasi memakai showPage() yang ada.
+ * dan item menu di bilah samping disuntikkan lewat JS (tidak ada tab nav atas / bawah). Navigasi memakai showPage() yang ada.
  * Library: lightweight-charts 4.2 (sudah dimuat index.html). Setelan disimpan di localStorage.
  * ══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -1513,30 +1513,12 @@
     if (anchor) anchor.parentNode.insertBefore(page, anchor.nextSibling); else document.body.appendChild(page);
 
     var badge = acc && acc.admin && acc.access === 'admin' ? ' <span class="chx-adm" title="Saat ini hanya admin yang melihat menu ini" style="font-size:9px;font-weight:800;color:var(--accent);border:1px solid var(--border);border-radius:5px;padding:0 4px;vertical-align:1px">ADMIN</span>' : '';
-    var tabs = document.querySelector('.nav-tabs');
-    if (tabs) {
-      var tab = document.createElement('div');
-      tab.className = 'nav-tab chx-nav';
-      tab.setAttribute('onclick', "showPage('chart');EsChart.open()");
-      tab.innerHTML = '<span class="chx-nav-ico" aria-hidden="true">📉</span> Chart' + badge;
-      tab.title = 'Chart';
-      var after = document.querySelector('.nav-tab.smm-nav') || $('tabTracker');
-      if (after && after.parentNode === tabs) tabs.insertBefore(tab, after.nextSibling); else tabs.appendChild(tab);
-    }
-    var bn = $('bottomNav');
-    if (bn) {
-      var b = document.createElement('button');
-      b.className = 'bottom-nav-item'; b.id = 'bn-chart'; b.type = 'button';
-      b.setAttribute('onclick', "showPageMobile('chart',this);EsChart.open()");
-      b.innerHTML = '<span class="bn-icon">📉</span>Chart';
-      var bsm = $('bn-smartmoney');
-      if (bsm && bsm.parentNode === bn) bn.insertBefore(b, bsm.nextSibling); else bn.appendChild(b);
-    }
+    // Menu Chart hanya di bilah samping (tidak di nav atas / bawah).
     var an = $('acctNav');
     if (an) {
       var grp = document.createElement('div');
       grp.className = 'acct-nav-group'; grp.setAttribute('data-page', 'chart');
-      grp.innerHTML = '<button type="button" class="acct-nav-page"><span class="acct-nav-ico" aria-hidden="true">📉</span>Chart</button>';
+      grp.innerHTML = '<button type="button" class="acct-nav-page"><span class="acct-nav-ico" aria-hidden="true">📉</span>Chart' + badge + '</button>';
       grp.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
         var menu = $('acctMenu'), wrap = $('acctWrap');
