@@ -543,7 +543,7 @@
   function chartOpts(T, withTime) {
     var L = LW();
     return {
-      layout: { background: { type: 'solid', color: T.bg }, textColor: T.text, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11 },
+      layout: { background: { type: 'solid', color: T.bg }, textColor: T.text, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { color: T.grid }, horzLines: { color: T.grid } },
       rightPriceScale: { borderColor: T.border, minimumWidth: 72, scaleMargins: { top: 0.08, bottom: 0.08 } },
       timeScale: { borderColor: T.border, visible: withTime, timeVisible: false, rightOffset: 6, barSpacing: 7, minBarSpacing: 0.02,
@@ -710,8 +710,7 @@
       self.panesEl.appendChild(el);
       var last = pi === paneInsts.length - 1;
       var ch = L.createChart(el, chartOpts(T, last));
-      // logo TradingView (atribusi lisensi) cukup sekali di panel harga
-      ch.applyOptions({ rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.08 } }, layout: { attributionLogo: false } });
+      ch.applyOptions({ rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.08 } } });
       var pane = { inst: inst, el: el, chart: ch, series: [], legend: el.querySelector('.chx-legend') };
       if (B && !inst.hide) {
         var res = d.calc(B, inst.p);
@@ -913,7 +912,7 @@
   Cell.prototype.applyTheme = function () {
     var T = theme();
     this.main.applyOptions(chartOpts(T, !this.panes.length));
-    this.panes.forEach(function (p, i, a) { var o = chartOpts(T, i === a.length - 1); o.layout.attributionLogo = false; p.chart.applyOptions(o); });
+    this.panes.forEach(function (p, i, a) { p.chart.applyOptions(chartOpts(T, i === a.length - 1)); });
     this.makeSeries();
     this.render(false);
   };
@@ -1199,6 +1198,7 @@
       '<div class="chx-bot">' +
         '<div class="chx-seg chx-rng" id="chxRng">' + RANGES.map(function (x) { return '<button type="button" data-rg="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<span class="chx-grow"></span>' +
+        '<a class="chx-attr" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" title="Library chart: Lightweight Charts™ oleh TradingView">Lightweight Charts™</a>' +
         '<div class="chx-seg" id="chxScale"><button type="button" data-sc="pct" title="Skala persen">%</button><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
       '</div>' +
       '<div class="chx-toast" id="chxToast"></div>' +
@@ -1347,6 +1347,7 @@
     '.chx-top::-webkit-scrollbar,.chx-bot::-webkit-scrollbar{display:none}',
     '.chx-bot{border-bottom:0;border-top:1px solid var(--border);padding:4px 8px}',
     '.chx-grow{flex:1}',
+    '.chx-attr{font-size:10px;color:var(--text3);text-decoration:none;white-space:nowrap;opacity:.7;flex-shrink:0}.chx-attr:hover{color:var(--accent);opacity:1}',
     '.chx-sep{width:1px;height:22px;background:var(--border);flex-shrink:0}',
     '.chx-hsep{height:1px;width:22px;background:var(--border);margin:4px auto}',
     '.chx-sym-wrap{position:relative;flex-shrink:0}',
