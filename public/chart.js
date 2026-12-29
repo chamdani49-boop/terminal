@@ -759,10 +759,11 @@
   Cell.prototype.layoutPanes = function () {
     var h = this.el.clientHeight, n = this.panes.length;
     if (!n) { this.mainEl.style.height = h + 'px'; this.resize(); return; }
+    var minMain = h < 320 ? 100 : 140;
     var ph = Math.max(64, Math.min(150, Math.round(h * (n === 1 ? 0.24 : n === 2 ? 0.2 : 0.16))));
-    if (h - ph * n < 140) ph = Math.max(48, Math.floor((h - 140) / n));
+    if (h - ph * n - 26 < minMain) ph = Math.max(36, Math.floor((h - 26 - minMain) / n));
     this.panes.forEach(function (p, i) { p.el.style.height = (ph + (i === n - 1 ? 26 : 0)) + 'px'; });
-    this.mainEl.style.height = Math.max(120, h - ph * n - 26) + 'px';
+    this.mainEl.style.height = Math.max(80, h - ph * n - 26) + 'px';
     this.resize();
   };
   Cell.prototype.resize = function () {
@@ -926,7 +927,10 @@
   // ─────────────────────────── Workspace ───────────────────────────
   var root = null, built = false, tool = 'cursor';
   function activeCell() { return cells[S.active] || cells[0]; }
-  function cellCount() { return S.layout === '1' ? 1 : S.layout === '4' ? 4 : 2; }
+  function narrow() { return window.innerWidth <= 640; }
+  // HP sempit: 2 kiri-kanan & 4 chart tidak terbaca → ditampilkan 2 atas-bawah (pilihan user tetap tersimpan)
+  function layoutEff() { return narrow() && (S.layout === '2h' || S.layout === '4') ? '2v' : S.layout; }
+  function cellCount() { var l = layoutEff(); return l === '1' ? 1 : l === '4' ? 4 : 2; }
   function setActive(i) {
     if (S.active === i) return;
     S.active = i; save();
@@ -948,7 +952,7 @@
       c.setCode(S.cells[i]);
     }
     if (S.active >= n) S.active = 0;
-    grid.setAttribute('data-layout', S.layout);
+    grid.setAttribute('data-layout', layoutEff());
     cells.forEach(function (c) { c.el.classList.toggle('on', c.idx === S.active && n > 1); c._lh = -1; });
     setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
   }
@@ -1207,7 +1211,7 @@
   function syncToolbar() {
     if (!root) return;
     root.querySelectorAll('#chxTf [data-tf]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tf') === S.tf); });
-    root.querySelectorAll('#chxLay [data-lay]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lay') === S.layout); });
+    root.querySelectorAll('#chxLay [data-lay]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lay') === layoutEff()); });
     root.querySelectorAll('#chxRng [data-rg]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rg') === S.range); });
     root.querySelectorAll('#chxScale [data-sc]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sc') === S.scale); });
     $('chxType').value = S.type;
@@ -1300,14 +1304,33 @@
     document.addEventListener('fullscreenchange', function () {
       var w = $('chxWrap'); if (!w) return;
       if (!document.fullscreenElement && w.classList.contains('full')) { w.classList.remove('full'); document.body.classList.remove('chx-full-on'); }
-      setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 60);
+      setTimeout(relayout, 60);
     });
-    window.addEventListener('resize', debounce(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 120));
+    window.addEventListener('resize', debounce(relayout, 120));
+    window.addEventListener('orientationchange', function () { setTimeout(relayout, 250); });
+    document.addEventListener('es:page', function (e) { if (e.detail === 'chart') setTimeout(relayout, 30); });
     // tema terang/gelap berubah → warna chart ikut
     new MutationObserver(debounce(function () { cells.forEach(function (c) { c.applyTheme(); }); updateSide(); }, 60))
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     // harga live (DATA.live) diperbarui dashboard tiap menit → watchlist ikut
     setInterval(function () { if (root.classList.contains('active') && S.wlOpen) updateSide(); }, 60000);
+  }
+  // Tinggi area chart = sisa layar di bawah header & di atas bottom nav (HP). Dihitung, bukan ditebak.
+  function fit() {
+    var w = $('chxWrap');
+    if (!w || w.classList.contains('full') || !root || !root.classList.contains('active')) return;
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    var top = w.getBoundingClientRect().top + (window.pageYOffset || 0);
+    var bn = $('bottomNav'), bh = 0;
+    if (bn) { var cs = getComputedStyle(bn); if (cs.display !== 'none' && cs.visibility !== 'hidden' && cs.position === 'fixed') bh = bn.getBoundingClientRect().height; }
+    var minH = vh <= 500 ? 240 : 380;
+    w.style.height = Math.max(minH, Math.floor(vh - top - bh - 10)) + 'px';
+  }
+  function relayout() {
+    var want = cellCount();
+    if (cells.length !== want || $('chxGrid').getAttribute('data-layout') !== layoutEff()) buildCells();
+    syncToolbar(); fit();
+    setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
   }
   function toggleFull() {
     var w = $('chxWrap');
@@ -1318,6 +1341,7 @@
       if (on && w.requestFullscreen) w.requestFullscreen().catch(function () {});
       else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
     } catch (_) {}
+    if (!on) setTimeout(fit, 60);
     setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 80);
   }
   function screenshot() {
@@ -1339,8 +1363,8 @@
 
   // ─────────────────────────── CSS ───────────────────────────
   var CSS = [
-    '#page-chart{padding:12px 16px 18px}',
-    '.chx-wrap{position:relative;display:flex;flex-direction:column;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:480px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg,20px);box-shadow:var(--shadow-card);overflow:hidden}',
+    '#page-chart{padding:12px 16px 0}',
+    '.chx-wrap{position:relative;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg,20px);box-shadow:var(--shadow-card);overflow:hidden}',
     '.chx-wrap.full{position:fixed;inset:0;height:100vh;height:100dvh;border-radius:0;z-index:10040;border:0}',
     'body.chx-full-on{overflow:hidden}',
     '.chx-top,.chx-bot{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;min-width:0;overflow-x:auto;scrollbar-width:none}',
@@ -1352,9 +1376,9 @@
     '.chx-hsep{height:1px;width:22px;background:var(--border);margin:4px auto}',
     '.chx-sym-wrap{position:relative;flex-shrink:0}',
     '.chx-sym-ico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}',
-    '.chx-sym{width:118px;padding:6px 10px 6px 26px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:800 13px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;outline:none}',
+    '.chx-sym{box-sizing:border-box;width:118px;padding:6px 10px 6px 26px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:800 13px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;outline:none}',
     '.chx-sym:focus{border-color:var(--accent);width:190px}',
-    '.chx-dd{position:fixed;z-index:10060;width:300px;max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-card-lg);padding:4px}',
+    '.chx-dd{position:fixed;z-index:10060;width:min(300px,calc(100vw - 12px));max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-card-lg);padding:4px}',
     '.chx-dd-item{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12.5px}',
     '.chx-dd-item b{font-family:"IBM Plex Mono",monospace;color:var(--accent);width:52px;flex-shrink:0}',
     '.chx-dd-item span{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -1456,17 +1480,42 @@
     'body.scope-tracker .bottom-nav-item#bn-chart{opacity:1}',
     '@media (min-width:1025px){.chx-nav-ico{display:none}}',
     // layar sedang & HP
+    '.chx-mid{position:relative}',
+    '.chx-wrap{height:auto}',
+    // laptop kecil
     '@media (max-width:1100px){.chx-side{width:220px}.chx-btn span{display:none}}',
-    '@media (max-width:820px){' +
-      '#page-chart{padding:6px 6px 84px}' +
-      '.chx-wrap{height:calc(100dvh - 190px);min-height:420px;border-radius:14px}' +
-      '.chx-side{position:absolute;right:0;top:45px;bottom:34px;z-index:15;width:min(280px,86%);box-shadow:-10px 0 30px rgba(0,0,0,.2)}' +
-      '.chx-left{width:36px}.chx-left .chx-ibtn{width:30px;height:30px}' +
-      '.chx-legend{max-width:calc(100% - 80px);font-size:10.5px}.chx-lg-name{display:none}' +
-      '.chx-grid[data-layout="4"] .chx-lg-ohlc{display:none}' +
+    // tablet & HP mendatar: watchlist jadi laci di atas chart, pemisah disembunyikan supaya bar muat
+    '@media (max-width:900px),(max-height:500px){' +
+      '.chx-side{position:absolute;right:0;top:0;bottom:0;z-index:15;width:min(280px,86%);box-shadow:-10px 0 30px rgba(0,0,0,.22)}' +
+      '.chx-top .chx-sep{display:none}' +
+      '.chx-sym{width:96px}.chx-top{gap:4px}' +
     '}',
-    // HP mendatar (landscape): ruang chart maksimal
-    '@media (max-height:500px) and (orientation:landscape){.chx-wrap{height:calc(100dvh - 20px);min-height:300px}#page-chart{padding:4px 4px 70px}}'
+    // HP tegak
+    '@media (max-width:640px){' +
+      '#page-chart{padding:6px 6px 0}' +
+      '.chx-wrap{min-height:0;border-radius:14px}' +
+      '.chx-top{flex-wrap:wrap;row-gap:6px;overflow:visible;padding:6px}' +
+      '.chx-top .chx-grow{display:none}' +
+      '.chx-sym-wrap{flex:1 1 92px;min-width:92px}.chx-sym,.chx-sym:focus{width:100%}' +
+      '.chx-sel{flex:1 1 104px;min-width:0}' +
+      '.chx-lay [data-lay="2h"],.chx-lay [data-lay="4"]{display:none}' +
+      '.chx-ibtn{width:30px;height:30px}' +
+      '.chx-left{width:34px}.chx-left .chx-ibtn{width:28px;height:28px}' +
+      '.chx-bot{flex-wrap:wrap;row-gap:4px;overflow:visible;padding:4px 6px}' +
+      '.chx-rng{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;justify-content:space-between}.chx-rng::-webkit-scrollbar{display:none}' +
+      '.chx-seg button{padding:4px 7px;font-size:11.5px}' +
+      '.chx-legend{left:6px;top:4px;max-width:calc(100% - 70px);font-size:10.5px}' +
+      '.chx-lg-name,.chx-lg-date{display:none}' +
+      '.chx-lg-ohlc{gap:0 7px}' +
+      '.chx-modal-bg{align-items:flex-end;padding:0}.chx-modal{width:100%;max-height:82vh;border-radius:16px 16px 0 0}' +
+    '}',
+    // HP mendatar: bar dirapatkan, legenda ringkas
+    '@media (max-height:500px) and (orientation:landscape){' +
+      '#page-chart{padding:4px 6px 0}' +
+      '.chx-top,.chx-bot{padding:3px 6px}.chx-ibtn{width:28px;height:28px}' +
+      '.chx-left{width:34px;gap:0;padding:2px 0}.chx-left .chx-ibtn{width:28px;height:26px}.chx-hsep{margin:2px auto}' +
+      '.chx-lg-name,.chx-lg-date{display:none}.chx-legend{font-size:10.5px}' +
+    '}'
   ].join('\n');
 
   // ─────────────────────────── Buka halaman ───────────────────────────
@@ -1482,12 +1531,14 @@
     if (!built) {
       root.innerHTML = skeleton();
       built = true;
-      if (window.innerWidth <= 820) S.wlOpen = false;   // HP: watchlist jadi laci, tertutup dulu
+      if (window.innerWidth <= 900 || window.innerHeight <= 500) S.wlOpen = false;   // HP & tablet: watchlist jadi laci, tertutup dulu
+      if ((narrow() || window.innerHeight <= 500) && !S.mobInit) { S.legendOpen = false; S.mobInit = true; save(); }
       bind();
       syncToolbar();
       // kode bersama dari menu lain (pilihan terakhir user) → chart utama
       var es = window.ESCode && window.ESCode.get();
       if (es && S.layout === '1') S.cells[S.active] = es;
+      fit();
       buildCells();
       syncToolbar();
       setTool('cursor');
@@ -1495,12 +1546,12 @@
       updateSide();
       // dropdown cari posisinya mengikuti kotak input (fixed supaya tidak terpotong)
       var sym = $('chxSym'), drop = $('chxSymDrop');
-      var place = function () { var r = sym.getBoundingClientRect(); drop.style.left = Math.max(6, r.left) + 'px'; drop.style.top = (r.bottom + 4) + 'px'; };
+      var place = function () { var r = sym.getBoundingClientRect(); drop.style.left = Math.max(6, Math.min(r.left, window.innerWidth - drop.offsetWidth - 6)) + 'px'; drop.style.top = (r.bottom + 4) + 'px'; };
       sym.addEventListener('focus', place); sym.addEventListener('input', place); window.addEventListener('scroll', place, { passive: true });
     } else {
       var c = activeCell(), es2 = window.ESCode && window.ESCode.get();
       if (c && es2 && es2 !== c.code && S.layout === '1') c.setCode(es2);
-      setTimeout(function () { cells.forEach(function (x) { x._lh = -1; x.resize(); }); updateSide(); }, 30);
+      setTimeout(function () { relayout(); updateSide(); }, 30);
     }
   }
 
