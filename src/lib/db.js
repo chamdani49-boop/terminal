@@ -101,12 +101,15 @@ export async function txnAlreadyProcessed(env, txnId) {
 //   key 'feature_flags' → {"trial":true,"referral":true}
 // Default: kedua fitur AKTIF (perilaku tidak berubah sampai admin mematikan).
 // FAIL-SAFE: bila tabel belum ada / D1 error → kembalikan default (aktif).
+export const CHART_ACCESS = ['admin', 'tracker', 'all'];
+
 export async function getFeatureFlags(env) {
   // smartmoney_all: true = menu Smart Money untuk semua user login; false = hanya pelanggan aktif (Tracker & Full).
   // smartmoney_free_7d: true = akun login tanpa langganan hanya bisa memilih 7 hari terakhir di Broker Activity.
   // smartmoney_menu: true = menu Smart Money tampil untuk user; false = seluruh menu disembunyikan (admin tetap bisa melihat).
   // smartmoney_broker: true = sub-menu Broker Activity tampil untuk user; false = disembunyikan (admin tetap bisa melihat).
-  const out = { trial: true, referral: true, trial_minutes: null, smartmoney_all: true, smartmoney_free_7d: true, smartmoney_broker: true, smartmoney_menu: true };
+  // chart_access: siapa yang melihat menu Chart. 'admin' (bawaan) | 'tracker' (pelanggan aktif Tracker & Full) | 'all' (semua user login).
+  const out = { trial: true, referral: true, trial_minutes: null, smartmoney_all: true, smartmoney_free_7d: true, smartmoney_broker: true, smartmoney_menu: true, chart_access: 'admin' };
   try {
     await db(env).prepare('CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT, updated_at INTEGER)').run();
     const row = await db(env).prepare('SELECT value FROM app_settings WHERE key = ?').bind('feature_flags').first();
@@ -118,6 +121,7 @@ export async function getFeatureFlags(env) {
       if (typeof v.smartmoney_free_7d === 'boolean') out.smartmoney_free_7d = v.smartmoney_free_7d;
       if (typeof v.smartmoney_broker === 'boolean') out.smartmoney_broker = v.smartmoney_broker;
       if (typeof v.smartmoney_menu === 'boolean') out.smartmoney_menu = v.smartmoney_menu;
+      if (CHART_ACCESS.includes(v.chart_access)) out.chart_access = v.chart_access;
       // Durasi trial (menit) — khusus testing, diatur dari panel admin. null = pakai env TRIAL_MINUTES.
       if (Number.isFinite(v.trial_minutes) && v.trial_minutes > 0) out.trial_minutes = v.trial_minutes;
     }
@@ -134,6 +138,7 @@ export async function setFeatureFlags(env, flags) {
     smartmoney_free_7d: typeof (flags && flags.smartmoney_free_7d) === 'boolean' ? flags.smartmoney_free_7d : cur.smartmoney_free_7d,
     smartmoney_broker: typeof (flags && flags.smartmoney_broker) === 'boolean' ? flags.smartmoney_broker : cur.smartmoney_broker,
     smartmoney_menu: typeof (flags && flags.smartmoney_menu) === 'boolean' ? flags.smartmoney_menu : cur.smartmoney_menu,
+    chart_access: CHART_ACCESS.includes(flags && flags.chart_access) ? flags.chart_access : cur.chart_access,
     // Durasi trial (menit): simpan bila angka valid > 0, selain itu pertahankan nilai lama.
     trial_minutes: (flags && Number.isFinite(Number(flags.trial_minutes)) && Number(flags.trial_minutes) > 0)
       ? Math.floor(Number(flags.trial_minutes))

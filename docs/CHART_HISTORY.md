@@ -13,27 +13,33 @@ Kolomnya sama dengan tab *Historical Data* Yahoo Finance (Daily, Max): Date, Ope
 
 ## Menjalankan di laptop (sekali)
 
-Butuh Python 3.8+ dan salah satu cara unggah ke R2:
-
-- **wrangler** yang sudah login (`npx wrangler login`), tanpa setelan lain, atau
-- kunci R2 dengan izin tulis (`R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) + `pip install boto3`.
-
-Dari folder repo:
+Mesinnya ada di repo **`wraping-target-price`**: `scrape_yahoo_history.py` (atau klik dua kali `ambil_histori_harga.bat`).
+Memakai kunci R2 di `.env` repo itu (sama dengan `upload_smartmoney.py`, butuh izin tulis).
 
 ```bash
-# 1. Uji coba 2 saham dulu
-python scripts/export-chart-history.py --codes BBCA,BUMI
-
-# 2. Semua saham (±20–40 menit). Laptop boleh ditinggal.
-python scripts/export-chart-history.py
+python scrape_yahoo_history.py --codes BBCA,BUMI   # uji coba 2 saham dulu
+python scrape_yahoo_history.py                     # semua saham (±45–75 menit), boleh ditinggal
 ```
 
-- **Terputus** (laptop tidur, internet mati, atau Yahoo membatasi): jalankan ulang perintah yang sama. Saham yang sudah selesai dilewati.
-- **Ambil ulang 1 saham:** `python scripts/export-chart-history.py --codes BBCA --force`
-- **Simpan dulu tanpa unggah:** tambah `--no-upload`, lalu unggah nanti dengan `--upload-only`.
-- File lokal tersimpan di folder `chart-history/`.
+- Anti-blokir: 1 permintaan per saham, berurutan, jeda acak 2–5 dtk, istirahat 40–90 dtk tiap 25–40 saham,
+  cookie & User-Agent seperti browser. Diblokir: tunggu bertahap 1→8 menit, lalu istirahat 20 menit dan lanjut sendiri.
+- Terputus: jalankan ulang perintah yang sama. Saham yang sudah ada di `chart-history/` dilewati.
+- Ambil ulang 1 saham: `--codes BBCA --force`. Simpan lokal saja: `--no-upload`, unggah nanti: `--upload-only`.
+- `scripts/export-chart-history.py` di repo ini masih bisa dipakai (format sama), tapi yang utama sekarang skrip di atas.
 
-Setelah selesai, jalankan **GitHub → Actions → Refresh Chart → Run workflow** (atau tunggu jadwal sore) supaya histori langsung digabung.
+Setelah selesai, jalankan **GitHub → Actions → Refresh Chart → Run workflow** (atau tunggu jadwal sore) supaya histori langsung digabung ke `chart/{KODE}.json` yang dibaca menu Chart.
+
+## Ukuran data
+
+±36 byte per hari bursa. BBCA (sejak 2000, ±6.500 hari) ≈ 230 KB. Semua ±960 kode ≈ 100–150 MB untuk `chart/hist/`
+plus ukuran yang sama untuk `chart/` (gabungan) → ±300 MB. Muat jauh di R2 (gratis 10 GB, bucket `smartmoney` dipakai juga oleh Smart Money).
+Tidak disimpan di GitHub: repo ini sudah ±1 GB dan file yang berubah tiap hari akan membengkakkan riwayat git.
+
+## Menu Chart
+
+`public/chart.js` (modul sendiri), data dari `/api/chart?code=` (`src/lib/chart.js`, baca R2). Akses diatur di
+admin › Pengaturan Fitur › **Akses Menu Chart**: Admin (bawaan) / Tracker ke atas / Semua user.
+Sebelum histori Max diunggah, menu memakai data harian R2 digabung `ohlc.json` (±18 bulan).
 
 ## Cara mesin menggabungkan
 

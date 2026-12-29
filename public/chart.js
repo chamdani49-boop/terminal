@@ -1,0 +1,1572 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * Economstock Terminal — Menu "Chart" (tata letak gaya TradingView)
+ *
+ * Akses diatur admin › Pengaturan Fitur › "Akses Menu Chart":
+ *   admin (bawaan) · tracker (pelanggan aktif Tracker & Full) · all (semua user login).
+ * Akun tanpa akses tidak melihat menunya sama sekali (server juga menolak datanya).
+ *
+ * Tata letak:
+ *   ┌ bar atas  : cari saham · 1D/1W/1M · jenis chart · Indikator · layout (1 │ 2 kiri-kanan │ 2 atas-bawah │ 4)
+ *   ├ bar kiri  : kursor · magnet · garis horizontal · garis tren · hapus terakhir · hapus semua · reset tampilan
+ *   ├ area chart: 1–4 chart, masing-masing panel harga + panel indikator (RSI, MACD, dst) di bawahnya
+ *   ├ panel kanan: watchlist + info saham (bisa disembunyikan)
+ *   └ bar bawah : rentang 1M … Max · skala % / log / auto
+ *
+ * Data: /api/chart?code=KODE (R2 chart/{KODE}.json: histori Max + data harian mesin).
+ * Bila belum ada di R2: jatuh ke /ohlc.json (±18 bulan, tanpa volume).
+ *
+ * Modul BERDIRI SENDIRI (aturan protected-areas): halaman #page-chart, tab nav, item bottom-nav,
+ * dan grup menu samping disuntikkan lewat JS. Navigasi memakai showPage() yang ada.
+ * Library: lightweight-charts 4.2 (sudah dimuat index.html). Setelan disimpan di localStorage.
+ * ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var LS_KEY = 'es_chart_v1';
+  var DAY = 86400;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var DOW = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  var PALETTE = ['#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#8b5cf6', '#ef4444', '#22c55e', '#06b6d4', '#a855f7', '#eab308'];
+
+  // ─────────────────────────── Util ───────────────────────────
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function nf(v, dec) {
+    if (v == null || !isFinite(v)) return '—';
+    return Number(v).toLocaleString('id-ID', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+  }
+  function fmtPrice(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v);
+    return nf(v, a >= 1000 || Number.isInteger(v) ? (Number.isInteger(v) ? 0 : 2) : a >= 1 ? 2 : 4);
+  }
+  function fmtBig(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v), s;
+    if (a >= 1e12) s = nf(a / 1e12, 2) + ' T';
+    else if (a >= 1e9) s = nf(a / 1e9, 2) + ' M';
+    else if (a >= 1e6) s = nf(a / 1e6, 2) + ' Jt';
+    else if (a >= 1e3) s = nf(a / 1e3, 1) + ' rb';
+    else s = nf(a, 0);
+    return (v < 0 ? '−' : '') + s;
+  }
+  function fmtDate(t, long) {
+    var d = new Date(t * 1000);
+    var s = d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + (long ? d.getUTCFullYear() : "'" + String(d.getUTCFullYear()).slice(2));
+    return long ? DOW[d.getUTCDay()] + ', ' + s : s;
+  }
+  function cssVar(name, fb) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    return (v && v.trim()) || fb;
+  }
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+  function hexA(hex, a) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+    if (!m) return hex;
+    var n = parseInt(m[1], 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function LW() { return window.LightweightCharts; }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
+
+  // ─────────────────────────── Matematika indikator ───────────────────────────
+  // Semua fungsi menerima array angka (boleh null) dan mengembalikan array sepanjang input.
+  function sma(src, n) {
+    var out = new Array(src.length).fill(null), sum = 0, cnt = 0, q = [];
+    for (var i = 0; i < src.length; i++) {
+      var x = src[i];
+      if (x == null) { out[i] = null; continue; }
+      q.push(x); sum += x; cnt++;
+      if (q.length > n) { sum -= q.shift(); cnt--; }
+      out[i] = q.length === n ? sum / n : null;
+    }
+    return out;
+  }
+  function ema(src, n) {
+    var out = new Array(src.length).fill(null), k = 2 / (n + 1), prev = null, seed = [], i;
+    for (i = 0; i < src.length; i++) {
+      var x = src[i];
+      if (x == null) continue;
+      if (prev == null) {
+        seed.push(x);
+        if (seed.length === n) { prev = seed.reduce(function (a, b) { return a + b; }, 0) / n; out[i] = prev; }
+        continue;
+      }
+      prev = x * k + prev * (1 - k);
+      out[i] = prev;
+    }
+    return out;
+  }
+  function rma(src, n) {   // Wilder
+    var out = new Array(src.length).fill(null), prev = null, seed = [];
+    for (var i = 0; i < src.length; i++) {
+      var x = src[i];
+      if (x == null) continue;
+      if (prev == null) {
+        seed.push(x);
+        if (seed.length === n) { prev = seed.reduce(function (a, b) { return a + b; }, 0) / n; out[i] = prev; }
+        continue;
+      }
+      prev = (prev * (n - 1) + x) / n;
+      out[i] = prev;
+    }
+    return out;
+  }
+  function wma(src, n) {
+    var out = new Array(src.length).fill(null), den = n * (n + 1) / 2;
+    for (var i = n - 1; i < src.length; i++) {
+      var s = 0, ok = true;
+      for (var j = 0; j < n; j++) { var x = src[i - j]; if (x == null) { ok = false; break; } s += x * (n - j); }
+      out[i] = ok ? s / den : null;
+    }
+    return out;
+  }
+  function stdev(src, n) {
+    var m = sma(src, n), out = new Array(src.length).fill(null);
+    for (var i = n - 1; i < src.length; i++) {
+      if (m[i] == null) continue;
+      var s = 0;
+      for (var j = 0; j < n; j++) { var d = src[i - j] - m[i]; s += d * d; }
+      out[i] = Math.sqrt(s / n);
+    }
+    return out;
+  }
+  function highest(src, n) {
+    var out = new Array(src.length).fill(null);
+    for (var i = n - 1; i < src.length; i++) { var m = -Infinity; for (var j = 0; j < n; j++) if (src[i - j] > m) m = src[i - j]; out[i] = m; }
+    return out;
+  }
+  function lowest(src, n) {
+    var out = new Array(src.length).fill(null);
+    for (var i = n - 1; i < src.length; i++) { var m = Infinity; for (var j = 0; j < n; j++) if (src[i - j] < m) m = src[i - j]; out[i] = m; }
+    return out;
+  }
+  function trueRange(B) {
+    return B.h.map(function (h, i) {
+      if (!i) return h - B.l[i];
+      var pc = B.c[i - 1];
+      return Math.max(h - B.l[i], Math.abs(h - pc), Math.abs(B.l[i] - pc));
+    });
+  }
+  function zip(a, b, f) { return a.map(function (x, i) { return x == null || b[i] == null ? null : f(x, b[i]); }); }
+  function shift(src, k) {   // k > 0: geser ke kanan (nilai lama tampil k bar kemudian)
+    var out = new Array(src.length).fill(null);
+    for (var i = 0; i < src.length; i++) { var j = i - k; if (j >= 0 && j < src.length) out[i] = src[j]; }
+    return out;
+  }
+  function srcOf(B, s) {
+    if (s === 'open') return B.o;
+    if (s === 'high') return B.h;
+    if (s === 'low') return B.l;
+    if (s === 'hl2') return B.h.map(function (h, i) { return (h + B.l[i]) / 2; });
+    if (s === 'hlc3') return B.h.map(function (h, i) { return (h + B.l[i] + B.c[i]) / 3; });
+    return B.c;
+  }
+
+  // ─────────────────────────── Daftar indikator ───────────────────────────
+  // overlay: true → digambar di panel harga · false → panel sendiri di bawah.
+  // params: angka yang bisa diubah user · out: garis keluaran (warna bisa diubah).
+  // levels: garis bantu horizontal di panel (mis. RSI 30/70).
+  var SRC_OPT = ['close', 'open', 'high', 'low', 'hl2', 'hlc3'];
+  var INDS = {
+    sma: { name: 'Moving Average (SMA)', short: 'MA', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 1, max: 500 }, { k: 'src', label: 'Sumber', def: 'close', opt: SRC_OPT }],
+      out: [{ k: 'v', label: 'MA', color: '#f59e0b' }],
+      calc: function (B, p) { return { v: sma(srcOf(B, p.src), p.n) }; } },
+    ema: { name: 'Exponential MA (EMA)', short: 'EMA', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode', def: 50, min: 1, max: 500 }, { k: 'src', label: 'Sumber', def: 'close', opt: SRC_OPT }],
+      out: [{ k: 'v', label: 'EMA', color: '#3b82f6' }],
+      calc: function (B, p) { return { v: ema(srcOf(B, p.src), p.n) }; } },
+    wma: { name: 'Weighted MA (WMA)', short: 'WMA', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 1, max: 500 }, { k: 'src', label: 'Sumber', def: 'close', opt: SRC_OPT }],
+      out: [{ k: 'v', label: 'WMA', color: '#ec4899' }],
+      calc: function (B, p) { return { v: wma(srcOf(B, p.src), p.n) }; } },
+    vwma: { name: 'Volume Weighted MA (VWMA)', short: 'VWMA', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 1, max: 500 }],
+      out: [{ k: 'v', label: 'VWMA', color: '#14b8a6' }],
+      calc: function (B, p) {
+        var pv = sma(B.c.map(function (c, i) { return c * B.v[i]; }), p.n), vv = sma(B.v, p.n);
+        return { v: zip(pv, vv, function (a, b) { return b ? a / b : null; }) };
+      } },
+    bb: { name: 'Bollinger Bands', short: 'BB', overlay: true, grp: 'Volatilitas',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 300 }, { k: 'mult', label: 'Std dev', def: 2, min: 0.1, max: 10, step: 0.1 }],
+      out: [{ k: 'u', label: 'Atas', color: '#8b5cf6' }, { k: 'm', label: 'Tengah', color: '#f59e0b' }, { k: 'd', label: 'Bawah', color: '#8b5cf6' }],
+      calc: function (B, p) {
+        var m = sma(B.c, p.n), sd = stdev(B.c, p.n);
+        return { m: m, u: zip(m, sd, function (a, s) { return a + p.mult * s; }), d: zip(m, sd, function (a, s) { return a - p.mult * s; }) };
+      } },
+    kc: { name: 'Keltner Channel', short: 'KC', overlay: true, grp: 'Volatilitas',
+      params: [{ k: 'n', label: 'Periode EMA', def: 20, min: 2, max: 300 }, { k: 'atr', label: 'Periode ATR', def: 10, min: 1, max: 300 }, { k: 'mult', label: 'Pengali', def: 2, min: 0.1, max: 10, step: 0.1 }],
+      out: [{ k: 'u', label: 'Atas', color: '#06b6d4' }, { k: 'm', label: 'Tengah', color: '#3b82f6' }, { k: 'd', label: 'Bawah', color: '#06b6d4' }],
+      calc: function (B, p) {
+        var m = ema(B.c, p.n), a = rma(trueRange(B), p.atr);
+        return { m: m, u: zip(m, a, function (x, y) { return x + p.mult * y; }), d: zip(m, a, function (x, y) { return x - p.mult * y; }) };
+      } },
+    dc: { name: 'Donchian Channel', short: 'DC', overlay: true, grp: 'Volatilitas',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 300 }],
+      out: [{ k: 'u', label: 'Atas', color: '#22c55e' }, { k: 'm', label: 'Tengah', color: '#a855f7' }, { k: 'd', label: 'Bawah', color: '#ef4444' }],
+      calc: function (B, p) {
+        var u = highest(B.h, p.n), d = lowest(B.l, p.n);
+        return { u: u, d: d, m: zip(u, d, function (a, b) { return (a + b) / 2; }) };
+      } },
+    ichi: { name: 'Ichimoku Cloud', short: 'Ichimoku', overlay: true, grp: 'Tren',
+      params: [{ k: 't', label: 'Tenkan', def: 9, min: 1, max: 100 }, { k: 'k', label: 'Kijun', def: 26, min: 1, max: 200 }, { k: 's', label: 'Senkou B', def: 52, min: 1, max: 300 }],
+      out: [{ k: 'tk', label: 'Tenkan', color: '#3b82f6' }, { k: 'kj', label: 'Kijun', color: '#ef4444' },
+            { k: 'a', label: 'Senkou A', color: '#22c55e' }, { k: 'b', label: 'Senkou B', color: '#f43f5e' }, { k: 'ch', label: 'Chikou', color: '#a3a3a3' }],
+      // Senkou digeser maju `kijun` bar, Chikou mundur. Bagian awan di depan bar terakhir tidak digambar.
+      calc: function (B, p) {
+        var mid = function (n) { return zip(highest(B.h, n), lowest(B.l, n), function (a, b) { return (a + b) / 2; }); };
+        var tk = mid(p.t), kj = mid(p.k);
+        return { tk: tk, kj: kj, a: shift(zip(tk, kj, function (a, b) { return (a + b) / 2; }), p.k), b: shift(mid(p.s), p.k), ch: shift(B.c, -p.k) };
+      } },
+    psar: { name: 'Parabolic SAR', short: 'SAR', overlay: true, grp: 'Tren',
+      params: [{ k: 'st', label: 'Awal', def: 0.02, min: 0.001, max: 1, step: 0.001 }, { k: 'inc', label: 'Kenaikan', def: 0.02, min: 0.001, max: 1, step: 0.001 }, { k: 'mx', label: 'Maks', def: 0.2, min: 0.01, max: 1, step: 0.01 }],
+      out: [{ k: 'v', label: 'SAR', color: '#eab308', dots: true }],
+      calc: function (B, p) {
+        var n = B.c.length, out = new Array(n).fill(null);
+        if (n < 3) return { v: out };
+        var up = B.c[1] >= B.c[0], af = p.st, ep = up ? B.h[0] : B.l[0], sar = up ? B.l[0] : B.h[0];
+        for (var i = 1; i < n; i++) {
+          sar = sar + af * (ep - sar);
+          if (up) {
+            sar = Math.min(sar, B.l[i - 1], i > 1 ? B.l[i - 2] : B.l[i - 1]);
+            if (B.l[i] < sar) { up = false; sar = ep; ep = B.l[i]; af = p.st; }
+            else if (B.h[i] > ep) { ep = B.h[i]; af = Math.min(af + p.inc, p.mx); }
+          } else {
+            sar = Math.max(sar, B.h[i - 1], i > 1 ? B.h[i - 2] : B.h[i - 1]);
+            if (B.h[i] > sar) { up = true; sar = ep; ep = B.h[i]; af = p.st; }
+            else if (B.l[i] < ep) { ep = B.l[i]; af = Math.min(af + p.inc, p.mx); }
+          }
+          out[i] = sar;
+        }
+        return { v: out };
+      } },
+    st: { name: 'SuperTrend', short: 'ST', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode ATR', def: 10, min: 1, max: 200 }, { k: 'mult', label: 'Pengali', def: 3, min: 0.1, max: 20, step: 0.1 }],
+      out: [{ k: 'up', label: 'Naik', color: '#22c55e' }, { k: 'dn', label: 'Turun', color: '#ef4444' }],
+      calc: function (B, p) {
+        var a = rma(trueRange(B), p.n), n = B.c.length, up = new Array(n).fill(null), dn = new Array(n).fill(null);
+        var fu = null, fl = null, trend = 1;
+        for (var i = 0; i < n; i++) {
+          if (a[i] == null) continue;
+          var hl2 = (B.h[i] + B.l[i]) / 2, bu = hl2 + p.mult * a[i], bl = hl2 - p.mult * a[i];
+          var pc = i ? B.c[i - 1] : B.c[i];
+          fu = fu == null || bu < fu || pc > fu ? bu : fu;
+          fl = fl == null || bl > fl || pc < fl ? bl : fl;
+          if (trend === 1 && B.c[i] < fl) trend = -1;
+          else if (trend === -1 && B.c[i] > fu) trend = 1;
+          if (trend === 1) up[i] = fl; else dn[i] = fu;
+        }
+        return { up: up, dn: dn };
+      } },
+    rsi: { name: 'Relative Strength Index (RSI)', short: 'RSI', overlay: false, grp: 'Momentum',
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 1, max: 200 }, { k: 'ma', label: 'MA sinyal (0 = mati)', def: 0, min: 0, max: 200 }],
+      out: [{ k: 'v', label: 'RSI', color: '#8b5cf6' }, { k: 's', label: 'MA', color: '#f59e0b' }],
+      levels: [70, 50, 30], range: [0, 100],
+      calc: function (B, p) {
+        var g = [null], l = [null];
+        for (var i = 1; i < B.c.length; i++) { var d = B.c[i] - B.c[i - 1]; g.push(Math.max(d, 0)); l.push(Math.max(-d, 0)); }
+        var ag = rma(g, p.n), al = rma(l, p.n);
+        var v = zip(ag, al, function (a, b) { return b === 0 ? 100 : 100 - 100 / (1 + a / b); });
+        return { v: v, s: p.ma > 0 ? sma(v, p.ma) : v.map(function () { return null; }) };
+      } },
+    macd: { name: 'MACD', short: 'MACD', overlay: false, grp: 'Momentum',
+      params: [{ k: 'f', label: 'Cepat', def: 12, min: 1, max: 200 }, { k: 's', label: 'Lambat', def: 26, min: 1, max: 300 }, { k: 'g', label: 'Sinyal', def: 9, min: 1, max: 100 }],
+      out: [{ k: 'h', label: 'Histogram', color: '#22c55e', hist: true }, { k: 'm', label: 'MACD', color: '#3b82f6' }, { k: 'sg', label: 'Sinyal', color: '#f97316' }],
+      levels: [0],
+      calc: function (B, p) {
+        var m = zip(ema(B.c, p.f), ema(B.c, p.s), function (a, b) { return a - b; });
+        var sg = ema(m, p.g);
+        return { m: m, sg: sg, h: zip(m, sg, function (a, b) { return a - b; }) };
+      } },
+    stoch: { name: 'Stochastic', short: 'Stoch', overlay: false, grp: 'Momentum',
+      params: [{ k: 'k', label: '%K', def: 14, min: 1, max: 200 }, { k: 'sk', label: 'Penghalus %K', def: 3, min: 1, max: 50 }, { k: 'd', label: '%D', def: 3, min: 1, max: 50 }],
+      out: [{ k: 'k', label: '%K', color: '#3b82f6' }, { k: 'd', label: '%D', color: '#f97316' }],
+      levels: [80, 20], range: [0, 100],
+      calc: function (B, p) {
+        var hh = highest(B.h, p.k), ll = lowest(B.l, p.k);
+        var raw = B.c.map(function (c, i) { return hh[i] == null ? null : hh[i] === ll[i] ? 50 : (c - ll[i]) / (hh[i] - ll[i]) * 100; });
+        var k = sma(raw, p.sk);
+        return { k: k, d: sma(k, p.d) };
+      } },
+    srsi: { name: 'Stochastic RSI', short: 'StochRSI', overlay: false, grp: 'Momentum',
+      params: [{ k: 'r', label: 'RSI', def: 14, min: 1, max: 200 }, { k: 'n', label: 'Stoch', def: 14, min: 1, max: 200 }, { k: 'k', label: '%K', def: 3, min: 1, max: 50 }, { k: 'd', label: '%D', def: 3, min: 1, max: 50 }],
+      out: [{ k: 'k', label: '%K', color: '#3b82f6' }, { k: 'd', label: '%D', color: '#f97316' }],
+      levels: [80, 20], range: [0, 100],
+      calc: function (B, p) {
+        var r = INDS.rsi.calc(B, { n: p.r, ma: 0 }).v;
+        var rr = r.map(function (x) { return x == null ? 0 : x; });
+        var hh = highest(rr, p.n), ll = lowest(rr, p.n);
+        var raw = r.map(function (x, i) { return x == null || hh[i] == null || i < p.r + p.n ? null : hh[i] === ll[i] ? 50 : (x - ll[i]) / (hh[i] - ll[i]) * 100; });
+        var k = sma(raw, p.k);
+        return { k: k, d: sma(k, p.d) };
+      } },
+    cci: { name: 'Commodity Channel Index (CCI)', short: 'CCI', overlay: false, grp: 'Momentum',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 300 }],
+      out: [{ k: 'v', label: 'CCI', color: '#06b6d4' }],
+      levels: [100, 0, -100],
+      calc: function (B, p) {
+        var tp = srcOf(B, 'hlc3'), m = sma(tp, p.n), out = new Array(tp.length).fill(null);
+        for (var i = p.n - 1; i < tp.length; i++) {
+          var md = 0;
+          for (var j = 0; j < p.n; j++) md += Math.abs(tp[i - j] - m[i]);
+          md /= p.n;
+          out[i] = md ? (tp[i] - m[i]) / (0.015 * md) : 0;
+        }
+        return { v: out };
+      } },
+    wr: { name: 'Williams %R', short: '%R', overlay: false, grp: 'Momentum',
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 1, max: 200 }],
+      out: [{ k: 'v', label: '%R', color: '#a855f7' }],
+      levels: [-20, -80], range: [-100, 0],
+      calc: function (B, p) {
+        var hh = highest(B.h, p.n), ll = lowest(B.l, p.n);
+        return { v: B.c.map(function (c, i) { return hh[i] == null ? null : hh[i] === ll[i] ? -50 : (hh[i] - c) / (hh[i] - ll[i]) * -100; }) };
+      } },
+    roc: { name: 'Rate of Change (ROC)', short: 'ROC', overlay: false, grp: 'Momentum',
+      params: [{ k: 'n', label: 'Periode', def: 12, min: 1, max: 300 }],
+      out: [{ k: 'v', label: 'ROC %', color: '#14b8a6' }],
+      levels: [0],
+      calc: function (B, p) { return { v: B.c.map(function (c, i) { return i < p.n || !B.c[i - p.n] ? null : (c / B.c[i - p.n] - 1) * 100; }) }; } },
+    adx: { name: 'ADX / DMI', short: 'ADX', overlay: false, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode DI', def: 14, min: 1, max: 200 }, { k: 's', label: 'Penghalus ADX', def: 14, min: 1, max: 200 }],
+      out: [{ k: 'adx', label: 'ADX', color: '#f59e0b' }, { k: 'p', label: '+DI', color: '#22c55e' }, { k: 'm', label: '−DI', color: '#ef4444' }],
+      levels: [25],
+      calc: function (B, p) {
+        var pdm = [null], mdm = [null];
+        for (var i = 1; i < B.c.length; i++) {
+          var u = B.h[i] - B.h[i - 1], d = B.l[i - 1] - B.l[i];
+          pdm.push(u > d && u > 0 ? u : 0); mdm.push(d > u && d > 0 ? d : 0);
+        }
+        var tr = trueRange(B); tr[0] = null;
+        var atr = rma(tr, p.n), pp = rma(pdm, p.n), mm = rma(mdm, p.n);
+        var pdi = zip(pp, atr, function (a, b) { return b ? 100 * a / b : 0; }), mdi = zip(mm, atr, function (a, b) { return b ? 100 * a / b : 0; });
+        var dx = zip(pdi, mdi, function (a, b) { return a + b ? 100 * Math.abs(a - b) / (a + b) : 0; });
+        return { adx: rma(dx, p.s), p: pdi, m: mdi };
+      } },
+    atr: { name: 'Average True Range (ATR)', short: 'ATR', overlay: false, grp: 'Volatilitas',
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 1, max: 200 }],
+      out: [{ k: 'v', label: 'ATR', color: '#ef4444' }],
+      calc: function (B, p) { return { v: rma(trueRange(B), p.n) }; } },
+    obv: { name: 'On Balance Volume (OBV)', short: 'OBV', overlay: false, grp: 'Volume', vol: true,
+      params: [{ k: 'ma', label: 'MA (0 = mati)', def: 20, min: 0, max: 300 }],
+      out: [{ k: 'v', label: 'OBV', color: '#3b82f6' }, { k: 's', label: 'MA', color: '#f59e0b' }],
+      calc: function (B, p) {
+        var s = 0, v = B.c.map(function (c, i) { if (i) s += c > B.c[i - 1] ? B.v[i] : c < B.c[i - 1] ? -B.v[i] : 0; return s; });
+        return { v: v, s: p.ma > 0 ? sma(v, p.ma) : v.map(function () { return null; }) };
+      } },
+    mfi: { name: 'Money Flow Index (MFI)', short: 'MFI', overlay: false, grp: 'Volume', vol: true,
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 1, max: 200 }],
+      out: [{ k: 'v', label: 'MFI', color: '#22c55e' }],
+      levels: [80, 20], range: [0, 100],
+      calc: function (B, p) {
+        var tp = srcOf(B, 'hlc3'), out = new Array(tp.length).fill(null);
+        for (var i = p.n; i < tp.length; i++) {
+          var pos = 0, neg = 0;
+          for (var j = 0; j < p.n; j++) {
+            var k = i - j, f = tp[k] * B.v[k];
+            if (tp[k] > tp[k - 1]) pos += f; else if (tp[k] < tp[k - 1]) neg += f;
+          }
+          out[i] = neg === 0 ? 100 : 100 - 100 / (1 + pos / neg);
+        }
+        return { v: out };
+      } },
+    vol: { name: 'Volume (panel sendiri)', short: 'Vol', overlay: false, grp: 'Volume', vol: true,
+      params: [{ k: 'ma', label: 'MA (0 = mati)', def: 20, min: 0, max: 300 }],
+      out: [{ k: 'v', label: 'Volume', color: '#22c55e', hist: true, volColor: true }, { k: 's', label: 'MA', color: '#f59e0b' }],
+      calc: function (B, p) { return { v: B.v.slice(), s: p.ma > 0 ? sma(B.v, p.ma) : B.v.map(function () { return null; }) }; } }
+  };
+  var IND_ORDER = ['sma', 'ema', 'wma', 'vwma', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'adx', 'atr', 'obv', 'mfi', 'vol'];
+
+  function newInst(type, extra) {
+    var d = INDS[type], p = {};
+    d.params.forEach(function (x) { p[x.k] = x.def; });
+    var inst = { id: uid(), type: type, p: p, c: d.out.map(function (o) { return o.color; }), hide: false };
+    if (extra) for (var k in extra) inst[k] = extra[k];
+    return inst;
+  }
+  function instLabel(inst) {
+    var d = INDS[inst.type];
+    var vals = d.params.filter(function (x) { return x.opt ? inst.p[x.k] !== x.def : !(x.k === 'ma' && !inst.p[x.k]); }).map(function (x) { return inst.p[x.k]; });
+    return d.short + (vals.length ? ' ' + vals.join(' ') : '');
+  }
+
+  // ─────────────────────────── Setelan (localStorage) ───────────────────────────
+  var DEF = {
+    layout: '1', tf: 'D', type: 'candle', range: '1Y', scale: 'auto', magnet: true, vol: true, wlOpen: true, legendOpen: true,
+    cells: ['BBCA', 'IHSG', 'BBRI', 'TLKM'], active: 0,
+    wl: ['IHSG', 'BBCA', 'BBRI', 'BMRI', 'BBNI', 'TLKM', 'ASII', 'GOTO', 'ANTM', 'ADRO'],
+    inds: null, draw: {}
+  };
+  var S = (function () {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) { s = null; }
+    s = s && typeof s === 'object' ? s : {};
+    for (var k in DEF) if (!(k in s)) s[k] = JSON.parse(JSON.stringify(DEF[k]));
+    if (!Array.isArray(s.inds)) s.inds = [newInst('ema', { p: { n: 20, src: 'close' }, c: ['#f59e0b'] }), newInst('ema', { p: { n: 50, src: 'close' }, c: ['#3b82f6'] }), newInst('rsi')];
+    s.inds = s.inds.filter(function (x) { return x && INDS[x.type]; });
+    s.inds.forEach(function (x) {   // parameter baru di versi berikutnya → isi default
+      INDS[x.type].params.forEach(function (pp) { if (!(pp.k in x.p)) x.p[pp.k] = pp.def; });
+      INDS[x.type].out.forEach(function (o, i) { if (!x.c[i]) x.c[i] = o.color; });
+    });
+    if (!Array.isArray(s.cells) || s.cells.length < 4) s.cells = DEF.cells.slice();
+    if (!s.draw || typeof s.draw !== 'object') s.draw = {};
+    return s;
+  })();
+  var save = debounce(function () { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (_) {} }, 250);
+
+  // ─────────────────────────── Data ───────────────────────────
+  var _cache = {};          // code → Promise<{bars, src, info}>
+  var _index = null;        // chart/index.json
+  var _ohlcFallback = null; // Promise /ohlc.json
+  function stockList() {
+    try { if (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.stock_list)) return DATA.stock_list; } catch (_) {}
+    return [];
+  }
+  function stockName(code) {
+    if (code === 'IHSG') return 'Indeks Harga Saham Gabungan';
+    var s = stockList().find(function (x) { return x.code === code; });
+    return s ? s.name : '';
+  }
+  function stockInfo(code) { return stockList().find(function (x) { return x.code === code; }) || null; }
+  function liveOf(code) {
+    try { if (typeof DATA !== 'undefined' && DATA && DATA.live && DATA.live[code]) return DATA.live[code]; } catch (_) {}
+    return null;
+  }
+  function loadIndex() {
+    if (_index) return Promise.resolve(_index);
+    return fetch('/api/chart/index', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { _index = j && j.codes ? j : { codes: {} }; return _index; })
+      .catch(function () { _index = { codes: {} }; return _index; });
+  }
+  function allCodes() {
+    var set = {};
+    Object.keys((_index && _index.codes) || {}).forEach(function (c) { if ((_index.codes[c] || {}).n) set[c] = 1; });
+    stockList().forEach(function (s) { set[s.code] = 1; });
+    set.IHSG = 1;
+    return Object.keys(set).sort(function (a, b) { return a === 'IHSG' ? -1 : b === 'IHSG' ? 1 : a < b ? -1 : 1; });
+  }
+  function toBars(rows) {
+    var B = { t: [], o: [], h: [], l: [], c: [], v: [] };
+    (rows || []).forEach(function (r) {
+      if (!r || r[4] == null) return;
+      B.t.push(r[0]); B.o.push(+r[1]); B.h.push(+r[2]); B.l.push(+r[3]); B.c.push(+r[4]); B.v.push(+(r[5] || 0));
+    });
+    return B;
+  }
+  function fallbackOhlc(code) {
+    if (code === 'IHSG') {
+      return fetch('/ihsg-ohlc.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var c = j && (j.candles || (j.tickers && j.tickers.IHSG && j.tickers.IHSG.candles) || j.c);
+        return Array.isArray(c) ? c : null;
+      }).catch(function () { return null; });
+    }
+    if (!_ohlcFallback) {
+      _ohlcFallback = fetch('/ohlc.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    return _ohlcFallback.then(function (j) { var t = j && j.tickers && j.tickers[code]; return t ? t.candles : null; });
+  }
+  function loadBars(code) {
+    if (_cache[code]) return _cache[code];
+    _cache[code] = fetch('/api/chart?code=' + encodeURIComponent(code), { credentials: 'same-origin' })
+      .then(function (r) {
+        if (r.status === 403) { var e = new Error('locked'); e.locked = true; throw e; }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (j) {
+        var full = j && (j.hb || j.src === 'yahoo-history');
+        if (j && Array.isArray(j.c) && j.c.length && full) return { bars: toBars(j.c), src: 'max', meta: j };
+        // Histori Max belum diunggah: data harian mesin (±beberapa minggu) digabung dengan ohlc.json (±18 bulan).
+        var recent = j && Array.isArray(j.c) ? j.c : [];
+        return fallbackOhlc(code).then(function (rows) {
+          var m = {};
+          (rows || []).forEach(function (r) { m[r[0]] = [r[0], r[1], r[2], r[3], r[4], 0]; });
+          recent.forEach(function (r) { m[r[0]] = r; });
+          var all = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return m[k]; });
+          return { bars: toBars(all), src: all.length ? (rows && rows.length ? 'ohlc' : 'daily') : 'none', meta: j };
+        });
+      })
+      .catch(function (e) { delete _cache[code]; throw e; });
+    return _cache[code];
+  }
+
+  // Agregasi harian → mingguan / bulanan. Waktu bar = hari bursa pertama periode.
+  function aggregate(B, tf) {
+    if (tf === 'D') return B;
+    var out = { t: [], o: [], h: [], l: [], c: [], v: [] }, key = null;
+    for (var i = 0; i < B.t.length; i++) {
+      var d = new Date(B.t[i] * 1000), k;
+      if (tf === 'W') { var dow = (d.getUTCDay() + 6) % 7; k = Math.floor(B.t[i] / DAY) - dow; }
+      else k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+      if (k !== key) {
+        key = k;
+        out.t.push(B.t[i]); out.o.push(B.o[i]); out.h.push(B.h[i]); out.l.push(B.l[i]); out.c.push(B.c[i]); out.v.push(B.v[i]);
+      } else {
+        var j = out.t.length - 1;
+        if (B.h[i] > out.h[j]) out.h[j] = B.h[i];
+        if (B.l[i] < out.l[j]) out.l[j] = B.l[i];
+        out.c[j] = B.c[i]; out.v[j] += B.v[i];
+      }
+    }
+    return out;
+  }
+  function heikin(B) {
+    var o = [], h = [], l = [], c = [];
+    for (var i = 0; i < B.t.length; i++) {
+      var cc = (B.o[i] + B.h[i] + B.l[i] + B.c[i]) / 4;
+      var oo = i ? (o[i - 1] + c[i - 1]) / 2 : (B.o[i] + B.c[i]) / 2;
+      o.push(oo); c.push(cc); h.push(Math.max(B.h[i], oo, cc)); l.push(Math.min(B.l[i], oo, cc));
+    }
+    return { t: B.t, o: o, h: h, l: l, c: c, v: B.v };
+  }
+
+  // ─────────────────────────── Tema ───────────────────────────
+  function theme() {
+    var dark = isDark();
+    return {
+      bg: cssVar('--card', dark ? '#1f1450' : '#ffffff'),
+      text: cssVar('--text2', dark ? '#c4b8e8' : '#6e6490'),
+      grid: dark ? 'rgba(164,156,192,0.10)' : 'rgba(164,156,192,0.20)',
+      border: cssVar('--border', dark ? '#4a3590' : '#d4ccf0'),
+      up: cssVar('--green', dark ? '#4ade80' : '#059669'),
+      down: cssVar('--red', dark ? '#fb7185' : '#e11d48'),
+      accent: cssVar('--accent', dark ? '#c4a3ff' : '#6d28d9'),
+      cross: dark ? 'rgba(196,163,255,0.55)' : 'rgba(109,40,217,0.45)',
+      wm: dark ? 'rgba(255,255,255,0.05)' : 'rgba(109,40,217,0.06)'
+    };
+  }
+  function chartOpts(T, withTime) {
+    var L = LW();
+    return {
+      layout: { background: { type: 'solid', color: T.bg }, textColor: T.text, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11 },
+      grid: { vertLines: { color: T.grid }, horzLines: { color: T.grid } },
+      rightPriceScale: { borderColor: T.border, minimumWidth: 72, scaleMargins: { top: 0.08, bottom: 0.08 } },
+      timeScale: { borderColor: T.border, visible: withTime, timeVisible: false, rightOffset: 6, barSpacing: 7, minBarSpacing: 0.02,
+        tickMarkFormatter: function (t, type) {
+          var d = new Date(t * 1000);
+          if (type === 0) return String(d.getUTCFullYear());
+          if (type === 1) return MON[d.getUTCMonth()];
+          return String(d.getUTCDate());
+        } },
+      crosshair: { mode: S.magnet ? L.CrosshairMode.Magnet : L.CrosshairMode.Normal,
+        vertLine: { color: T.cross, labelBackgroundColor: T.accent, style: L.LineStyle.Dashed },
+        horzLine: { color: T.cross, labelBackgroundColor: T.accent, style: L.LineStyle.Dashed } },
+      localization: { locale: 'id-ID', priceFormatter: fmtPrice, timeFormatter: function (t) { return fmtDate(t, true); } },
+      handleScale: { axisPressedMouseMove: { time: true, price: true } },
+      kineticScroll: { touch: true, mouse: false }
+    };
+  }
+
+  // ─────────────────────────── Sel chart (1 simbol) ───────────────────────────
+  var cells = [];
+  function Cell(idx) {
+    this.idx = idx;
+    this.code = S.cells[idx];
+    this.raw = null; this.B = null; this.src = '';
+    this.main = null; this.series = null; this.volSeries = null;
+    this.ovl = {};        // inst.id → [series]
+    this.panes = [];      // {inst, el, chart, series:[], legend}
+    this.priceLines = []; this.trendSeries = [];
+    this.pending = null;  // titik pertama garis tren
+    this.el = document.createElement('div');
+    this.el.className = 'chx-cell';
+    this.el.innerHTML =
+      '<div class="chx-main"><div class="chx-legend"></div><div class="chx-msg" hidden></div></div><div class="chx-panes"></div>';
+    this.mainEl = this.el.querySelector('.chx-main');
+    this.legendEl = this.el.querySelector('.chx-legend');
+    this.msgEl = this.el.querySelector('.chx-msg');
+    this.panesEl = this.el.querySelector('.chx-panes');
+    var self = this;
+    this.el.addEventListener('mousedown', function () { setActive(self.idx); }, true);
+    this.el.addEventListener('touchstart', function () { setActive(self.idx); }, { capture: true, passive: true });
+  }
+  Cell.prototype.build = function () {
+    var self = this, L = LW(), T = theme();
+    this.main = L.createChart(this.mainEl, chartOpts(T, true));
+    this.makeSeries();
+    this.main.subscribeCrosshairMove(function (p) { self.onCross(self.main, p); });
+    this.main.subscribeClick(function (p) { self.onClick(p); });
+    this.main.timeScale().subscribeVisibleLogicalRangeChange(function (r) { self.syncRange(self.main, r); });
+    this.ro = new ResizeObserver(function () { self.resize(); });
+    this.ro.observe(this.el);
+  };
+  Cell.prototype.makeSeries = function () {
+    var T = theme();
+    if (this.series) { try { this.main.removeSeries(this.series); } catch (_) {} }
+    this.priceLines = [];
+    var t = S.type, s;
+    if (t === 'line') s = this.main.addLineSeries({ color: T.accent, lineWidth: 2 });
+    else if (t === 'area') s = this.main.addAreaSeries({ lineColor: T.accent, topColor: hexA(T.accent.charAt(0) === '#' ? T.accent : '#6d28d9', 0.35), bottomColor: 'rgba(0,0,0,0)', lineWidth: 2 });
+    else if (t === 'baseline') s = this.main.addBaselineSeries({ topLineColor: T.up, bottomLineColor: T.down, topFillColor1: hexA(T.up, 0.25), topFillColor2: hexA(T.up, 0.02), bottomFillColor1: hexA(T.down, 0.02), bottomFillColor2: hexA(T.down, 0.25) });
+    else if (t === 'bar') s = this.main.addBarSeries({ upColor: T.up, downColor: T.down, thinBars: false });
+    else s = this.main.addCandlestickSeries({
+      upColor: t === 'hollow' ? 'rgba(0,0,0,0)' : T.up, downColor: T.down, borderUpColor: T.up, borderDownColor: T.down, wickUpColor: T.up, wickDownColor: T.down
+    });
+    this.series = s;
+    if (!this.volSeries) {
+      this.volSeries = this.main.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+      this.main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 }, visible: false });
+    }
+  };
+  Cell.prototype.setCode = function (code) {
+    var self = this;
+    code = String(code || '').toUpperCase();
+    if (!code) return;
+    this.code = code; S.cells[this.idx] = code; save();
+    if (code !== 'IHSG' && window.ESCode && this.idx === S.active) window.ESCode.set(code);
+    this.msg('Memuat ' + code + '…');
+    var want = code;
+    loadBars(code).then(function (d) {
+      if (self.code !== want) return;
+      self.raw = d.bars; self.src = d.src; self.meta = d.meta;
+      if (!d.bars.t.length) { self.msg('Belum ada data harga untuk ' + code + '.'); self.clearData(); updateSide(); return; }
+      self.msg('');
+      self.render(true);
+      updateSide();
+    }).catch(function (e) {
+      if (self.code !== want) return;
+      self.msg(e && e.locked ? 'Menu Chart belum dibuka untuk akun ini.' : 'Gagal memuat data ' + code + '. Coba lagi.');
+    });
+  };
+  Cell.prototype.msg = function (t) { this.msgEl.textContent = t || ''; this.msgEl.hidden = !t; };
+  Cell.prototype.clearData = function () {
+    this.series.setData([]); this.volSeries.setData([]);
+    this.B = null; this.rebuildInds();
+  };
+  Cell.prototype.render = function (resetRange) {
+    if (!this.raw) return;
+    var T = theme();
+    var B = aggregate(this.raw, S.tf);
+    this.B = B;
+    var P = S.type === 'heikin' ? heikin(B) : B;
+    var data;
+    if (S.type === 'line' || S.type === 'area' || S.type === 'baseline') data = B.t.map(function (t, i) { return { time: t, value: B.c[i] }; });
+    else data = B.t.map(function (t, i) { return { time: t, open: P.o[i], high: P.h[i], low: P.l[i], close: P.c[i] }; });
+    if (S.type === 'baseline' && B.c.length) this.series.applyOptions({ baseValue: { type: 'price', price: B.c[Math.max(0, B.c.length - 250)] } });
+    this.series.setData(data);
+    var hasVol = B.v.some(function (v) { return v > 0; });
+    this.volSeries.setData(S.vol && hasVol ? B.t.map(function (t, i) {
+      return { time: t, value: B.v[i], color: hexA(B.c[i] >= B.o[i] ? T.up : T.down, 0.4) };
+    }) : []);
+    this.main.applyOptions({ watermark: { visible: true, text: this.code + ' · ' + ({ D: '1D', W: '1W', M: '1M' })[S.tf], color: T.wm, fontSize: 44, fontFamily: "'Plus Jakarta Sans', sans-serif", fontStyle: '800', horzAlign: 'center', vertAlign: 'center' } });
+    this.applyScale();
+    this.rebuildInds();
+    this.drawDrawings();
+    if (resetRange) this.applyRange(S.range);
+    this.legend(null);
+  };
+  Cell.prototype.applyScale = function () {
+    var mode = S.scale === 'log' ? 1 : S.scale === 'pct' ? 2 : 0;
+    this.main.priceScale('right').applyOptions({ mode: mode, autoScale: true });
+  };
+  Cell.prototype.applyRange = function (rg) {
+    if (!this.B || !this.B.t.length) return;
+    var ts = this.main.timeScale(), last = this.B.t[this.B.t.length - 1];
+    if (rg === 'ALL') { ts.fitContent(); return; }
+    var from;
+    if (rg === 'YTD') from = Date.UTC(new Date(last * 1000).getUTCFullYear(), 0, 1) / 1000;
+    else from = last - ({ '1M': 31, '3M': 92, '6M': 183, '1Y': 366, '3Y': 1096, '5Y': 1827, '10Y': 3653 }[rg] || 366) * DAY;
+    if (from <= this.B.t[0]) { ts.fitContent(); return; }
+    try { ts.setVisibleRange({ from: from, to: last }); } catch (_) { ts.fitContent(); }
+  };
+  function lineData(B, vals) {
+    return B.t.map(function (t, i) { var v = vals[i]; return v == null || !isFinite(v) ? { time: t } : { time: t, value: v }; });
+  }
+  Cell.prototype.rebuildInds = function () {
+    var self = this, L = LW(), T = theme(), B = this.B;
+    // overlay lama
+    Object.keys(this.ovl).forEach(function (k) { self.ovl[k].forEach(function (s) { try { self.main.removeSeries(s); } catch (_) {} }); });
+    this.ovl = {};
+    // panel lama
+    this.panes.forEach(function (p) { try { p.chart.remove(); } catch (_) {} p.el.remove(); });
+    this.panes = [];
+    var paneInsts = [];
+    S.inds.forEach(function (inst) {
+      var d = INDS[inst.type];
+      if (d.overlay) {
+        if (inst.hide || !B) return;
+        var res = d.calc(B, inst.p);
+        self.ovl[inst.id] = d.out.map(function (o, i) {
+          var s = self.main.addLineSeries({
+            color: inst.c[i] || o.color, lineWidth: o.dots || d.out.length > 1 ? 1 : 2, priceLineVisible: false, lastValueVisible: false,
+            crosshairMarkerVisible: false, lineVisible: !o.dots, pointMarkersVisible: !!o.dots, pointMarkersRadius: 1.5
+          });
+          s.setData(lineData(B, res[o.k]));
+          return s;
+        });
+      } else paneInsts.push(inst);
+    });
+    // panel indikator
+    paneInsts.forEach(function (inst, pi) {
+      var d = INDS[inst.type];
+      var el = document.createElement('div');
+      el.className = 'chx-pane';
+      el.innerHTML = '<div class="chx-legend chx-plegend"></div>';
+      self.panesEl.appendChild(el);
+      var last = pi === paneInsts.length - 1;
+      var ch = L.createChart(el, chartOpts(T, last));
+      // logo TradingView (atribusi lisensi) cukup sekali di panel harga
+      ch.applyOptions({ rightPriceScale: { scaleMargins: { top: 0.12, bottom: 0.08 } }, layout: { attributionLogo: false } });
+      var pane = { inst: inst, el: el, chart: ch, series: [], legend: el.querySelector('.chx-legend') };
+      if (B && !inst.hide) {
+        var res = d.calc(B, inst.p);
+        d.out.forEach(function (o, i) {
+          var col = inst.c[i] || o.color, s;
+          if (o.hist) {
+            s = ch.addHistogramSeries({ priceLineVisible: false, lastValueVisible: !o.volColor, priceFormat: o.volColor ? { type: 'volume' } : undefined });
+            var vals = res[o.k];
+            s.setData(B.t.map(function (t, j) {
+              var v = vals[j];
+              if (v == null || !isFinite(v)) return { time: t };
+              var c2 = o.volColor ? hexA(B.c[j] >= B.o[j] ? T.up : T.down, 0.55)
+                : hexA(v >= 0 ? T.up : T.down, j && vals[j - 1] != null && Math.abs(v) < Math.abs(vals[j - 1]) ? 0.4 : 0.85);
+              return { time: t, value: v, color: c2 };
+            }));
+          } else {
+            s = ch.addLineSeries({ color: col, lineWidth: d.out.length > 2 ? 1 : 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerRadius: 3, priceFormat: d.vol ? { type: 'volume' } : undefined });
+            s.setData(lineData(B, res[o.k]));
+          }
+          pane.series.push(s);
+        });
+        (d.levels || []).forEach(function (lv) {
+          pane.series[pane.series.length - 1].createPriceLine({ price: lv, color: T.border, lineWidth: 1, lineStyle: L.LineStyle.Dashed, axisLabelVisible: false });
+        });
+        if (d.range) {
+          // jaga skala tetap 0–100 (RSI, Stoch, …) seperti TradingView
+          pane.series[0].applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: d.range[0], maxValue: d.range[1] } }; } });
+        }
+      } else {
+        // tetap isi waktu supaya sumbu waktu sejajar
+        var ws = ch.addLineSeries({ lastValueVisible: false, priceLineVisible: false });
+        if (B) ws.setData(B.t.map(function (t) { return { time: t }; }));
+        pane.series.push(ws);
+      }
+      ch.subscribeCrosshairMove(function (p) { self.onCross(ch, p); });
+      ch.timeScale().subscribeVisibleLogicalRangeChange(function (r) { self.syncRange(ch, r); });
+      self.panes.push(pane);
+    });
+    this.main.applyOptions({ timeScale: { visible: !paneInsts.length } });
+    this.layoutPanes();
+    // samakan rentang panel dengan panel harga
+    var r = this.main.timeScale().getVisibleLogicalRange();
+    if (r) this.panes.forEach(function (p) { p.chart.timeScale().setVisibleLogicalRange(r); });
+    this.legend(null);
+  };
+  Cell.prototype.layoutPanes = function () {
+    var h = this.el.clientHeight, n = this.panes.length;
+    if (!n) { this.mainEl.style.height = h + 'px'; this.resize(); return; }
+    var ph = Math.max(64, Math.min(150, Math.round(h * (n === 1 ? 0.24 : n === 2 ? 0.2 : 0.16))));
+    if (h - ph * n < 140) ph = Math.max(48, Math.floor((h - 140) / n));
+    this.panes.forEach(function (p, i) { p.el.style.height = (ph + (i === n - 1 ? 26 : 0)) + 'px'; });
+    this.mainEl.style.height = Math.max(120, h - ph * n - 26) + 'px';
+    this.resize();
+  };
+  Cell.prototype.resize = function () {
+    if (!this.main) return;
+    var w = this.el.clientWidth, h = this.el.clientHeight;
+    if (!w || !h) return;
+    if (this._lh !== h) { this._lh = h; this.layoutPanes(); return; }
+    this.main.resize(w, this.mainEl.clientHeight);
+    this.panes.forEach(function (p) { p.chart.resize(w, p.el.clientHeight); });
+  };
+  Cell.prototype.syncRange = function (src, r) {
+    if (this._sync || !r) return;
+    this._sync = true;
+    try {
+      if (src !== this.main) this.main.timeScale().setVisibleLogicalRange(r);
+      this.panes.forEach(function (p) { if (p.chart !== src) p.chart.timeScale().setVisibleLogicalRange(r); });
+    } finally { this._sync = false; }
+  };
+  Cell.prototype.onCross = function (src, p) {
+    if (this._xsync) return;
+    var self = this, t = p && p.time != null ? p.time : null, i = t == null ? -1 : this.indexAt(t);
+    this._xsync = true;
+    try {
+      var list = [{ chart: this.main, series: this.series, val: function () { return self.B && i >= 0 ? self.B.c[i] : NaN; } }];
+      this.panes.forEach(function (q) {
+        list.push({ chart: q.chart, series: q.series[0], val: function () {
+          if (q.inst.hide || !self.B || i < 0) return NaN;
+          var r = self._res(q.inst)[INDS[q.inst.type].out[0].k], v = r && r[i];
+          return v == null || !isFinite(v) ? NaN : v;
+        } });
+      });
+      list.forEach(function (x) {
+        if (x.chart === src || !x.series) return;
+        try { if (t == null) x.chart.clearCrosshairPosition(); else x.chart.setCrosshairPosition(x.val(), t, x.series); } catch (_) {}
+      });
+    } finally { this._xsync = false; }
+    this.legend(t);
+  };
+  // index bar pada waktu t (pencarian biner)
+  Cell.prototype.indexAt = function (t) {
+    var a = this.B && this.B.t;
+    if (!a || !a.length) return -1;
+    if (t == null) return a.length - 1;
+    var lo = 0, hi = a.length - 1;
+    while (lo <= hi) { var m = (lo + hi) >> 1; if (a[m] === t) return m; if (a[m] < t) lo = m + 1; else hi = m - 1; }
+    return Math.max(0, hi);
+  };
+  Cell.prototype.legend = function (t) {
+    var self = this, B = this.B, T = theme();
+    var name = stockName(this.code);
+    var head = '<div class="chx-lg-row chx-lg-head"><b class="chx-lg-sym">' + esc(this.code) + '</b>' +
+      (name ? '<span class="chx-lg-name">' + esc(name) + '</span>' : '') +
+      '<span class="chx-lg-tf">' + ({ D: '1D', W: '1W', M: '1M' })[S.tf] + '</span>' +
+      (this.src === 'ohlc' ? '<span class="chx-lg-warn" title="Histori lengkap (Max) belum tersedia untuk saham ini">±18 bln</span>' : '') + '</div>';
+    if (!B || !B.t.length) { this.legendEl.innerHTML = head; this.paneLegends(-1); return; }
+    var i = this.indexAt(t), o = B.o[i], h = B.h[i], l = B.l[i], c = B.c[i], pc = i ? B.c[i - 1] : o;
+    var ch = c - pc, pct = pc ? ch / pc * 100 : 0, col = ch >= 0 ? T.up : T.down;
+    var ohlc = '<div class="chx-lg-row chx-lg-ohlc" style="--c:' + col + '">' +
+      '<span>O<i>' + fmtPrice(o) + '</i></span><span>H<i>' + fmtPrice(h) + '</i></span><span>L<i>' + fmtPrice(l) + '</i></span><span>C<i>' + fmtPrice(c) + '</i></span>' +
+      '<span><i>' + (ch >= 0 ? '+' : '') + fmtPrice(ch) + ' (' + (ch >= 0 ? '+' : '') + nf(pct, 2) + '%)</i></span>' +
+      (B.v[i] ? '<span>Vol<i>' + fmtBig(B.v[i] / 100) + ' lot</i></span>' : '') +
+      '<span class="chx-lg-date">' + fmtDate(B.t[i], true) + '</span></div>';
+    var rows = '';
+    if (S.legendOpen) {
+      S.inds.forEach(function (inst) {
+        var d = INDS[inst.type];
+        if (!d.overlay) return;
+        var vals = '';
+        if (!inst.hide) {
+          var res = self._res(inst);
+          vals = d.out.map(function (o2, k) { var v = res[o2.k] && res[o2.k][i]; return '<i style="color:' + (inst.c[k] || o2.color) + '">' + fmtPrice(v) + '</i>'; }).join(' ');
+        }
+        rows += indRow(inst, vals);
+      });
+      if (S.vol) rows += '<div class="chx-lg-row chx-lg-ind" data-vol="1"><span class="chx-lg-iname">Volume</span><span class="chx-lg-btns"><button type="button" data-act="vol" title="Sembunyikan volume">✕</button></span></div>';
+    }
+    var tog = '<button type="button" class="chx-lg-tog" data-act="legend" title="' + (S.legendOpen ? 'Ringkas' : 'Tampilkan indikator') + '">' + (S.legendOpen ? '▴' : '▾') + '</button>';
+    this.legendEl.innerHTML = head + ohlc + rows + tog;
+    this.paneLegends(i);
+  };
+  // hasil hitung indikator disimpan per render (dipakai legenda saat kursor bergerak)
+  Cell.prototype._res = function (inst) {
+    var key = inst.id + '|' + JSON.stringify(inst.p) + '|' + S.tf + '|' + (this.B ? this.B.t.length + ':' + this.B.c[this.B.c.length - 1] : '');
+    this._rc = this._rc || {};
+    if (!this._rc[inst.id] || this._rc[inst.id].k !== key) this._rc[inst.id] = { k: key, r: INDS[inst.type].calc(this.B, inst.p) };
+    return this._rc[inst.id].r;
+  };
+  Cell.prototype.paneLegends = function (i) {
+    var self = this;
+    this.panes.forEach(function (p) {
+      var d = INDS[p.inst.type], vals = '';
+      if (i >= 0 && self.B && !p.inst.hide) {
+        var res = self._res(p.inst);
+        vals = d.out.map(function (o, k) {
+          var v = res[o.k] && res[o.k][i];
+          return '<i style="color:' + (p.inst.c[k] || o.color) + '">' + (d.vol ? fmtBig(v) : nf(v, Math.abs(v) >= 1000 ? 0 : 2)) + '</i>';
+        }).join(' ');
+      }
+      p.legend.innerHTML = indRow(p.inst, vals);
+    });
+  };
+  function indRow(inst, vals) {
+    return '<div class="chx-lg-row chx-lg-ind' + (inst.hide ? ' off' : '') + '" data-id="' + inst.id + '">' +
+      '<span class="chx-lg-iname">' + esc(instLabel(inst)) + '</span>' + (vals ? '<span class="chx-lg-vals">' + vals + '</span>' : '') +
+      '<span class="chx-lg-btns">' +
+      '<button type="button" data-act="hide" title="' + (inst.hide ? 'Tampilkan' : 'Sembunyikan') + '">' + (inst.hide ? '◌' : '◉') + '</button>' +
+      '<button type="button" data-act="set" title="Pengaturan">⚙</button>' +
+      '<button type="button" data-act="del" title="Hapus">✕</button></span></div>';
+  }
+
+  // ── Gambar (garis horizontal & garis tren), disimpan per saham ──
+  Cell.prototype.drawings = function () { return S.draw[this.code] || (S.draw[this.code] = []); };
+  Cell.prototype.drawDrawings = function () {
+    var self = this, L = LW(), T = theme();
+    this.priceLines.forEach(function (pl) { try { self.series.removePriceLine(pl); } catch (_) {} });
+    this.trendSeries.forEach(function (s) { try { self.main.removeSeries(s); } catch (_) {} });
+    this.priceLines = []; this.trendSeries = [];
+    if (!this.B || !this.B.t.length) return;
+    var B = this.B;
+    this.drawings().forEach(function (d) {
+      if (d.k === 'h') {
+        self.priceLines.push(self.series.createPriceLine({ price: d.p, color: T.accent, lineWidth: 1, lineStyle: L.LineStyle.Solid, axisLabelVisible: true, title: '' }));
+      } else if (d.k === 't') {
+        var ia = self.indexAt(d.a.t), ib = self.indexAt(d.b.t);
+        if (ia === ib) return;
+        var a = { time: B.t[ia], value: d.a.p }, b = { time: B.t[ib], value: d.b.p };
+        var s = self.main.addLineSeries({ color: T.accent, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } });
+        s.setData(ia < ib ? [a, b] : [b, a]);
+        self.trendSeries.push(s);
+      }
+    });
+  };
+  Cell.prototype.onClick = function (p) {
+    if (!tool || tool === 'cursor' || !p || !p.point || !this.B) return;
+    var price = this.series.coordinateToPrice(p.point.y);
+    if (price == null || !isFinite(price)) return;
+    var t = p.time != null ? p.time : this.B.t[this.indexAt(null)];
+    if (tool === 'h') {
+      this.drawings().push({ k: 'h', p: +price.toFixed(2) });
+      save(); this.drawDrawings(); setTool('cursor');
+    } else if (tool === 't') {
+      if (!this.pending) { this.pending = { t: t, p: +price.toFixed(2) }; toast('Klik titik kedua garis tren'); return; }
+      this.drawings().push({ k: 't', a: this.pending, b: { t: t, p: +price.toFixed(2) } });
+      this.pending = null; save(); this.drawDrawings(); setTool('cursor');
+    }
+  };
+  Cell.prototype.applyTheme = function () {
+    var T = theme();
+    this.main.applyOptions(chartOpts(T, !this.panes.length));
+    this.panes.forEach(function (p, i, a) { var o = chartOpts(T, i === a.length - 1); o.layout.attributionLogo = false; p.chart.applyOptions(o); });
+    this.makeSeries();
+    this.render(false);
+  };
+  Cell.prototype.destroy = function () {
+    try { this.ro.disconnect(); } catch (_) {}
+    this.panes.forEach(function (p) { try { p.chart.remove(); } catch (_) {} });
+    try { this.main.remove(); } catch (_) {}
+    this.el.remove();
+  };
+
+  // ─────────────────────────── Workspace ───────────────────────────
+  var root = null, built = false, tool = 'cursor';
+  function activeCell() { return cells[S.active] || cells[0]; }
+  function cellCount() { return S.layout === '1' ? 1 : S.layout === '4' ? 4 : 2; }
+  function setActive(i) {
+    if (S.active === i) return;
+    S.active = i; save();
+    cells.forEach(function (c) { c.el.classList.toggle('on', c.idx === i); });
+    var c = activeCell();
+    var inp = $('chxSym'); if (inp) inp.value = c ? c.code : '';
+    if (c && c.code !== 'IHSG' && window.ESCode) window.ESCode.set(c.code);
+    updateSide();
+  }
+  function buildCells() {
+    var grid = $('chxGrid');
+    var n = cellCount();
+    while (cells.length > n) cells.pop().destroy();
+    for (var i = cells.length; i < n; i++) {
+      var c = new Cell(i);
+      cells.push(c);
+      grid.appendChild(c.el);
+      c.build();
+      c.setCode(S.cells[i]);
+    }
+    if (S.active >= n) S.active = 0;
+    grid.setAttribute('data-layout', S.layout);
+    cells.forEach(function (c) { c.el.classList.toggle('on', c.idx === S.active && n > 1); c._lh = -1; });
+    setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
+  }
+  function rerenderAll(resetRange) { cells.forEach(function (c) { c.render(resetRange); }); }
+  function rebuildIndsAll() { cells.forEach(function (c) { c.rebuildInds(); }); }
+
+  function toast(t) {
+    var el = $('chxToast');
+    if (!el) return;
+    el.textContent = t; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  function setTool(t) {
+    tool = t;
+    cells.forEach(function (c) { c.pending = null; c.el.classList.toggle('drawing', t !== 'cursor'); });
+    if (root) root.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === t); });
+    if (t === 'h') toast('Klik di chart untuk memasang garis horizontal');
+    if (t === 't') toast('Klik titik pertama garis tren');
+  }
+
+  // ── Panel kanan: watchlist + info saham ──
+  function updateSide() {
+    var wl = $('chxWl');
+    if (!wl) return;
+    var T = theme();
+    wl.innerHTML = S.wl.map(function (code) {
+      var lv = liveOf(code), last = null, pct = null;
+      if (lv && lv.price) { last = lv.price; pct = lv.change_pct != null ? lv.change_pct * 100 : null; }
+      else {
+        var c = cells.find(function (x) { return x.code === code && x.raw && x.raw.c.length > 1; });
+        if (c) { var a = c.raw.c; last = a[a.length - 1]; pct = (a[a.length - 1] / a[a.length - 2] - 1) * 100; }
+      }
+      var col = pct == null ? 'var(--text3)' : pct >= 0 ? T.up : T.down;
+      var on = activeCell() && activeCell().code === code;
+      return '<div class="chx-wl-row' + (on ? ' on' : '') + '" data-code="' + esc(code) + '" role="button" tabindex="0">' +
+        '<span class="chx-wl-code">' + esc(code) + '</span>' +
+        '<span class="chx-wl-last">' + (last == null ? '—' : fmtPrice(last)) + '</span>' +
+        '<span class="chx-wl-chg" style="color:' + col + '">' + (pct == null ? '' : (pct >= 0 ? '+' : '') + nf(pct, 2) + '%') + '</span>' +
+        '<button type="button" class="chx-wl-del" data-del="' + esc(code) + '" title="Hapus dari watchlist">✕</button></div>';
+    }).join('') || '<div class="chx-empty">Watchlist kosong. Tambah kode di atas.</div>';
+    // info saham aktif
+    var info = $('chxInfo'), c = activeCell();
+    if (!info || !c) return;
+    var B = c.raw, si = stockInfo(c.code);
+    var html = '<div class="chx-info-code">' + esc(c.code) + '</div><div class="chx-info-name">' + esc(stockName(c.code) || '') + '</div>';
+    if (si && (si.sector || si.board)) html += '<div class="chx-info-tags">' + (si.sector ? '<span>' + esc(si.sector) + '</span>' : '') + (si.board ? '<span>Papan ' + esc(si.board) + '</span>' : '') + '</div>';
+    if (B && B.t.length) {
+      var n = B.t.length, last = B.c[n - 1], ath = Math.max.apply(null, B.h), atl = Math.min.apply(null, B.l);
+      var y0 = B.t[n - 1] - 365 * DAY, hi52 = -Infinity, lo52 = Infinity, i;
+      for (i = n - 1; i >= 0 && B.t[i] >= y0; i--) { if (B.h[i] > hi52) hi52 = B.h[i]; if (B.l[i] < lo52) lo52 = B.l[i]; }
+      var ret = function (days) {
+        var tt = B.t[n - 1] - days * DAY, j = n - 1;
+        while (j > 0 && B.t[j] > tt) j--;
+        return j < n - 1 && B.t[j] <= tt ? (last / B.c[j] - 1) * 100 : null;
+      };
+      var rows = [
+        ['Penutupan', fmtPrice(last) + ' · ' + fmtDate(B.t[n - 1])],
+        ['52 minggu', fmtPrice(lo52) + ' – ' + fmtPrice(hi52)],
+        ['Tertinggi sepanjang data', fmtPrice(ath)],
+        ['Terendah sepanjang data', fmtPrice(atl)],
+        ['Data sejak', fmtDate(B.t[0]) + ' · ' + nf(n) + ' hari'],
+        ['Sumber', c.src === 'max' ? 'Yahoo Finance (histori Max)' : c.src === 'ohlc' ? 'ohlc.json (±18 bulan)' : 'Yahoo Finance (harian)']
+      ];
+      var rets = [['1B', 31], ['3B', 92], ['YTD', 0], ['1T', 365], ['3T', 1096], ['5T', 1827]].map(function (x) {
+        var v = x[1] ? ret(x[1]) : (function () {
+          var y = Date.UTC(new Date(B.t[n - 1] * 1000).getUTCFullYear(), 0, 1) / 1000, j = n - 1;
+          while (j > 0 && B.t[j] >= y) j--;
+          return B.t[j] < y ? (last / B.c[j] - 1) * 100 : null;
+        })();
+        return '<div class="chx-ret"><span>' + x[0] + '</span><b style="color:' + (v == null ? 'var(--text3)' : v >= 0 ? T.up : T.down) + '">' + (v == null ? '—' : (v >= 0 ? '+' : '') + nf(v, 1) + '%') + '</b></div>';
+      }).join('');
+      html += '<div class="chx-rets">' + rets + '</div>' + rows.map(function (r) { return '<div class="chx-info-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+    }
+    info.innerHTML = html;
+  }
+
+  // ── Pencarian simbol ──
+  function searchDrop(q) {
+    var drop = $('chxSymDrop');
+    q = String(q || '').trim().toUpperCase();
+    var codes = allCodes(), res = [];
+    if (!q) res = codes.slice(0, 30);
+    else {
+      codes.forEach(function (c) { if (c.indexOf(q) === 0) res.push(c); });
+      if (res.length < 30) stockList().forEach(function (s) {
+        if (res.length < 30 && res.indexOf(s.code) < 0 && String(s.name || '').toUpperCase().indexOf(q) >= 0) res.push(s.code);
+      });
+    }
+    drop.innerHTML = res.slice(0, 30).map(function (c, i) {
+      return '<div class="chx-dd-item' + (i ? '' : ' hl') + '" data-code="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + esc(stockName(c)) + '</span></div>';
+    }).join('') || '<div class="chx-dd-empty">Tidak ditemukan</div>';
+    drop.hidden = false;
+  }
+  function pickSymbol(code) {
+    code = String(code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{2,6}$/.test(code)) return;
+    var c = activeCell(); if (!c) return;
+    $('chxSymDrop').hidden = true;
+    $('chxSym').value = code; $('chxSym').blur();
+    c.setCode(code);
+  }
+
+  // ── Dialog indikator ──
+  function openIndDialog() {
+    closeModal();
+    var bg = document.createElement('div');
+    bg.className = 'chx-modal-bg'; bg.id = 'chxModal';
+    var groups = {};
+    IND_ORDER.forEach(function (k) { var g = INDS[k].grp; (groups[g] = groups[g] || []).push(k); });
+    bg.innerHTML = '<div class="chx-modal" role="dialog" aria-label="Indikator"><div class="chx-modal-head"><b>Indikator</b>' +
+      '<input type="search" id="chxIndQ" placeholder="Cari indikator…" autocomplete="off"><button type="button" class="chx-x" data-close="1" aria-label="Tutup">✕</button></div>' +
+      '<div class="chx-modal-body" id="chxIndList">' +
+      Object.keys(groups).map(function (g) {
+        return '<div class="chx-ind-grp">' + esc(g) + '</div>' + groups[g].map(function (k) {
+          var d = INDS[k], n = S.inds.filter(function (x) { return x.type === k; }).length;
+          return '<button type="button" class="chx-ind-item" data-add="' + k + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'di harga' : 'panel bawah') + (n ? ' · aktif ' + n : '') + '</small></button>';
+        }).join('');
+      }).join('') +
+      '</div><div class="chx-modal-foot"><span>Aktif: ' + S.inds.length + ' indikator</span><button type="button" class="chx-btn" data-reset="1">Kembalikan bawaan</button></div></div>';
+    modalHost().appendChild(bg);
+    var q = $('chxIndQ');
+    q.addEventListener('input', function () {
+      var v = q.value.trim().toLowerCase();
+      bg.querySelectorAll('.chx-ind-item').forEach(function (b) { b.hidden = v && b.textContent.toLowerCase().indexOf(v) < 0; });
+    });
+    bg.addEventListener('click', function (e) {
+      if (e.target === bg || e.target.closest('[data-close]')) { closeModal(); return; }
+      var a = e.target.closest('[data-add]');
+      if (a) {
+        var type = a.getAttribute('data-add'), d = INDS[type];
+        var same = S.inds.filter(function (x) { return x.type === type; }).length;
+        var inst = newInst(type);
+        if (d.overlay && d.out.length === 1 && same) inst.c[0] = PALETTE[(S.inds.length + same) % PALETTE.length];
+        S.inds.push(inst); save(); rebuildIndsAll();
+        toast(d.name + ' ditambahkan');
+        var sm = a.querySelector('small'); if (sm) sm.textContent = (d.overlay ? 'di harga' : 'panel bawah') + ' · aktif ' + (same + 1);
+        bg.querySelector('.chx-modal-foot span').textContent = 'Aktif: ' + S.inds.length + ' indikator';
+        return;
+      }
+      if (e.target.closest('[data-reset]')) {
+        S.inds = [newInst('ema', { p: { n: 20, src: 'close' }, c: ['#f59e0b'] }), newInst('ema', { p: { n: 50, src: 'close' }, c: ['#3b82f6'] }), newInst('rsi')];
+        S.vol = true; save(); rerenderAll(false); closeModal(); toast('Indikator kembali ke bawaan');
+      }
+    });
+    setTimeout(function () { q.focus(); }, 30);
+  }
+  function openSettings(id) {
+    var inst = S.inds.find(function (x) { return x.id === id; });
+    if (!inst) return;
+    closeModal();
+    var d = INDS[inst.type];
+    var bg = document.createElement('div');
+    bg.className = 'chx-modal-bg'; bg.id = 'chxModal';
+    bg.innerHTML = '<div class="chx-modal chx-modal-sm" role="dialog"><div class="chx-modal-head"><b>' + esc(d.name) + '</b><button type="button" class="chx-x" data-close="1" aria-label="Tutup">✕</button></div>' +
+      '<div class="chx-modal-body"><div class="chx-set-sec">Parameter</div>' +
+      d.params.map(function (pp) {
+        if (pp.opt) return '<label class="chx-set-row"><span>' + esc(pp.label) + '</span><select data-p="' + pp.k + '">' + pp.opt.map(function (o) { return '<option' + (inst.p[pp.k] === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>';
+        return '<label class="chx-set-row"><span>' + esc(pp.label) + '</span><input type="number" data-p="' + pp.k + '" value="' + inst.p[pp.k] + '" min="' + pp.min + '" max="' + pp.max + '" step="' + (pp.step || 1) + '"></label>';
+      }).join('') +
+      '<div class="chx-set-sec">Warna</div>' +
+      d.out.map(function (o, i) { return '<label class="chx-set-row"><span>' + esc(o.label) + '</span><input type="color" data-c="' + i + '" value="' + (inst.c[i] || o.color) + '"></label>'; }).join('') +
+      '</div><div class="chx-modal-foot"><button type="button" class="chx-btn" data-def="1">Bawaan</button><button type="button" class="chx-btn pri" data-close="1">Selesai</button></div></div>';
+    modalHost().appendChild(bg);
+    var apply = debounce(function () { save(); rebuildIndsAll(); }, 120);
+    bg.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.hasAttribute('data-p')) {
+        var pp = d.params.find(function (x) { return x.k === el.getAttribute('data-p'); });
+        if (pp.opt) inst.p[pp.k] = el.value;
+        else { var v = parseFloat(el.value); if (!isFinite(v)) return; inst.p[pp.k] = Math.min(pp.max, Math.max(pp.min, pp.step ? v : Math.round(v))); }
+        apply();
+      } else if (el.hasAttribute('data-c')) { inst.c[+el.getAttribute('data-c')] = el.value; apply(); }
+    });
+    bg.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') bg.dispatchEvent(new Event('input')); });
+    bg.addEventListener('click', function (e) {
+      if (e.target === bg || e.target.closest('[data-close]')) { closeModal(); return; }
+      if (e.target.closest('[data-def]')) {
+        d.params.forEach(function (pp) { inst.p[pp.k] = pp.def; });
+        inst.c = d.out.map(function (o) { return o.color; });
+        save(); rebuildIndsAll(); openSettings(id);
+      }
+    });
+  }
+  function modalHost() { return document.fullscreenElement || document.body; }
+  function closeModal() { var m = $('chxModal'); if (m) m.remove(); }
+
+  // ── Kerangka halaman ──
+  var LAYOUTS = [
+    ['1', '<svg viewBox="0 0 20 16"><rect x="1" y="1" width="18" height="14" rx="1.5"/></svg>', '1 chart'],
+    ['2h', '<svg viewBox="0 0 20 16"><rect x="1" y="1" width="8.2" height="14" rx="1.5"/><rect x="10.8" y="1" width="8.2" height="14" rx="1.5"/></svg>', '2 chart kiri–kanan (horizontal)'],
+    ['2v', '<svg viewBox="0 0 20 16"><rect x="1" y="1" width="18" height="6.2" rx="1.5"/><rect x="1" y="8.8" width="18" height="6.2" rx="1.5"/></svg>', '2 chart atas–bawah (vertikal)'],
+    ['4', '<svg viewBox="0 0 20 16"><rect x="1" y="1" width="8.2" height="6.2" rx="1.5"/><rect x="10.8" y="1" width="8.2" height="6.2" rx="1.5"/><rect x="1" y="8.8" width="8.2" height="6.2" rx="1.5"/><rect x="10.8" y="8.8" width="8.2" height="6.2" rx="1.5"/></svg>', '4 chart']
+  ];
+  var TYPES = [['candle', 'Candle'], ['hollow', 'Candle kosong'], ['heikin', 'Heikin Ashi'], ['bar', 'Bar OHLC'], ['line', 'Garis'], ['area', 'Area'], ['baseline', 'Baseline']];
+  var RANGES = [['1M', '1B'], ['3M', '3B'], ['6M', '6B'], ['YTD', 'YTD'], ['1Y', '1T'], ['3Y', '3T'], ['5Y', '5T'], ['10Y', '10T'], ['ALL', 'Max']];
+  var ICO = {
+    cursor: '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>',
+    magnet: '<svg viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg>',
+    h: '<svg viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg>',
+    t: '<svg viewBox="0 0 24 24"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg>',
+    undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    fit: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+    side: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>',
+    fx: '<svg viewBox="0 0 24 24"><path d="M3 17c3 0 3-10 6-10s3 10 6 10 3-6 6-6"/></svg>'
+  };
+  function skeleton() {
+    return '' +
+      '<div class="chx-wrap" id="chxWrap">' +
+      '<div class="chx-top">' +
+        '<div class="chx-sym-wrap"><span class="chx-sym-ico">⌕</span><input id="chxSym" class="chx-sym" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Kode saham" placeholder="Kode">' +
+          '<div class="chx-dd" id="chxSymDrop" hidden></div></div>' +
+        '<span class="chx-sep"></span>' +
+        '<div class="chx-seg" id="chxTf">' + [['D', '1D'], ['W', '1W'], ['M', '1M']].map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + ({ D: 'Harian', W: 'Mingguan', M: 'Bulanan' })[x[0]] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<span class="chx-sep"></span>' +
+        '<select id="chxType" class="chx-sel" aria-label="Jenis chart">' + TYPES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="chx-btn" id="chxIndBtn" title="Indikator">' + ICO.fx + '<span>Indikator</span></button>' +
+        '<span class="chx-sep"></span>' +
+        '<div class="chx-seg chx-lay" id="chxLay">' + LAYOUTS.map(function (x) { return '<button type="button" data-lay="' + x[0] + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<span class="chx-grow"></span>' +
+        '<button type="button" class="chx-ibtn" id="chxShot" title="Simpan gambar chart">' + ICO.cam + '</button>' +
+        '<button type="button" class="chx-ibtn" id="chxFull" title="Layar penuh">' + ICO.full + '</button>' +
+        '<button type="button" class="chx-ibtn" id="chxSide" title="Watchlist & info">' + ICO.side + '</button>' +
+      '</div>' +
+      '<div class="chx-mid">' +
+        '<div class="chx-left" aria-label="Alat gambar">' +
+          '<button type="button" class="chx-ibtn" data-tool="cursor" title="Kursor">' + ICO.cursor + '</button>' +
+          '<button type="button" class="chx-ibtn" id="chxMagnet" title="Magnet: kursor menempel ke harga">' + ICO.magnet + '</button>' +
+          '<span class="chx-hsep"></span>' +
+          '<button type="button" class="chx-ibtn" data-tool="h" title="Garis horizontal">' + ICO.h + '</button>' +
+          '<button type="button" class="chx-ibtn" data-tool="t" title="Garis tren">' + ICO.t + '</button>' +
+          '<button type="button" class="chx-ibtn" id="chxUndo" title="Hapus gambar terakhir">' + ICO.undo + '</button>' +
+          '<button type="button" class="chx-ibtn" id="chxClear" title="Hapus semua gambar saham ini">' + ICO.trash + '</button>' +
+          '<span class="chx-hsep"></span>' +
+          '<button type="button" class="chx-ibtn" id="chxFit" title="Reset tampilan">' + ICO.fit + '</button>' +
+        '</div>' +
+        '<div class="chx-grid" id="chxGrid"></div>' +
+        '<aside class="chx-side" id="chxSidePanel">' +
+          '<div class="chx-side-head"><b>Watchlist</b><form id="chxWlForm" class="chx-wl-add"><input id="chxWlIn" type="text" placeholder="+ Kode" maxlength="6" autocomplete="off" aria-label="Tambah kode ke watchlist"></form></div>' +
+          '<div class="chx-wl-hdr"><span>Kode</span><span>Harga</span><span>%</span><span></span></div>' +
+          '<div class="chx-wl" id="chxWl"></div>' +
+          '<div class="chx-info" id="chxInfo"></div>' +
+        '</aside>' +
+      '</div>' +
+      '<div class="chx-bot">' +
+        '<div class="chx-seg chx-rng" id="chxRng">' + RANGES.map(function (x) { return '<button type="button" data-rg="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<span class="chx-grow"></span>' +
+        '<div class="chx-seg" id="chxScale"><button type="button" data-sc="pct" title="Skala persen">%</button><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
+      '</div>' +
+      '<div class="chx-toast" id="chxToast"></div>' +
+      '</div>';
+  }
+  function syncToolbar() {
+    if (!root) return;
+    root.querySelectorAll('#chxTf [data-tf]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tf') === S.tf); });
+    root.querySelectorAll('#chxLay [data-lay]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lay') === S.layout); });
+    root.querySelectorAll('#chxRng [data-rg]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rg') === S.range); });
+    root.querySelectorAll('#chxScale [data-sc]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sc') === S.scale); });
+    $('chxType').value = S.type;
+    $('chxMagnet').classList.toggle('on', !!S.magnet);
+    $('chxWrap').classList.toggle('side-off', !S.wlOpen);
+    $('chxSide').classList.toggle('on', !!S.wlOpen);
+    var c = activeCell(); if (c && document.activeElement !== $('chxSym')) $('chxSym').value = c.code;
+  }
+
+  function bind() {
+    var sym = $('chxSym'), drop = $('chxSymDrop');
+    sym.addEventListener('focus', function () { sym.select(); searchDrop(''); });
+    sym.addEventListener('input', function () { searchDrop(sym.value); });
+    sym.addEventListener('keydown', function (e) {
+      var items = drop.querySelectorAll('.chx-dd-item'), hl = drop.querySelector('.chx-dd-item.hl'), i = Array.prototype.indexOf.call(items, hl);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!items.length) return;
+        if (hl) hl.classList.remove('hl');
+        i = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+        items[i].classList.add('hl'); items[i].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        var v = sym.value.trim().toUpperCase();
+        pickSymbol(allCodes().indexOf(v) >= 0 || !hl ? v : hl.getAttribute('data-code'));
+      } else if (e.key === 'Escape') { drop.hidden = true; sym.blur(); }
+    });
+    sym.addEventListener('blur', function () { setTimeout(function () { drop.hidden = true; var c = activeCell(); if (c) sym.value = c.code; }, 160); });
+    drop.addEventListener('mousedown', function (e) { var it = e.target.closest('[data-code]'); if (it) { e.preventDefault(); pickSymbol(it.getAttribute('data-code')); } });
+
+    root.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-tf]'))) { S.tf = b.getAttribute('data-tf'); save(); syncToolbar(); rerenderAll(true); return; }
+      if ((b = e.target.closest('[data-lay]'))) { S.layout = b.getAttribute('data-lay'); save(); syncToolbar(); buildCells(); return; }
+      if ((b = e.target.closest('[data-rg]'))) { S.range = b.getAttribute('data-rg'); save(); syncToolbar(); cells.forEach(function (c) { c.applyRange(S.range); }); return; }
+      if ((b = e.target.closest('[data-sc]'))) { S.scale = b.getAttribute('data-sc'); save(); syncToolbar(); cells.forEach(function (c) { c.applyScale(); }); return; }
+      if ((b = e.target.closest('[data-tool]'))) { setTool(b.getAttribute('data-tool') === tool ? 'cursor' : b.getAttribute('data-tool')); return; }
+      // tombol legenda (sembunyikan / pengaturan / hapus indikator)
+      if ((b = e.target.closest('.chx-legend [data-act]'))) {
+        e.stopPropagation();
+        var act = b.getAttribute('data-act');
+        if (act === 'legend') { S.legendOpen = !S.legendOpen; save(); cells.forEach(function (c) { c.legend(null); }); return; }
+        if (act === 'vol') { S.vol = false; save(); rerenderAll(false); toast('Volume disembunyikan · tampilkan lagi lewat Indikator › Volume'); return; }
+        var row = b.closest('[data-id]'), id = row && row.getAttribute('data-id');
+        var inst = S.inds.find(function (x) { return x.id === id; });
+        if (!inst) return;
+        if (act === 'hide') { inst.hide = !inst.hide; save(); rebuildIndsAll(); }
+        else if (act === 'set') openSettings(id);
+        else if (act === 'del') { S.inds = S.inds.filter(function (x) { return x.id !== id; }); save(); rebuildIndsAll(); }
+        return;
+      }
+      if ((b = e.target.closest('.chx-wl-del'))) {
+        e.stopPropagation();
+        var dc = b.getAttribute('data-del');
+        S.wl = S.wl.filter(function (x) { return x !== dc; }); save(); updateSide(); return;
+      }
+      if ((b = e.target.closest('.chx-wl-row'))) { pickSymbol(b.getAttribute('data-code')); return; }
+    });
+    $('chxWl').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = e.target.closest('.chx-wl-row'); if (r) pickSymbol(r.getAttribute('data-code')); } });
+    $('chxType').addEventListener('change', function () { S.type = this.value; save(); cells.forEach(function (c) { c.makeSeries(); c.render(false); }); });
+    $('chxIndBtn').addEventListener('click', openIndDialog);
+    $('chxMagnet').addEventListener('click', function () {
+      S.magnet = !S.magnet; save(); syncToolbar();
+      var L = LW();
+      cells.forEach(function (c) { [c.main].concat(c.panes.map(function (p) { return p.chart; })).forEach(function (ch) { ch.applyOptions({ crosshair: { mode: S.magnet ? L.CrosshairMode.Magnet : L.CrosshairMode.Normal } }); }); });
+      toast(S.magnet ? 'Magnet aktif' : 'Magnet mati');
+    });
+    $('chxUndo').addEventListener('click', function () { var c = activeCell(); if (!c) return; var d = c.drawings(); if (d.length) { d.pop(); save(); c.drawDrawings(); } });
+    $('chxClear').addEventListener('click', function () { var c = activeCell(); if (!c) return; if (!c.drawings().length) return; S.draw[c.code] = []; save(); c.drawDrawings(); toast('Gambar ' + c.code + ' dihapus'); });
+    $('chxFit').addEventListener('click', function () { cells.forEach(function (c) { c.main.priceScale('right').applyOptions({ autoScale: true }); c.applyRange(S.range); }); });
+    $('chxSide').addEventListener('click', function () { S.wlOpen = !S.wlOpen; save(); syncToolbar(); setTimeout(function () { cells.forEach(function (c) { c.resize(); }); }, 30); });
+    $('chxFull').addEventListener('click', toggleFull);
+    $('chxShot').addEventListener('click', screenshot);
+    $('chxWlForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('chxWlIn'), v = inp.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{2,6}$/.test(v)) return;
+      if (S.wl.indexOf(v) < 0) S.wl.push(v);
+      inp.value = ''; save(); updateSide();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!root || !root.classList.contains('active')) return;
+      if (e.key === 'Escape') { if ($('chxModal')) closeModal(); else if (tool !== 'cursor') setTool('cursor'); else if ($('chxWrap').classList.contains('full')) toggleFull(); }
+      // ketik huruf langsung → kotak cari (seperti TradingView)
+      var tag = (e.target && e.target.tagName) || '';
+      if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !$('chxModal')) {
+        var s2 = $('chxSym'); s2.focus(); s2.value = e.key.toUpperCase(); searchDrop(s2.value); e.preventDefault();
+      }
+    });
+    document.addEventListener('fullscreenchange', function () {
+      var w = $('chxWrap'); if (!w) return;
+      if (!document.fullscreenElement && w.classList.contains('full')) { w.classList.remove('full'); document.body.classList.remove('chx-full-on'); }
+      setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 60);
+    });
+    window.addEventListener('resize', debounce(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 120));
+    // tema terang/gelap berubah → warna chart ikut
+    new MutationObserver(debounce(function () { cells.forEach(function (c) { c.applyTheme(); }); updateSide(); }, 60))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // harga live (DATA.live) diperbarui dashboard tiap menit → watchlist ikut
+    setInterval(function () { if (root.classList.contains('active') && S.wlOpen) updateSide(); }, 60000);
+  }
+  function toggleFull() {
+    var w = $('chxWrap');
+    var on = !w.classList.contains('full');
+    w.classList.toggle('full', on);
+    document.body.classList.toggle('chx-full-on', on);
+    try {
+      if (on && w.requestFullscreen) w.requestFullscreen().catch(function () {});
+      else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    } catch (_) {}
+    setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 80);
+  }
+  function screenshot() {
+    var c = activeCell(); if (!c || !c.main) return;
+    try {
+      var parts = [c.main.takeScreenshot()].concat(c.panes.map(function (p) { return p.chart.takeScreenshot(); }));
+      var w = Math.max.apply(null, parts.map(function (x) { return x.width; })), h = parts.reduce(function (a, x) { return a + x.height; }, 0);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h + 28;
+      var g = cv.getContext('2d'), T = theme();
+      g.fillStyle = T.bg; g.fillRect(0, 0, cv.width, cv.height);
+      var y = 0; parts.forEach(function (x) { g.drawImage(x, 0, y); y += x.height; });
+      g.fillStyle = T.text; g.font = '600 12px "Plus Jakarta Sans", sans-serif';
+      g.fillText(c.code + ' · ' + ({ D: '1D', W: '1W', M: '1M' })[S.tf] + ' · Economstock Terminal · ' + fmtDate(Math.floor(Date.now() / 1000), true), 10, h + 18);
+      var a = document.createElement('a');
+      a.download = 'chart-' + c.code + '-' + new Date().toISOString().slice(0, 10) + '.png';
+      a.href = cv.toDataURL('image/png'); a.click();
+    } catch (e) { toast('Gagal menyimpan gambar'); }
+  }
+
+  // ─────────────────────────── CSS ───────────────────────────
+  var CSS = [
+    '#page-chart{padding:12px 16px 18px}',
+    '.chx-wrap{position:relative;display:flex;flex-direction:column;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:480px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg,20px);box-shadow:var(--shadow-card);overflow:hidden}',
+    '.chx-wrap.full{position:fixed;inset:0;height:100vh;height:100dvh;border-radius:0;z-index:10040;border:0}',
+    'body.chx-full-on{overflow:hidden}',
+    '.chx-top,.chx-bot{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;min-width:0;overflow-x:auto;scrollbar-width:none}',
+    '.chx-top::-webkit-scrollbar,.chx-bot::-webkit-scrollbar{display:none}',
+    '.chx-bot{border-bottom:0;border-top:1px solid var(--border);padding:4px 8px}',
+    '.chx-grow{flex:1}',
+    '.chx-sep{width:1px;height:22px;background:var(--border);flex-shrink:0}',
+    '.chx-hsep{height:1px;width:22px;background:var(--border);margin:4px auto}',
+    '.chx-sym-wrap{position:relative;flex-shrink:0}',
+    '.chx-sym-ico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}',
+    '.chx-sym{width:118px;padding:6px 10px 6px 26px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:800 13px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;outline:none}',
+    '.chx-sym:focus{border-color:var(--accent);width:190px}',
+    '.chx-dd{position:fixed;z-index:10060;width:300px;max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-card-lg);padding:4px}',
+    '.chx-dd-item{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12.5px}',
+    '.chx-dd-item b{font-family:"IBM Plex Mono",monospace;color:var(--accent);width:52px;flex-shrink:0}',
+    '.chx-dd-item span{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.chx-dd-item.hl,.chx-dd-item:hover{background:var(--bg2)}',
+    '.chx-dd-empty{padding:12px;color:var(--text3);font-size:12px}',
+    '.chx-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--border);flex-shrink:0}',
+    '.chx-seg button{border:0;background:none;color:var(--text2);font:700 12px "IBM Plex Mono",ui-monospace,monospace;padding:4px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}',
+    '.chx-seg button:hover{color:var(--accent)}',
+    '.chx-seg button.on{background:var(--accent);color:#fff}',
+    '[data-theme="dark"] .chx-seg button.on{color:#1a0f3c}',
+    '.chx-lay button{padding:4px 7px;display:inline-flex}.chx-lay svg{width:18px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}',
+    '.chx-sel{padding:5px 8px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 12px inherit;font-family:inherit;flex-shrink:0;cursor:pointer}',
+    '.chx-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:700 12px inherit;font-family:inherit;cursor:pointer;flex-shrink:0;white-space:nowrap}',
+    '.chx-btn:hover{border-color:var(--accent);color:var(--accent)}',
+    '.chx-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}',
+    '[data-theme="dark"] .chx-btn.pri{color:#1a0f3c}',
+    '.chx-btn svg,.chx-ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.chx-ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:0;background:none;color:var(--text2);cursor:pointer;flex-shrink:0}',
+    '.chx-ibtn:hover{background:var(--card);color:var(--accent)}',
+    '.chx-ibtn.on{background:var(--grad-soft,var(--bg3));color:var(--accent)}',
+    '.chx-mid{flex:1;display:flex;min-height:0;min-width:0}',
+    '.chx-left{width:42px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;scrollbar-width:none}',
+    '.chx-grid{flex:1;min-width:0;min-height:0;display:grid;gap:1px;background:var(--border)}',
+    '.chx-grid[data-layout="1"]{grid-template:minmax(0,1fr)/minmax(0,1fr)}',
+    '.chx-grid[data-layout="2h"]{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}',
+    '.chx-grid[data-layout="2v"]{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}',
+    '.chx-grid[data-layout="4"]{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}',
+    '.chx-cell{position:relative;background:var(--card);min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}',
+    '.chx-cell.on{box-shadow:inset 0 0 0 2px var(--accent)}',
+    '.chx-cell.drawing .chx-main{cursor:crosshair}',
+    '.chx-main{position:relative;flex-shrink:0}',
+    '.chx-panes{flex-shrink:0}',
+    '.chx-pane{position:relative;border-top:1px solid var(--border)}',
+    '.chx-legend{position:absolute;left:8px;top:6px;z-index:3;max-width:calc(100% - 96px);font:500 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--text2);pointer-events:none}',
+    '.chx-legend button{pointer-events:auto}',
+    '.chx-lg-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;line-height:1.55}',
+    '.chx-lg-head{font-family:"Plus Jakarta Sans",sans-serif;gap:7px}',
+    '.chx-lg-sym{font:800 14px "IBM Plex Mono",monospace;color:var(--text)}',
+    '.chx-lg-name{font-size:11.5px;color:var(--text2);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.chx-lg-tf{font-size:10.5px;font-weight:800;color:var(--accent);background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:0 5px}',
+    '.chx-lg-warn{font-size:10px;font-weight:800;color:var(--yellow);background:var(--yellow-bg);border-radius:5px;padding:0 5px;pointer-events:auto;cursor:help}',
+    '.chx-lg-ohlc span{white-space:nowrap}.chx-lg-ohlc i{font-style:normal;color:var(--c);margin-left:3px;font-weight:600}',
+    '.chx-lg-date{color:var(--text3)}',
+    '.chx-lg-ind{gap:6px}.chx-lg-ind.off{opacity:.5}',
+    '.chx-lg-iname{color:var(--text)}',
+    '.chx-lg-vals i{font-style:normal;margin-right:5px}',
+    '.chx-lg-btns{display:inline-flex;gap:1px;opacity:0;transition:opacity .15s}',
+    '.chx-lg-ind:hover .chx-lg-btns,.chx-plegend .chx-lg-btns{opacity:1}',
+    '@media (hover:none){.chx-lg-btns{opacity:1}}',
+    '.chx-lg-btns button,.chx-lg-tog{border:1px solid var(--border);background:var(--card);color:var(--text2);border-radius:5px;font-size:10.5px;line-height:1;padding:2px 4px;cursor:pointer}',
+    '.chx-lg-btns button:hover,.chx-lg-tog:hover{color:var(--accent);border-color:var(--accent)}',
+    '.chx-lg-tog{margin-top:2px;padding:1px 6px}',
+    '.chx-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;color:var(--text2);font-size:13px;font-weight:600;background:var(--card);pointer-events:none}',
+    '.chx-msg[hidden],.chx-dd[hidden]{display:none}',
+    '.chx-side{width:260px;flex-shrink:0;display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--card);min-height:0}',
+    '.chx-wrap.side-off .chx-side{display:none}',
+    '.chx-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border);font-size:13px}',
+    '.chx-wl-add input{width:84px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;outline:none}',
+    '.chx-wl-add input:focus{border-color:var(--accent)}',
+    '.chx-wl-hdr,.chx-wl-row{display:grid;grid-template-columns:1fr 74px 62px 18px;gap:4px;align-items:center;padding:5px 10px}',
+    '.chx-wl-hdr{font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border2)}',
+    '.chx-wl-hdr span:nth-child(2),.chx-wl-hdr span:nth-child(3){text-align:right}',
+    '.chx-wl{overflow:auto;max-height:42%;flex-shrink:0}',
+    '.chx-wl-row{cursor:pointer;font:600 12px "IBM Plex Mono",monospace;border-bottom:1px solid var(--border2)}',
+    '.chx-wl-row:hover{background:var(--bg2)}.chx-wl-row.on{background:var(--grad-soft,var(--bg2))}',
+    '.chx-wl-code{font-weight:800;color:var(--text)}.chx-wl-last,.chx-wl-chg{text-align:right}',
+    '.chx-wl-del{border:0;background:none;color:var(--text3);cursor:pointer;font-size:11px;opacity:0;padding:0}',
+    '.chx-wl-row:hover .chx-wl-del{opacity:1}@media (hover:none){.chx-wl-del{opacity:.7}}',
+    '.chx-empty{padding:12px;color:var(--text3);font-size:12px}',
+    '.chx-info{flex:1;overflow:auto;padding:12px 12px 16px;border-top:1px solid var(--border)}',
+    '.chx-info-code{font:800 18px "IBM Plex Mono",monospace;color:var(--text)}',
+    '.chx-info-name{font-size:12px;color:var(--text2);margin-top:2px}',
+    '.chx-info-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chx-info-tags span{font-size:10.5px;font-weight:700;color:var(--accent);background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:1px 8px}',
+    '.chx-rets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0 8px}',
+    '.chx-ret{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:5px 6px;text-align:center}',
+    '.chx-ret span{display:block;font-size:10px;font-weight:700;color:var(--text3)}.chx-ret b{font:700 12px "IBM Plex Mono",monospace}',
+    '.chx-info-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border2);font-size:11.5px}',
+    '.chx-info-row span{color:var(--text2)}.chx-info-row b{font:600 11.5px "IBM Plex Mono",monospace;color:var(--text);text-align:right}',
+    '.chx-toast{position:absolute;left:50%;bottom:44px;transform:translate(-50%,8px);background:var(--text);color:var(--card);font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}',
+    '.chx-toast.show{opacity:.92;transform:translate(-50%,0)}',
+    '.chx-modal-bg{position:fixed;inset:0;z-index:10070;background:rgba(10,5,33,.45);display:flex;align-items:center;justify-content:center;padding:16px}',
+    '.chx-modal{width:min(520px,100%);max-height:min(640px,90vh);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-card-lg);overflow:hidden;color:var(--text)}',
+    '.chx-modal-sm{width:min(380px,100%)}',
+    '.chx-modal-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);font-size:14px}',
+    '.chx-modal-head input{flex:1;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font:inherit;font-size:13px;outline:none}',
+    '.chx-modal-head input:focus{border-color:var(--accent)}',
+    '.chx-x{margin-left:auto;border:0;background:none;color:var(--text2);font-size:15px;cursor:pointer;padding:4px}',
+    '.chx-modal-body{overflow:auto;padding:6px 8px 10px}',
+    '.chx-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}',
+    '.chx-ind-grp{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);padding:10px 8px 4px}',
+    '.chx-ind-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:600 13px inherit;font-family:inherit;text-align:left;cursor:pointer}',
+    '.chx-ind-item:hover{background:var(--bg2);color:var(--accent)}.chx-ind-item small{color:var(--text3);font-size:11px;font-weight:600;white-space:nowrap}',
+    '.chx-set-sec{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);padding:10px 6px 4px}',
+    '.chx-set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px;font-size:13px}',
+    '.chx-set-row input[type=number],.chx-set-row select{width:110px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font:600 13px "IBM Plex Mono",monospace}',
+    '.chx-set-row input[type=color]{width:44px;height:28px;border:1px solid var(--border);border-radius:7px;background:none;padding:1px;cursor:pointer}',
+    // nav: tetap tampil normal untuk paket Tracker (tidak ikut gaya terkunci)
+    'body.scope-tracker .nav-tabs .nav-tab.chx-nav{opacity:1}body.scope-tracker .nav-tabs .nav-tab.chx-nav::before{content:none}',
+    'body.scope-tracker .bottom-nav-item#bn-chart{opacity:1}',
+    '@media (min-width:1025px){.chx-nav-ico{display:none}}',
+    // layar sedang & HP
+    '@media (max-width:1100px){.chx-side{width:220px}.chx-btn span{display:none}}',
+    '@media (max-width:820px){' +
+      '#page-chart{padding:6px 6px 84px}' +
+      '.chx-wrap{height:calc(100dvh - 190px);min-height:420px;border-radius:14px}' +
+      '.chx-side{position:absolute;right:0;top:45px;bottom:34px;z-index:15;width:min(280px,86%);box-shadow:-10px 0 30px rgba(0,0,0,.2)}' +
+      '.chx-left{width:36px}.chx-left .chx-ibtn{width:30px;height:30px}' +
+      '.chx-legend{max-width:calc(100% - 80px);font-size:10.5px}.chx-lg-name{display:none}' +
+      '.chx-grid[data-layout="4"] .chx-lg-ohlc{display:none}' +
+    '}',
+    // HP mendatar (landscape): ruang chart maksimal
+    '@media (max-height:500px) and (orientation:landscape){.chx-wrap{height:calc(100dvh - 20px);min-height:300px}#page-chart{padding:4px 4px 70px}}'
+  ].join('\n');
+
+  // ─────────────────────────── Buka halaman ───────────────────────────
+  function open() {
+    root = $('page-chart');
+    if (!root) return;
+    if (!LW()) {   // lightweight-charts belum termuat (defer) → tunggu sebentar
+      root.innerHTML = '<div class="chx-wrap" style="align-items:center;justify-content:center;color:var(--text2)">Memuat chart…</div>';
+      var n = 0;
+      (function wait() { if (LW()) { open(); return; } if (++n < 60) setTimeout(wait, 200); })();
+      return;
+    }
+    if (!built) {
+      root.innerHTML = skeleton();
+      built = true;
+      if (window.innerWidth <= 820) S.wlOpen = false;   // HP: watchlist jadi laci, tertutup dulu
+      bind();
+      syncToolbar();
+      // kode bersama dari menu lain (pilihan terakhir user) → chart utama
+      var es = window.ESCode && window.ESCode.get();
+      if (es && S.layout === '1') S.cells[S.active] = es;
+      buildCells();
+      syncToolbar();
+      setTool('cursor');
+      loadIndex().then(updateSide);
+      updateSide();
+      // dropdown cari posisinya mengikuti kotak input (fixed supaya tidak terpotong)
+      var sym = $('chxSym'), drop = $('chxSymDrop');
+      var place = function () { var r = sym.getBoundingClientRect(); drop.style.left = Math.max(6, r.left) + 'px'; drop.style.top = (r.bottom + 4) + 'px'; };
+      sym.addEventListener('focus', place); sym.addEventListener('input', place); window.addEventListener('scroll', place, { passive: true });
+    } else {
+      var c = activeCell(), es2 = window.ESCode && window.ESCode.get();
+      if (c && es2 && es2 !== c.code && S.layout === '1') c.setCode(es2);
+      setTimeout(function () { cells.forEach(function (x) { x._lh = -1; x.resize(); }); updateSide(); }, 30);
+    }
+  }
+
+  // ─────────────────────────── Injeksi menu ───────────────────────────
+  function inject(acc) {
+    if ($('page-chart')) return;
+    var st = document.createElement('style'); st.id = 'chxStyle'; st.textContent = CSS; document.head.appendChild(st);
+    var page = document.createElement('div');
+    page.className = 'page'; page.id = 'page-chart';
+    var anchor = $('page-smartmoney') || $('page-tracker') || document.querySelector('.page:last-of-type');
+    if (anchor) anchor.parentNode.insertBefore(page, anchor.nextSibling); else document.body.appendChild(page);
+
+    var badge = acc && acc.admin && acc.access === 'admin' ? ' <span class="chx-adm" title="Saat ini hanya admin yang melihat menu ini" style="font-size:9px;font-weight:800;color:var(--accent);border:1px solid var(--border);border-radius:5px;padding:0 4px;vertical-align:1px">ADMIN</span>' : '';
+    var tabs = document.querySelector('.nav-tabs');
+    if (tabs) {
+      var tab = document.createElement('div');
+      tab.className = 'nav-tab chx-nav';
+      tab.setAttribute('onclick', "showPage('chart');EsChart.open()");
+      tab.innerHTML = '<span class="chx-nav-ico" aria-hidden="true">📉</span> Chart' + badge;
+      tab.title = 'Chart';
+      var after = document.querySelector('.nav-tab.smm-nav') || $('tabTracker');
+      if (after && after.parentNode === tabs) tabs.insertBefore(tab, after.nextSibling); else tabs.appendChild(tab);
+    }
+    var bn = $('bottomNav');
+    if (bn) {
+      var b = document.createElement('button');
+      b.className = 'bottom-nav-item'; b.id = 'bn-chart'; b.type = 'button';
+      b.setAttribute('onclick', "showPageMobile('chart',this);EsChart.open()");
+      b.innerHTML = '<span class="bn-icon">📉</span>Chart';
+      var bsm = $('bn-smartmoney');
+      if (bsm && bsm.parentNode === bn) bn.insertBefore(b, bsm.nextSibling); else bn.appendChild(b);
+    }
+    var an = $('acctNav');
+    if (an) {
+      var grp = document.createElement('div');
+      grp.className = 'acct-nav-group'; grp.setAttribute('data-page', 'chart');
+      grp.innerHTML = '<button type="button" class="acct-nav-page"><span class="acct-nav-ico" aria-hidden="true">📉</span>Chart</button>';
+      grp.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var menu = $('acctMenu'), wrap = $('acctWrap');
+        if (menu) menu.classList.remove('open'); if (wrap) wrap.classList.remove('menu-open');
+        if (typeof window.showPage === 'function') window.showPage('chart');
+        open();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      an.appendChild(grp);
+    }
+    // buka ulang setelah reload bila sebelumnya di menu Chart, atau lewat tautan #chart
+    var reload = false;
+    try { var nav = performance.getEntriesByType('navigation')[0]; reload = nav && nav.type === 'reload'; } catch (_) {}
+    var again = false; try { again = sessionStorage.getItem('es_chart_open') === '1'; } catch (_) {}
+    if (location.hash === '#chart' || (reload && again)) {
+      setTimeout(function () { if (typeof window.showPage === 'function') { window.showPage('chart'); open(); } }, 400);
+    }
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem('es_chart_open', page.classList.contains('active') ? '1' : '0'); } catch (_) {}
+    });
+  }
+
+  window.EsChart = { open: open };
+
+  function boot() {
+    fetch('/api/chart/access', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (acc) { if (acc && acc.allowed) inject(acc); })
+      .catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

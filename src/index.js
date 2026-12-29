@@ -24,6 +24,7 @@ import { getWhatsapp, saveWhatsapp, normalizeWhatsapp } from './lib/contact.js';
 import { handleSmartMoneyApi } from './lib/smartmoney.js';
 import { handleAdsPublic, handleBannerPublic } from './lib/ads.js';
 import { handleTrack } from './lib/analytics.js';
+import { handleChartApi } from './lib/chart.js';
 
 // Path yang butuh langganan aktif saat gating menyala.
 // /tracker.json butuh scope IN ('tracker','full'), path lain butuh 'full'.
@@ -255,6 +256,25 @@ async function smartMoneyAccess(env, session) {
   };
 }
 
+// Akses menu Chart (flag chart_access, diatur di admin › Pengaturan Fitur):
+//   'admin'   → hanya admin (bawaan)
+//   'tracker' → admin + pelanggan aktif (paket Tracker & Full)
+//   'all'     → semua user yang login
+async function chartAccess(env, session) {
+  if (!session) return { allowed: false, admin: false, access: 'admin' };
+  let flags = { chart_access: 'admin' };
+  try { flags = await getFeatureFlags(env); } catch { /* default: admin saja */ }
+  const access = flags.chart_access || 'admin';
+  if (adminList(env).includes((session.email || '').toLowerCase())) return { allowed: true, admin: true, access };
+  if (access === 'all') return { allowed: true, admin: false, access };
+  if (access === 'tracker') {
+    let sub = null;
+    try { sub = await getActiveSubscription(env, session.uid); } catch { sub = null; }
+    return { allowed: !!sub, admin: false, access };
+  }
+  return { allowed: false, admin: false, access };
+}
+
 async function hasActiveSub(request, env) {
   const session = await getSession(request, env);
   if (!session) return false;
@@ -379,6 +399,25 @@ async function handleApi(request, env, url, ctx) {
       if (!rl.ok) return json({ error: 'Terlalu banyak request. Coba lagi sebentar.' }, 429, { 'Retry-After': String(rl.retryAfter || 30) });
     }
     return handleSmartMoneyApi(request, env, url);
+  }
+
+  // ── Chart (histori harian R2 chart/*.json) ──
+  //   /api/chart/access → { allowed, admin, access }  (dipakai chart.js untuk memasang menu)
+  //   /api/chart/index  → ringkasan chart/index.json
+  //   /api/chart?code=  → histori 1 saham
+  if (path === '/api/chart' || path.startsWith('/api/chart/')) {
+    if (method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+    const session = await getSession(request, env);
+    if (!session) return json({ error: 'Belum login' }, 401);
+    const acc = await chartAccess(env, session);
+    if (path === '/api/chart/access') return json(acc, 200, { 'Cache-Control': 'private, no-store' });
+    if (!acc.allowed) return json({ error: 'Menu Chart belum dibuka untuk akun ini.', locked: true }, 403);
+    if (!acc.admin) {
+      const limitPerMin = parseInt(env.RATE_LIMIT_PER_MIN || '120', 10) || 120;
+      const rl = await rateLimit(env, { identity: session.uid, limit: limitPerMin });
+      if (!rl.ok) return json({ error: 'Terlalu banyak request. Coba lagi sebentar.' }, 429, { 'Retry-After': String(rl.retryAfter || 30) });
+    }
+    return handleChartApi(request, env, url);
   }
 
   // ── Referral: kode ajakan + statistik (N orang · M hari) ──

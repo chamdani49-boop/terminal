@@ -707,6 +707,21 @@ table.ut{min-width:0;table-layout:auto}
           <label class="switch"><input type="checkbox" id="featSmmBroker"><span class="slider"></span></label>
         </div>
       </div>
+      <div class="feat-row">
+        <div class="feat-info">
+          <div class="feat-name">📈 Akses Menu Chart</div>
+          <div class="feat-desc">Chart harga gaya TradingView (histori harian sejak listing + indikator). <b>Admin</b> = hanya admin. <b>Tracker ke atas</b> = pelanggan aktif paket Tracker &amp; Full Akses. <b>Semua user</b> = semua akun yang login dan bisa membuka terminal. Akun tanpa akses tidak melihat menunya sama sekali.</div>
+          <div class="ad-aud" id="featChartAud" role="group" aria-label="Akses menu Chart" style="margin-top:9px">
+            <button type="button" class="ad-chip" data-chart-acc="admin" aria-pressed="false">Admin</button>
+            <button type="button" class="ad-chip" data-chart-acc="tracker" aria-pressed="false">Tracker ke atas</button>
+            <button type="button" class="ad-chip" data-chart-acc="all" aria-pressed="false">Semua user</button>
+          </div>
+          <div class="feat-desc" id="featChartData" style="margin-top:8px;color:var(--text3)">Data chart: memeriksa…</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="feat-state" id="featChartState">—</span>
+        </div>
+      </div>
       <div class="bill-actions" style="margin-top:4px">
         <span class="bill-msg" id="featMsg"></span>
       </div>
@@ -1684,6 +1699,26 @@ function featSetState(){
   if(mb&&mbs){ mbs.textContent=mb.checked?'TAMPIL':'DISEMBUNYIKAN'; mbs.style.color=mb.checked?'var(--green)':'var(--red)'; }
   var mm=document.getElementById('featSmmMenu'), mms=document.getElementById('featSmmMenuState');
   if(mm&&mms){ mms.textContent=mm.checked?'TAMPIL':'DISEMBUNYIKAN'; mms.style.color=mm.checked?'var(--green)':'var(--red)'; }
+  var ca=featChartAcc(), cs=document.getElementById('featChartState');
+  document.querySelectorAll('#featChartAud [data-chart-acc]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-chart-acc')===ca?'true':'false'); });
+  if(cs){ cs.textContent={admin:'ADMIN',tracker:'TRACKER+',all:'SEMUA USER'}[ca]; cs.style.color=ca==='admin'?'var(--text2)':'var(--green)'; }
+}
+// Akses menu Chart: 'admin' | 'tracker' | 'all' (disimpan di data-val grup tombol)
+function featChartAcc(v){
+  var g=document.getElementById('featChartAud'); if(!g) return 'admin';
+  if(v==='admin'||v==='tracker'||v==='all') g.setAttribute('data-val',v);
+  return g.getAttribute('data-val')||'admin';
+}
+// Ringkasan data chart di R2 (chart/index.json): berapa saham sudah punya histori Max dari laptop.
+async function loadChartDataInfo(){
+  var el=document.getElementById('featChartData'); if(!el) return;
+  try{
+    var r=await fetch('/api/chart/index',{headers:{'Accept':'application/json'}});
+    var d=await r.json();
+    if(!d||d.missing||!d.stats){ el.textContent='Data chart: belum ada di R2 (chart/index.json).'; return; }
+    var st=d.stats, upd=d.updated?new Date(d.updated).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'—';
+    el.innerHTML='Data chart: <b>'+st.total+'</b> kode · histori Max: <b>'+st.hist+'</b> kode'+(st.hist<st.total-st.empty?' (jalankan <code>scrape_yahoo_history.py</code> di repo wraping-target-price)':'')+' · tanpa data: '+st.empty+(st.mismatch?' · <span style="color:var(--red)">beda sambungan: '+st.mismatch+'</span>':'')+' · diperbarui '+upd;
+  }catch(e){ el.textContent='Data chart: gagal dibaca ('+(e.message||e)+').'; }
 }
 async function loadFeatures(){
   var card=document.getElementById('featCard');
@@ -1699,15 +1734,17 @@ async function loadFeatures(){
     document.getElementById('featSmmBroker').checked=f.smartmoney_broker!==false;
     document.getElementById('featSmmMenu').checked=f.smartmoney_menu!==false;
     var tm=document.getElementById('featTrialMins'); if(tm) tm.value=String(f.trial_minutes||30);
+    featChartAcc(f.chart_access||'admin');
     featSetState();
     card.style.display='block';
+    loadChartDataInfo();
   }catch(e){ card.style.display='none'; }
 }
 async function saveFeatures(){
   var msg=document.getElementById('featMsg');
   msg.className='bill-msg'; msg.textContent='Menyimpan…';
   featSetState();
-  var features={trial:document.getElementById('featTrial').checked,referral:document.getElementById('featReferral').checked,smartmoney_all:document.getElementById('featSmm').checked,smartmoney_free_7d:document.getElementById('featSmm7').checked,smartmoney_broker:document.getElementById('featSmmBroker').checked,smartmoney_menu:document.getElementById('featSmmMenu').checked,trial_minutes:parseInt((document.getElementById('featTrialMins')||{}).value,10)||30};
+  var features={trial:document.getElementById('featTrial').checked,referral:document.getElementById('featReferral').checked,smartmoney_all:document.getElementById('featSmm').checked,smartmoney_free_7d:document.getElementById('featSmm7').checked,smartmoney_broker:document.getElementById('featSmmBroker').checked,smartmoney_menu:document.getElementById('featSmmMenu').checked,chart_access:featChartAcc(),trial_minutes:parseInt((document.getElementById('featTrialMins')||{}).value,10)||30};
   try{
     var r=await fetch('/api/admin/features',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({features:features})});
     var d=await r.json().catch(function(){return {};});
@@ -1720,6 +1757,7 @@ async function saveFeatures(){
       document.getElementById('featSmmBroker').checked=d.features.smartmoney_broker!==false;
       document.getElementById('featSmmMenu').checked=d.features.smartmoney_menu!==false;
       var tm2=document.getElementById('featTrialMins'); if(tm2&&d.features.trial_minutes) tm2.value=String(d.features.trial_minutes);
+      featChartAcc(d.features.chart_access||'admin');
       featSetState();
     }
     msg.className='bill-msg ok'; msg.textContent='✓ Tersimpan & langsung berlaku.';
@@ -1732,6 +1770,11 @@ document.getElementById('featSmm').addEventListener('change',saveFeatures);
 document.getElementById('featSmm7').addEventListener('change',saveFeatures);
 document.getElementById('featSmmBroker').addEventListener('change',saveFeatures);
 document.getElementById('featSmmMenu').addEventListener('change',saveFeatures);
+document.getElementById('featChartAud').addEventListener('click',function(e){
+  var b=e.target.closest('[data-chart-acc]'); if(!b) return;
+  var v=b.getAttribute('data-chart-acc'); if(v===featChartAcc()) return;
+  featChartAcc(v); saveFeatures();
+});
 (function(){ var tm=document.getElementById('featTrialMins'); if(tm) tm.addEventListener('change',saveFeatures); })();
 document.getElementById('featHead').addEventListener('click',function(e){
   if(e.target.closest('.switch')) return;   // klik toggle jangan ikut collapse
