@@ -1889,6 +1889,7 @@
         '<a class="chx-attr" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" title="Library chart: Lightweight Charts™ oleh TradingView">Lightweight Charts™</a>' +
         '<div class="chx-seg" id="chxScale"><button type="button" data-sc="pct" title="Skala persen">%</button><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
       '</div>' +
+      '<button type="button" class="chx-exit" id="chxExit" aria-label="Keluar layar penuh" title="Keluar layar penuh (Esc)">✕</button>' +
       '<div class="chx-toast" id="chxToast"></div>' +
       '</div>' +
       '<div class="chx-refs" id="chxRefs"></div>';
@@ -2028,6 +2029,7 @@
     $('chxFit').addEventListener('click', function () { cells.forEach(function (c) { c.main.priceScale('right').applyOptions({ autoScale: true }); c.applyRange(S.range); }); });
     $('chxSide').addEventListener('click', function () { S.wlOpen = !S.wlOpen; save(); syncToolbar(); setTimeout(function () { cells.forEach(function (c) { c.resize(); }); }, 30); });
     $('chxFull').addEventListener('click', toggleFull);
+    $('chxExit').addEventListener('click', function () { if ($('chxWrap').classList.contains('full')) toggleFull(); });
     $('chxShot').addEventListener('click', screenshot);
     $('chxWlForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2047,7 +2049,7 @@
     });
     document.addEventListener('fullscreenchange', function () {
       var w = $('chxWrap'); if (!w) return;
-      if (!document.fullscreenElement && w.classList.contains('full')) { w.classList.remove('full'); document.body.classList.remove('chx-full-on'); }
+      if (!document.fullscreenElement && w.classList.contains('full')) { w.classList.remove('full'); document.body.classList.remove('chx-full-on'); placeRefs(); }
       setTimeout(relayout, 60);
     });
     window.addEventListener('resize', debounce(relayout, 120));
@@ -2076,11 +2078,19 @@
     syncToolbar(); fit();
     setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
   }
+  // Tabel Konsensus/Stockpick: di layar penuh dipindah ke dalam kotak chart (di bawah chart), keluar → kembali ke bawah kotak.
+  function placeRefs() {
+    var w = $('chxWrap'), r = $('chxRefs');
+    if (!w || !r) return;
+    if (w.classList.contains('full')) { if (r.parentNode !== w) w.insertBefore(r, $('chxExit')); }
+    else if (r.parentNode === w) w.parentNode.insertBefore(r, w.nextSibling);
+  }
   function toggleFull() {
     var w = $('chxWrap');
     var on = !w.classList.contains('full');
     w.classList.toggle('full', on);
     document.body.classList.toggle('chx-full-on', on);
+    placeRefs();
     try {
       if (on && w.requestFullscreen) w.requestFullscreen().catch(function () {});
       else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
@@ -2110,6 +2120,13 @@
     '#page-chart{padding:12px 16px 0}',
     '.chx-wrap{position:relative;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg,20px);box-shadow:var(--shadow-card);overflow:hidden}',
     '.chx-wrap.full{position:fixed;inset:0;height:100vh;height:100dvh;border-radius:0;z-index:10040;border:0}',
+    '.chx-exit{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:30;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:16px;font-weight:700;line-height:1;cursor:pointer;box-shadow:var(--shadow-card-lg)}',
+    '.chx-exit:hover{color:var(--accent);border-color:var(--accent)}',
+    '.chx-wrap.full .chx-exit{display:inline-flex;align-items:center;justify-content:center}',
+    '.chx-wrap.full .chx-quote{padding-right:52px}',
+    '.chx-wrap.full .chx-refs{flex-shrink:0;max-height:34%;overflow:auto;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg2);overscroll-behavior:contain}',
+    '.chx-wrap.full .chx-rt{box-shadow:none}',
+    '.chx-wrap.full .chx-tw{max-height:none}',
     'body.chx-full-on{overflow:hidden}',
     '.chx-quote{flex-shrink:0;padding:10px 12px 8px;border-bottom:1px solid var(--border);background:var(--card)}',
     '.chx-quote:empty{display:none}',

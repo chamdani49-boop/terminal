@@ -62,3 +62,7 @@ tampilan grafik asli belum dicek di browser sungguhan.
   `rebuildInds` menggambarnya, label digabung dengan marker Analisis (`this.indMk`).
 - Pencarian memakai `kw` (kata kunci, mis. "smc", "struktur", "order block").
 - Pop-up Indikator di HP: tinggi tetap (`.chx-modal-ind`) dan latarnya mengikuti `visualViewport` (`sheetFit`), jadi tidak naik-turun dan tidak tertutup keyboard.
+
+## Revisi 6: layar penuh
+- Tombol ✕ (`#chxExit`) di kanan atas, hanya tampil saat `.chx-wrap.full`; Esc tetap berfungsi.
+- `placeRefs()`: saat layar penuh, `#chxRefs` dipindah ke dalam `.chx-wrap` (panel bawah, maks 34% tinggi, bisa digulir); keluar → kembali ke bawah kotak.
