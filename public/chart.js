@@ -2053,6 +2053,7 @@
       setTimeout(relayout, 60);
     });
     window.addEventListener('resize', debounce(relayout, 120));
+    window.addEventListener('resize', debounce(fitFull, 140));
     window.addEventListener('orientationchange', function () { setTimeout(relayout, 250); });
     document.addEventListener('es:page', function (e) { if (e.detail === 'chart') setTimeout(relayout, 30); });
     // tema terang/gelap berubah → warna chart ikut
@@ -2084,6 +2085,17 @@
     if (!w || !r) return;
     if (w.classList.contains('full')) { if (r.parentNode !== w) w.insertBefore(r, $('chxExit')); }
     else if (r.parentNode === w) w.parentNode.insertBefore(r, w.nextSibling);
+    fitFull();
+  }
+  // Layar penuh: chart setinggi layar (dikurangi kartu harga, toolbar, bar rentang); tabel di bawahnya, digulir.
+  function fitFull() {
+    var w = $('chxWrap'), mid = w && w.querySelector('.chx-mid');
+    if (!mid) return;
+    if (!w.classList.contains('full')) { mid.style.height = ''; return; }
+    var used = 0;
+    ['.chx-quote', '.chx-top', '.chx-bot'].forEach(function (q) { var e = w.querySelector(q); if (e) used += e.offsetHeight; });
+    mid.style.height = Math.max(260, Math.round(w.clientHeight * 0.6), w.clientHeight - used) + 'px';
+    setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
   }
   function toggleFull() {
     var w = $('chxWrap');
@@ -2124,7 +2136,11 @@
     '.chx-exit:hover{color:var(--accent);border-color:var(--accent)}',
     '.chx-wrap.full .chx-exit{display:inline-flex;align-items:center;justify-content:center}',
     '.chx-wrap.full .chx-quote{padding-right:52px}',
-    '.chx-wrap.full .chx-refs{flex-shrink:0;max-height:34%;overflow:auto;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg2);overscroll-behavior:contain}',
+    '.chx-wrap.full{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+    '.chx-wrap.full>*{flex-shrink:0}',
+    '.chx-wrap.full .chx-mid{flex:0 0 auto}',
+    '.chx-wrap.full .chx-exit{position:fixed}',
+    '.chx-wrap.full .chx-refs{flex-shrink:0;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg2);overscroll-behavior:contain}',
     '.chx-wrap.full .chx-rt{box-shadow:none}',
     '.chx-wrap.full .chx-tw{max-height:none}',
     'body.chx-full-on{overflow:hidden}',

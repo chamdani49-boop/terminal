@@ -66,3 +66,4 @@ tampilan grafik asli belum dicek di browser sungguhan.
 ## Revisi 6: layar penuh
 - Tombol ✕ (`#chxExit`) di kanan atas, hanya tampil saat `.chx-wrap.full`; Esc tetap berfungsi.
 - `placeRefs()`: saat layar penuh, `#chxRefs` dipindah ke dalam `.chx-wrap` (panel bawah, maks 34% tinggi, bisa digulir); keluar → kembali ke bawah kotak.
+- Layar penuh sekarang bisa digulir (`.chx-wrap.full{overflow-y:auto}`): `fitFull()` memberi chart tinggi = sisa layar, minimal 60% layar; tabel penuh di bawahnya (tanpa batas tinggi). Tombol ✕ `position:fixed`.
