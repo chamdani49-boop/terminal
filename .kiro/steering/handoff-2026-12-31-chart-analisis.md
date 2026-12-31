@@ -47,3 +47,10 @@ tampilan grafik asli belum dicek di browser sungguhan.
 - Penanda 🎯 di chart hanya harga target; 📈 kecil untuk 8 stockpick terbaru lain.
 - Legenda tidak menimpa candle: `fitLegend()` atur `scaleMargins.top` panel harga sesuai tinggi legenda; panel indikator diberi margin atas 1 baris.
 - Pencarian indikator diperbaiki (`[hidden]` kalah oleh `display:flex`), judul grup ikut tersembunyi, kata kunci tambahan (singkatan, "luxalgo").
+
+## Revisi 4: satu penanda saja + panah proyeksi murni teknikal
+- Konsensus: hanya 1 target digambar (garis + 🎯 di tanggal rilis), yaitu baris terpilih di tabel (`S.consSel[KODE]`, kunci `consKey` = sekuritas|tanggal;
+  bawaan laporan terbaru). Garis rata-rata/tertinggi/terendah dihapus dari chart (angkanya tetap di kartu tabel).
+- Stockpick: penanda 📈 stockpick lain dihapus; hanya yang terpilih di tabel.
+- Panah proyeksi (Analisis) tidak lagi memakai konsensus: naik ke resistance terdekat (puncak H / tertinggi 60 bar) dan turun ke support terdekat
+  (lembah L / terendah 60 bar) yang berjarak ≥ max(1×ATR14, 1%); bila tidak ada → ±2×ATR14 (label "2×ATR").
