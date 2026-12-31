@@ -202,6 +202,66 @@
     return { n: n, zz: zz, res: res, sup: sup, rsi: r[n - 1], macdUp: m.m[n - 1] != null && m.m[n - 1] > m.sg[n - 1],
       cross: cross, crossT: cross ? B.t[cross.i] : null, trend: trend, last: last };
   }
+  // Struktur pasar ala Smart Money Concepts: penutupan menembus swing terakhir.
+  // Searah tren = BOS (break of structure), berlawanan arah = CHoCH (change of character).
+  function smcCalc(B, k) {
+    var n = B.c.length, piv = [], i, j, ev = [], hi = null, lo = null, tr = 0;
+    for (i = k; i < n - k; i++) {
+      var h = true, l = true;
+      for (j = i - k; j <= i + k; j++) { if (B.h[j] > B.h[i]) h = false; if (B.l[j] < B.l[i]) l = false; }
+      if (h) piv.push({ i: i, v: B.h[i], h: true });
+      if (l) piv.push({ i: i, v: B.l[i], h: false });
+    }
+    var pi = 0;
+    for (j = 0; j < n; j++) {
+      while (pi < piv.length && piv[pi].i + k <= j) { var q = piv[pi++]; if (q.h) hi = { i: q.i, v: q.v }; else lo = { i: q.i, v: q.v }; }
+      if (hi && !hi.x && B.c[j] > hi.v) { ev.push({ from: hi.i, i: j, v: hi.v, up: true, kind: tr < 0 ? 'CHoCH' : 'BOS' }); tr = 1; hi.x = 1; }
+      if (lo && !lo.x && B.c[j] < lo.v) { ev.push({ from: lo.i, i: j, v: lo.v, up: false, kind: tr > 0 ? 'CHoCH' : 'BOS' }); tr = -1; lo.x = 1; }
+    }
+    return { ev: ev, trend: tr };
+  }
+  // Fair Value Gap: celah 3 candle (low candle ke-3 > high candle ke-1 → bullish, sebaliknya bearish) yang belum tertutup.
+  function fvgCalc(B, maxEach) {
+    var n = B.c.length, out = [], nb = 0, ns = 0;
+    for (var i = n - 1; i >= Math.max(2, n - 300) && (nb < maxEach || ns < maxEach); i--) {
+      var bull = B.l[i] > B.h[i - 2], bear = B.h[i] < B.l[i - 2];
+      if (!bull && !bear) continue;
+      var top = bull ? B.l[i] : B.l[i - 2], bot = bull ? B.h[i - 2] : B.h[i];
+      if ((top - bot) / B.c[i] < 0.004) continue;
+      var filled = false;
+      for (var j = i + 1; j < n; j++) if (bull ? B.l[j] <= bot : B.h[j] >= top) { filled = true; break; }
+      if (filled) continue;
+      if (bull && nb < maxEach) { out.push({ i: i - 1, top: top, bot: bot, up: true }); nb++; }
+      else if (bear && ns < maxEach) { out.push({ i: i - 1, top: top, bot: bot, up: false }); ns++; }
+    }
+    return out;
+  }
+  // Stockpick (tracker.json): hanya terbuka bagi paket Tracker / Full / admin (server menolak yang lain).
+  var _trk = null;
+  function loadTracker() {
+    if (!_trk) _trk = fetch('/tracker.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return _trk;
+  }
+  function picksOf(t, code) {
+    if (!t) return [];
+    return (t.openList || []).concat(t.pendingList || []).filter(function (r) { return r && r.ticker === code && +r.entry > 0; })
+      .sort(function (a, b) { return String(b.openDate).localeCompare(String(a.openDate)); });
+  }
+  function consOf(code) {
+    if (document.body.classList.contains('scope-tracker')) return null;
+    try {
+      var c = typeof DATA !== 'undefined' && DATA && DATA.consensus_summary && DATA.consensus_summary[code];
+      if (!c || !(+c.target > 0)) return null;
+      var rows = ((DATA.consensus_slim && DATA.consensus_slim[code]) || []).filter(function (r) { return +r.target_price > 0 && r.date; });
+      return { avg: +c.target, hi: +c.high || null, lo: +c.low || null, total: +c.total || rows.length, buy: +c.buy || 0, rows: rows };
+    } catch (_) { return null; }
+  }
+  function isoT(d) { var t = Date.parse(String(d).slice(0, 10) + 'T00:00:00Z'); return isFinite(t) ? t / 1000 : null; }
+  var ANA_LAYERS = [
+    ['hl', 'Titik H/L & zigzag'], ['sr', 'Support & resistance 60 bar'], ['smc', 'Struktur BOS / CHoCH'], ['fvg', 'Fair Value Gap'],
+    ['proj', 'Panah proyeksi'], ['cons', 'Target konsensus analis'], ['pick', 'Stockpick (Tracker)'], ['osc', 'Zona RSI & cross MACD']
+  ];
+  function anaOn(k) { return !S.anaL || S.anaL[k] !== false; }
   function rsiTxt(v) { return v == null ? '—' : v >= 70 ? 'Overbought' : v <= 30 ? 'Oversold' : 'Netral'; }
   function trendTxt(t) { return t > 0 ? 'Condong naik' : t < 0 ? 'Condong turun' : 'Sideways'; }
   // Waktu bar ke depan (ruang panah proyeksi): hari bursa / minggu / bulan berikutnya.
@@ -429,12 +489,81 @@
         }
         return { v: out };
       } },
+    nwe: { name: 'Nadaraya-Watson Envelope', short: 'NWE', overlay: true, grp: 'Lanjutan',
+      params: [{ k: 'h', label: 'Bandwidth', def: 8, min: 1, max: 50, step: 0.5 }, { k: 'mult', label: 'Pengali', def: 3, min: 0.5, max: 10, step: 0.1 }, { k: 'L', label: 'Jangkauan bar', def: 200, min: 20, max: 500 }],
+      out: [{ k: 'u', label: 'Atas', color: '#ef4444' }, { k: 'm', label: 'Tengah', color: '#94a3b8' }, { k: 'd', label: 'Bawah', color: '#22c55e' }],
+      // Regresi kernel Gauss versi "tanpa repaint": tiap titik hanya memakai bar sebelumnya.
+      calc: function (B, p) {
+        var c = B.c, n = c.length, L = Math.round(p.L), w = [], m = new Array(n).fill(null), i, j;
+        for (j = 0; j < L; j++) w.push(Math.exp(-(j * j) / (2 * p.h * p.h)));
+        for (i = 0; i < n; i++) {
+          var sw = 0, sv = 0;
+          for (j = 0; j < L && j <= i; j++) { sw += w[j]; sv += w[j] * c[i - j]; }
+          m[i] = sv / sw;
+        }
+        // Rata-rata deviasi absolut, jendela berjalan hingga L bar (mulai tampil setelah 20 bar).
+        var dev = c.map(function (x, k) { return Math.abs(x - m[k]); }), mae = new Array(n).fill(null), acc = 0;
+        for (i = 0; i < n; i++) { acc += dev[i]; if (i >= L) acc -= dev[i - L]; if (i >= 19) mae[i] = acc / Math.min(i + 1, L); }
+        return { m: m, u: m.map(function (x, k) { return mae[k] == null ? null : x + p.mult * mae[k]; }), d: m.map(function (x, k) { return mae[k] == null ? null : x - p.mult * mae[k]; }) };
+      } },
+    hma: { name: 'Hull Moving Average (HMA)', short: 'HMA', overlay: true, grp: 'Tren',
+      params: [{ k: 'n', label: 'Periode', def: 55, min: 2, max: 500 }],
+      out: [{ k: 'v', label: 'HMA', color: '#06b6d4' }],
+      calc: function (B, p) {
+        var h = Math.max(1, Math.round(p.n / 2)), a = wma(B.c, h), b = wma(B.c, p.n);
+        return { v: wma(zip(a, b, function (x, y) { return 2 * x - y; }), Math.max(1, Math.round(Math.sqrt(p.n)))) };
+      } },
+    pivot: { name: 'Pivot Points (bulanan)', short: 'Pivot', overlay: true, grp: 'Lanjutan',
+      params: [],
+      out: [{ k: 'r2', label: 'R2', color: '#ef4444' }, { k: 'r1', label: 'R1', color: '#f87171' }, { k: 'p', label: 'P', color: '#a3a3a3' }, { k: 's1', label: 'S1', color: '#4ade80' }, { k: 's2', label: 'S2', color: '#22c55e' }],
+      // Pivot klasik dari high/low/close bulan sebelumnya, berlaku sepanjang bulan berjalan.
+      calc: function (B) {
+        var n = B.c.length, o = { p: [], r1: [], r2: [], s1: [], s2: [] }, cur = null, prev = null, key = null;
+        for (var i = 0; i < n; i++) {
+          var d = new Date(B.t[i] * 1000), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+          if (k !== key) { prev = cur; cur = { h: B.h[i], l: B.l[i], c: B.c[i] }; key = k; } else { cur.h = Math.max(cur.h, B.h[i]); cur.l = Math.min(cur.l, B.l[i]); cur.c = B.c[i]; }
+          if (!prev) { ['p', 'r1', 'r2', 's1', 's2'].forEach(function (x) { o[x].push(null); }); continue; }
+          var P = (prev.h + prev.l + prev.c) / 3;
+          o.p.push(P); o.r1.push(2 * P - prev.l); o.s1.push(2 * P - prev.h); o.r2.push(P + prev.h - prev.l); o.s2.push(P - prev.h + prev.l);
+        }
+        return o;
+      } },
+    sqz: { name: 'Squeeze Momentum', short: 'Squeeze', overlay: false, grp: 'Lanjutan',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 200 }, { k: 'bb', label: 'Pengali BB', def: 2, min: 0.5, max: 5, step: 0.1 }, { k: 'kc', label: 'Pengali KC', def: 1.5, min: 0.5, max: 5, step: 0.1 }],
+      out: [{ k: 'v', label: 'Momentum', color: '#22c55e', hist: true }, { k: 'q', label: 'Squeeze', color: '#f59e0b' }],
+      levels: [0],
+      // Squeeze = Bollinger Band berada di dalam Keltner Channel (volatilitas menyempit, biasanya sebelum harga bergerak kencang).
+      calc: function (B, p) {
+        var n = p.n, m = sma(B.c, n), sd = stdev(B.c, n), tr = sma(trueRange(B), n), hh = highest(B.h, n), ll = lowest(B.l, n);
+        var x = B.c.map(function (c, i) { return hh[i] == null || m[i] == null ? null : c - ((hh[i] + ll[i]) / 2 + m[i]) / 2; });
+        var v = new Array(x.length).fill(null);
+        for (var i = n - 1; i < x.length; i++) {   // regresi linier n bar, nilai di bar terakhir
+          var sx = 0, sy = 0, sxy = 0, sxx = 0, ok = true;
+          for (var j = 0; j < n; j++) { var y = x[i - n + 1 + j]; if (y == null) { ok = false; break; } sx += j; sy += y; sxy += j * y; sxx += j * j; }
+          if (!ok) continue;
+          var sl = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+          v[i] = (sy - sl * sx) / n + sl * (n - 1);
+        }
+        var q = B.c.map(function (c, i) { return sd[i] == null || tr[i] == null ? null : (m[i] + p.bb * sd[i] < m[i] + p.kc * tr[i] && m[i] - p.bb * sd[i] > m[i] - p.kc * tr[i]) ? 0 : null; });
+        return { v: v, q: q };
+      } },
+    wt: { name: 'WaveTrend', short: 'WT', overlay: false, grp: 'Lanjutan',
+      params: [{ k: 'c', label: 'Channel', def: 10, min: 1, max: 100 }, { k: 'a', label: 'Rata-rata', def: 21, min: 1, max: 100 }],
+      out: [{ k: 'w1', label: 'WT1', color: '#22c55e' }, { k: 'w2', label: 'WT2', color: '#ef4444' }],
+      levels: [60, 0, -60],
+      calc: function (B, p) {
+        var ap = B.h.map(function (h, i) { return (h + B.l[i] + B.c[i]) / 3; }), esa = ema(ap, p.c);
+        var d = ema(zip(ap, esa, function (a, b) { return Math.abs(a - b); }), p.c);
+        var ci = ap.map(function (a, i) { return esa[i] == null || !d[i] ? null : (a - esa[i]) / (0.015 * d[i]); });
+        var w1 = ema(ci, p.a);
+        return { w1: w1, w2: sma(w1, 4) };
+      } },
     vol: { name: 'Volume (panel sendiri)', short: 'Vol', overlay: false, grp: 'Volume', vol: true,
       params: [{ k: 'ma', label: 'MA (0 = mati)', def: 20, min: 0, max: 300 }],
       out: [{ k: 'v', label: 'Volume', color: '#22c55e', hist: true, volColor: true }, { k: 's', label: 'MA', color: '#f59e0b' }],
       calc: function (B, p) { return { v: B.v.slice(), s: p.ma > 0 ? sma(B.v, p.ma) : B.v.map(function () { return null; }) }; } }
   };
-  var IND_ORDER = ['sma', 'ema', 'wma', 'vwma', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'adx', 'atr', 'obv', 'mfi', 'vol'];
+  var IND_ORDER = ['sma', 'ema', 'wma', 'vwma', 'hma', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'nwe', 'pivot', 'sqz', 'wt', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'adx', 'atr', 'obv', 'mfi', 'vol'];
 
   function newInst(type, extra) {
     var d = INDS[type], p = {};
@@ -814,54 +943,90 @@
     var self = this;
     (this.anaSeries || []).forEach(function (s) { try { self.main.removeSeries(s); } catch (_) {} });
     (this.anaLines || []).forEach(function (x) { try { x.s.removePriceLine(x.l); } catch (_) {} });
-    this.anaSeries = []; this.anaLines = []; this.anaEnd = null;
+    this.anaSeries = []; this.anaLines = []; this.anaEnd = null; this._anaVer = (this._anaVer || 0) + 1;
     try { if (this.series) this.series.setMarkers([]); } catch (_) {}
     this.panes.forEach(function (p) { p.series.forEach(function (s) { try { s.setMarkers([]); } catch (_) {} }); });
   };
-  // Tombol "Analisis": pivot H/L + zigzag, support/resistance, panah proyeksi, zona RSI, cross MACD.
+  // Tombol "Analisis": lapisan bisa dipilih di ⚙ (S.anaL). Semua penanda dihitung dari bar timeframe aktif.
   Cell.prototype.drawAna = function () {
     var self = this, L = LW(), T = theme(), B = this.B;
     this.clearAna();
+    this.anaInfo = null;
     if (!S.ana || !B || !B.t.length || !this.series) return;
     var A = anaCalc(B);
     if (!A) return;
-    var acc = T.accent.charAt(0) === '#' ? T.accent : '#6d28d9';
-    function pline(s, price, col, title) {
-      self.anaLines.push({ s: s, l: s.createPriceLine({ price: price, color: col, lineWidth: 1, lineStyle: L.LineStyle.Dashed, axisLabelVisible: true, title: title }) });
+    var acc = T.accent.charAt(0) === '#' ? T.accent : '#6d28d9', n = A.n, t0 = B.t[n - 1], mk = [], info = {};
+    var fut = futureTimes(t0, S.tf, 16);
+    function pline(s, price, col, title, style) {
+      self.anaLines.push({ s: s, l: s.createPriceLine({ price: price, color: col, lineWidth: 1, lineStyle: style == null ? L.LineStyle.Dashed : style, axisLabelVisible: true, title: title }) });
     }
-    // Pivot H/L + zigzag
-    if (A.zz.length > 1) {
-      var zs = this.main.addLineSeries({ color: hexA(acc, 0.55), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } });
-      zs.setData(A.zz.map(function (q) { return { time: B.t[q.i], value: q.v }; }));
-      this.anaSeries.push(zs);
+    function seg(pts, col, o) {   // garis pendek (tidak selebar chart), mis. level BOS / FVG / stockpick
+      o = o || {};
+      var s = self.main.addLineSeries({ color: col, lineWidth: o.w || 1, lineStyle: o.style == null ? L.LineStyle.Solid : o.style, priceLineVisible: false,
+        lastValueVisible: !!o.title, title: o.title || '', crosshairMarkerVisible: false, autoscaleInfoProvider: o.scale ? undefined : function () { return null; } });
+      s.setData(pts);
+      self.anaSeries.push(s);
+      return s;
     }
-    try {
-      this.series.setMarkers(A.zz.map(function (q) {
-        return { time: B.t[q.i], position: q.h ? 'aboveBar' : 'belowBar', color: q.h ? '#f59e0b' : acc, shape: 'circle', size: 0.4, text: q.h ? 'H' : 'L' };
-      }));
-    } catch (_) {}
-    // Support / resistance 60 bar
-    pline(this.series, A.res, T.down, 'Resistance');
-    pline(this.series, A.sup, T.up, 'Support');
-    // Panah proyeksi: naik ke target analis (bila ada) atau resistance, turun ke support
-    var fut = futureTimes(B.t[A.n - 1], S.tf, 16), t0 = B.t[A.n - 1];
-    var tgt = consTarget(this.code);
-    var upV = tgt && tgt > A.last ? tgt : A.res > A.last * 1.005 ? A.res : null;
+    function idxOf(t) { var i = self.indexAt(t); return i < 0 ? -1 : i; }
+    // H/L + zigzag
+    if (anaOn('hl') && A.zz.length > 1) {
+      seg(A.zz.map(function (q) { return { time: B.t[q.i], value: q.v }; }), hexA(acc, 0.55));
+      A.zz.forEach(function (q) { mk.push({ time: B.t[q.i], position: q.h ? 'aboveBar' : 'belowBar', color: q.h ? '#f59e0b' : acc, shape: 'circle', size: 0.4, text: q.h ? 'H' : 'L' }); });
+    }
+    if (anaOn('sr')) { pline(this.series, A.res, T.down, 'Resistance'); pline(this.series, A.sup, T.up, 'Support'); }
+    // BOS / CHoCH
+    if (anaOn('smc')) {
+      var sm = smcCalc(B, 5);
+      sm.ev.slice(-5).forEach(function (e) {
+        var col = e.up ? T.up : T.down;
+        seg([{ time: B.t[e.from], value: e.v }, { time: B.t[e.i], value: e.v }], col, { style: L.LineStyle.Dotted });
+        mk.push({ time: B.t[e.i], position: e.up ? 'aboveBar' : 'belowBar', color: col, shape: 'square', size: 0.3, text: e.kind + (e.up ? ' ↑' : ' ↓') });
+      });
+      info.smc = sm.ev.length ? sm.ev[sm.ev.length - 1] : null;
+      if (info.smc) info.smcT = B.t[info.smc.i];
+    }
+    // Fair Value Gap (belum tertutup), digambar sebagai pita sampai bar terakhir
+    if (anaOn('fvg')) {
+      var fv = fvgCalc(B, 2);
+      fv.forEach(function (g) {
+        var col = hexA(g.up ? T.up : T.down, 0.6), pts = function (v) { return B.t.slice(g.i).map(function (t) { return { time: t, value: v }; }); };
+        seg(pts(g.top), col); seg(pts(g.bot), col);
+        mk.push({ time: B.t[g.i], position: g.up ? 'belowBar' : 'aboveBar', color: g.up ? T.up : T.down, shape: g.up ? 'arrowUp' : 'arrowDown', size: 0.6, text: g.up ? 'Bull FVG' : 'Bear FVG' });
+      });
+      info.fvg = fv.length;
+    }
+    // Target konsensus analis: rata-rata, tertinggi, terendah + penanda tanggal laporan terbaru
+    var C = anaOn('cons') ? consOf(this.code) : null;
+    if (C) {
+      pline(this.series, C.avg, '#14b8a6', 'Konsensus ' + C.total, L.LineStyle.Solid);
+      if (C.hi && C.hi !== C.avg) pline(this.series, C.hi, hexA('#14b8a6', 0.6), 'Target tertinggi', L.LineStyle.Dotted);
+      if (C.lo && C.lo !== C.avg) pline(this.series, C.lo, hexA('#14b8a6', 0.6), 'Target terendah', L.LineStyle.Dotted);
+      C.rows.slice(0, 4).forEach(function (r) {
+        var t = isoT(r.date); if (t == null || t < B.t[0]) return;
+        var i = idxOf(t); if (i < 0) return;
+        mk.push({ time: B.t[i], position: 'aboveBar', color: '#14b8a6', shape: 'circle', size: 0.5, text: '🎯 ' + fmtPrice(+r.target_price) });
+      });
+      info.cons = C;
+    }
+    // Panah proyeksi: naik ke target konsensus (bila ada) atau resistance, turun ke support
+    var upV = C && C.avg > A.last ? C.avg : A.res > A.last * 1.005 ? A.res : null;
     var dnV = A.sup < A.last * 0.995 ? A.sup : null;
-    function arrow(v, up, title) {
+    function arrow(v, up, why) {
       var col = up ? T.up : T.down;
       var a = self.main.addLineSeries({ color: col, lineWidth: 2, lineStyle: L.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      a.setData([{ time: t0, value: A.last }, { time: fut[4], value: A.last + (v - A.last) * 0.3 }, { time: fut[11], value: v }]
-        .concat(fut.slice(12).map(function (t) { return { time: t }; })));
-      a.setMarkers([{ time: fut[11], position: up ? 'aboveBar' : 'belowBar', color: col, shape: up ? 'arrowUp' : 'arrowDown', text: (up ? '↑ ' : '↓ ') + fmtPrice(v) + ' (' + (v >= A.last ? '+' : '') + nf((v / A.last - 1) * 100, 1) + '%)' }]);
-      if (title) pline(a, v, col, title);
+      a.setData([{ time: t0, value: A.last }, { time: fut[4], value: A.last + (v - A.last) * 0.3 }, { time: fut[11], value: v }].concat(fut.slice(12).map(function (t) { return { time: t }; })));
+      a.setMarkers([{ time: fut[11], position: up ? 'aboveBar' : 'belowBar', color: col, shape: up ? 'arrowUp' : 'arrowDown', text: (up ? '↑ ' : '↓ ') + fmtPrice(v) + ' (' + (v >= A.last ? '+' : '') + nf((v / A.last - 1) * 100, 1) + '%) ' + why }]);
       self.anaSeries.push(a);
     }
-    if (upV != null) arrow(upV, true, tgt && upV === tgt ? 'Target analis' : '');
-    if (dnV != null) arrow(dnV, false, '');
-    if (upV != null || dnV != null) this.anaEnd = fut[15];
+    if (anaOn('proj')) {
+      if (upV != null) arrow(upV, true, C && upV === C.avg ? 'konsensus' : 'resistance');
+      if (dnV != null) arrow(dnV, false, 'support');
+      info.up = upV; info.dn = dnV; info.upWhy = C && upV === C.avg ? 'konsensus' : 'resistance';
+    }
+    if (anaOn('proj') && (upV != null || dnV != null)) this.anaEnd = fut[15];
     // Panel indikator: zona RSI & cross MACD
-    this.panes.forEach(function (p) {
+    if (anaOn('osc')) this.panes.forEach(function (p) {
       if (p.inst.hide || !p.series.length) return;
       if (p.inst.type === 'rsi') { pline(p.series[0], 70, T.down, 'OVERBOUGHT'); pline(p.series[0], 30, T.up, 'OVERSOLD'); }
       if (p.inst.type === 'macd' && p.series[1]) {
@@ -878,6 +1043,36 @@
         } catch (_) {}
       }
     });
+    function setMk() {
+      mk.sort(function (a, b) { return a.time - b.time; });
+      try { self.series.setMarkers(mk); } catch (_) {}
+    }
+    setMk();
+    this.anaInfo = info;
+    // Stockpick: segmen entry / TP / SL dari tanggal rilis ke depan (data tracker.json dimuat sekali)
+    if (anaOn('pick')) {
+      var code = this.code, ver = this._anaVer = (this._anaVer || 0) + 1;
+      loadTracker().then(function (t) {
+        if (self._anaVer !== ver || self.code !== code || !self.B) return;
+        var list = picksOf(t, code);
+        info.picks = list.length;
+        var r = list[0];
+        if (r) {
+          var od = isoT(r.openDate), i = od == null ? n - 1 : Math.max(0, idxOf(od));
+          var span = B.t.slice(i).concat(fut.slice(0, 12)), firm = String(r.firm || '').replace(/^PT\.?\s+/i, '').replace(/\s+Sekuritas\s+Indonesia$/i, ' Sekuritas');
+          var levels = [['Entry', +r.entry, '#60a5fa'], ['TP1', +r.tp1, T.up], ['TP2', +r.tp2, T.up], ['SL', +r.sl, T.down]];
+          levels.forEach(function (lv) {
+            if (!(lv[1] > 0)) return;
+            seg(span.map(function (tt) { return { time: tt, value: lv[1] }; }), lv[2], { w: lv[0] === 'Entry' ? 2 : 1, style: lv[0] === 'Entry' ? L.LineStyle.Solid : L.LineStyle.LargeDashed, title: 'Pick ' + lv[0] });
+          });
+          mk.push({ time: B.t[i], position: 'belowBar', color: '#60a5fa', shape: 'arrowUp', text: '📈 ' + firm + (r.state === 'PENDING' ? ' · tunggu entry' : '') });
+          setMk();
+          info.pick = r; info.pickFirm = firm;
+          if (!self.anaEnd) self.anaEnd = fut[11];
+        }
+        if (self.idx === S.active) updateSide();
+      });
+    }
   };
   Cell.prototype.layoutPanes = function () {
     var h = this.el.clientHeight, n = this.panes.length;
@@ -1199,6 +1394,11 @@
           ['Resistance 60 hari', fmtPrice(A.res), 0],
           ['Support 60 hari', fmtPrice(A.sup), 0]
         ];
+        var AI = S.ana && c.anaInfo;
+        if (AI && AI.smc) ar.push(['Struktur terakhir', AI.smc.kind + (AI.smc.up ? ' naik' : ' turun') + ' · ' + fmtDate(AI.smcT), AI.smc.up ? 1 : -1]);
+        if (AI && AI.fvg != null) ar.push(['FVG belum tertutup', String(AI.fvg), 0]);
+        if (AI && AI.cons) ar.push(['Target konsensus', fmtPrice(AI.cons.avg) + ' (' + (AI.cons.avg >= A.last ? '+' : '') + nf((AI.cons.avg / A.last - 1) * 100, 1) + '%) · ' + AI.cons.total + ' laporan', AI.cons.avg >= A.last ? 1 : -1]);
+        if (AI && AI.pick) ar.push(['Stockpick aktif', AI.pickFirm + ' · entry ' + fmtPrice(+AI.pick.entry) + ' · TP1 ' + fmtPrice(+AI.pick.tp1) + ' · SL ' + fmtPrice(+AI.pick.sl) + (AI.picks > 1 ? ' (+' + (AI.picks - 1) + ' lain)' : ''), 0]);
         html += '<div class="chx-ana-h">Analisis teknikal · 1D</div>' + ar.map(function (r) {
           return '<div class="chx-info-row"><span>' + r[0] + '</span><b style="color:' + tcol(r[2]) + '">' + r[1] + '</b></div>';
         }).join('') + '<div class="chx-ana-note">Penanda otomatis untuk membantu membaca chart, bukan rekomendasi jual atau beli.</div>';
@@ -1354,6 +1554,7 @@
         '<span class="chx-sep"></span>' +
         '<select id="chxType" class="chx-sel" aria-label="Jenis chart">' + TYPES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="chx-btn chx-ana" id="chxAna" title="Analisis otomatis: titik H/L, support & resistance, panah proyeksi, zona RSI, cross MACD">' + ICO.ana + '<span>Analisis</span></button>' +
+        '<button type="button" class="chx-ibtn" id="chxAnaSet" title="Pilih lapisan Analisis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>' +
         '<button type="button" class="chx-btn" id="chxIndBtn" title="Indikator">' + ICO.fx + '<span>Indikator</span></button>' +
         '<button type="button" class="chx-ibtn" id="chxZin" title="Perbesar">' + ICO.zin + '</button>' +
         '<button type="button" class="chx-ibtn" id="chxZout" title="Perkecil">' + ICO.zout + '</button>' +
@@ -1463,6 +1664,26 @@
       S.ana = !S.ana; save(); syncToolbar();
       cells.forEach(function (c) { c.drawAna(); c.applyRange(S.range); });
       toast(S.ana ? 'Analisis otomatis aktif' : 'Analisis otomatis mati');
+    });
+    $('chxAnaSet').addEventListener('click', function () {
+      closeModal();
+      if (!S.anaL) S.anaL = {};
+      var bg = document.createElement('div');
+      bg.className = 'chx-modal-bg'; bg.id = 'chxModal';
+      bg.innerHTML = '<div class="chx-modal chx-modal-sm" role="dialog" aria-label="Lapisan Analisis"><div class="chx-modal-head"><b>Lapisan Analisis</b><button type="button" class="chx-x" data-close="1" aria-label="Tutup">✕</button></div>' +
+        '<div class="chx-modal-body">' + ANA_LAYERS.map(function (l) {
+          return '<label class="chx-set-row"><span>' + esc(l[1]) + '</span><input type="checkbox" data-l="' + l[0] + '"' + (anaOn(l[0]) ? ' checked' : '') + '></label>';
+        }).join('') +
+        '<div class="chx-ana-note" style="padding:0 6px">Panah hijau: arah ke target konsensus analis (atau resistance bila tidak ada target). Panah merah: arah ke support, batas bila harga melemah. Bukan rekomendasi jual atau beli.</div>' +
+        '</div><div class="chx-modal-foot"><span></span><button type="button" class="chx-btn pri" data-close="1">Selesai</button></div></div>';
+      modalHost().appendChild(bg);
+      bg.addEventListener('change', function (e) {
+        var k = e.target.getAttribute('data-l'); if (!k) return;
+        S.anaL[k] = !!e.target.checked; save();
+        if (!S.ana) { S.ana = true; syncToolbar(); }
+        cells.forEach(function (c) { c.drawAna(); }); updateSide();
+      });
+      bg.addEventListener('click', function (e) { if (e.target === bg || e.target.closest('[data-close]')) closeModal(); });
     });
     function zoom(f) {
       cells.forEach(function (c) {

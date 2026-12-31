@@ -27,3 +27,15 @@ di bawah keduanya = condong turun, selain itu sideways.
 ## Uji
 Headless Chromium, library lightweight-charts diganti stub (CDN tidak terjangkau dari sandbox) untuk memeriksa urutan data, marker, dan price line;
 tampilan grafik asli belum dicek di browser sungguhan.
+
+## Revisi 2: indikator lanjutan + lapisan Analisis
+- Indikator baru (rumus publik, implementasi sendiri; bukan kode LuxAlgo): Nadaraya-Watson Envelope (`nwe`, regresi kernel Gauss tanpa repaint),
+  Hull MA (`hma`), Pivot Points bulanan (`pivot`), Squeeze Momentum (`sqz`), WaveTrend (`wt`). Grup "Lanjutan" di dialog Indikator.
+- Tombol ⚙ di samping Analisis (`S.anaL`) memilih lapisan: H/L & zigzag, S/R 60 bar, BOS/CHoCH (`smcCalc`, swing 5 bar),
+  Fair Value Gap belum tertutup (`fvgCalc`, maks 2 bull + 2 bear, celah ≥ 0,4%), panah proyeksi, target konsensus, stockpick, zona RSI/cross MACD.
+- Target konsensus (`consOf`): garis rata-rata/tertinggi/terendah dari `DATA.consensus_summary`, penanda 🎯 4 laporan terbaru (`consensus_slim`).
+  Tidak tampil untuk paket Tracker / tanpa paket.
+- Stockpick: `/tracker.json` (dimuat sekali, server menolak paket tanpa akses) → rekomendasi open/pending terbaru untuk kode itu:
+  segmen Entry/TP1/TP2/SL dari tanggal rilis ke depan + penanda nama sekuritas. Panel info menyebut jumlah stockpick lain.
+- Panah proyeksi: hijau ke target konsensus (atau resistance), merah ke support. Penjelasannya ada di dialog ⚙.
+- "Economstock AI" belum dibuat (butuh penyedia model AI & biaya; menunggu keputusan user).
