@@ -253,14 +253,18 @@
       var c = typeof DATA !== 'undefined' && DATA && DATA.consensus_summary && DATA.consensus_summary[code];
       if (!c || !(+c.target > 0)) return null;
       var rows = ((DATA.consensus_slim && DATA.consensus_slim[code]) || []).filter(function (r) { return +r.target_price > 0 && r.date; });
-      return { avg: +c.target, hi: +c.high || null, lo: +c.low || null, total: +c.total || rows.length, buy: +c.buy || 0, rows: rows };
+      rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      var seen = {}, latest = rows.filter(function (r) { var k = firmShort(r.firm).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+      return { avg: +c.target, hi: +c.high || null, lo: +c.low || null, total: +c.total || rows.length, buy: +c.buy || 0, neutral: +c.neutral || 0, sell: +c.sell || 0, rows: rows, latest: latest };
     } catch (_) { return null; }
   }
   function isoT(d) { var t = Date.parse(String(d).slice(0, 10) + 'T00:00:00Z'); return isFinite(t) ? t / 1000 : null; }
   var ANA_LAYERS = [
     ['hl', 'Titik H/L & zigzag'], ['sr', 'Support & resistance 60 bar'], ['smc', 'Struktur BOS / CHoCH'], ['fvg', 'Fair Value Gap'],
-    ['proj', 'Panah proyeksi'], ['cons', 'Target konsensus analis'], ['pick', 'Stockpick (Tracker)'], ['osc', 'Zona RSI & cross MACD']
+    ['proj', 'Panah proyeksi'], ['osc', 'Zona RSI & cross MACD']
   ];
+  function firmShort(f) { return String(f || '').replace(/^PT\.?\s+/i, '').replace(/\s+(Sekuritas|Securities)\s+Indonesia$/i, ' $1').replace(/\s+Tbk\.?$/i, ''); }
+  function clip(t, n) { return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
   function anaOn(k) { return !S.anaL || S.anaL[k] !== false; }
   function rsiTxt(v) { return v == null ? '—' : v >= 70 ? 'Overbought' : v <= 30 ? 'Oversold' : 'Netral'; }
   function trendTxt(t) { return t > 0 ? 'Condong naik' : t < 0 ? 'Condong turun' : 'Sideways'; }
@@ -580,7 +584,7 @@
 
   // ─────────────────────────── Setelan (localStorage) ───────────────────────────
   var DEF = {
-    layout: '1', tf: 'D', type: 'candle', range: '6M', scale: 'auto', magnet: true, vol: true, wlOpen: true, legendOpen: true, ana: true, qOpen: true,
+    layout: '1', tf: 'D', type: 'candle', range: '6M', scale: 'auto', magnet: true, vol: true, wlOpen: true, legendOpen: true, ana: true, qOpen: true, cons: true, pick: true, pickSel: {},
     cells: ['BBCA', 'IHSG', 'BBRI', 'TLKM'], active: 0,
     wl: ['IHSG', 'BBCA', 'BBRI', 'BMRI', 'BBNI', 'TLKM', 'ASII', 'GOTO', 'ANTM', 'ADRO'],
     inds: null, draw: {}
@@ -952,7 +956,9 @@
     var self = this, L = LW(), T = theme(), B = this.B;
     this.clearAna();
     this.anaInfo = null;
-    if (!S.ana || !B || !B.t.length || !this.series) return;
+    if (!(S.ana || S.cons || S.pick) || !B || !B.t.length || !this.series) return;
+    // Konsensus & Stockpick punya tombol sendiri; lapisan lain ikut tombol Analisis + pilihan ⚙.
+    function on(k) { return k === 'cons' ? !!S.cons : k === 'pick' ? !!S.pick : !!S.ana && anaOn(k); }
     var A = anaCalc(B);
     if (!A) return;
     var acc = T.accent.charAt(0) === '#' ? T.accent : '#6d28d9', n = A.n, t0 = B.t[n - 1], mk = [], info = {};
@@ -970,13 +976,13 @@
     }
     function idxOf(t) { var i = self.indexAt(t); return i < 0 ? -1 : i; }
     // H/L + zigzag
-    if (anaOn('hl') && A.zz.length > 1) {
+    if (on('hl') && A.zz.length > 1) {
       seg(A.zz.map(function (q) { return { time: B.t[q.i], value: q.v }; }), hexA(acc, 0.55));
       A.zz.forEach(function (q) { mk.push({ time: B.t[q.i], position: q.h ? 'aboveBar' : 'belowBar', color: q.h ? '#f59e0b' : acc, shape: 'circle', size: 0.4, text: q.h ? 'H' : 'L' }); });
     }
-    if (anaOn('sr')) { pline(this.series, A.res, T.down, 'Resistance'); pline(this.series, A.sup, T.up, 'Support'); }
+    if (on('sr')) { pline(this.series, A.res, T.down, 'Resistance'); pline(this.series, A.sup, T.up, 'Support'); }
     // BOS / CHoCH
-    if (anaOn('smc')) {
+    if (on('smc')) {
       var sm = smcCalc(B, 5);
       sm.ev.slice(-5).forEach(function (e) {
         var col = e.up ? T.up : T.down;
@@ -987,7 +993,7 @@
       if (info.smc) info.smcT = B.t[info.smc.i];
     }
     // Fair Value Gap (belum tertutup), digambar sebagai pita sampai bar terakhir
-    if (anaOn('fvg')) {
+    if (on('fvg')) {
       var fv = fvgCalc(B, 2);
       fv.forEach(function (g) {
         var col = hexA(g.up ? T.up : T.down, 0.6), pts = function (v) { return B.t.slice(g.i).map(function (t) { return { time: t, value: v }; }); };
@@ -997,12 +1003,14 @@
       info.fvg = fv.length;
     }
     // Target konsensus analis: rata-rata, tertinggi, terendah + penanda tanggal laporan terbaru
-    var C = anaOn('cons') ? consOf(this.code) : null;
-    if (C) {
+    // Target konsensus: rata-rata / tertinggi / terendah + 🎯 laporan terbaru tiap sekuritas (maks 8) di tanggal rilisnya
+    var C = consOf(this.code);
+    info.consNone = !C;
+    if (C && on('cons')) {
       pline(this.series, C.avg, '#14b8a6', 'Konsensus ' + C.total, L.LineStyle.Solid);
       if (C.hi && C.hi !== C.avg) pline(this.series, C.hi, hexA('#14b8a6', 0.6), 'Target tertinggi', L.LineStyle.Dotted);
       if (C.lo && C.lo !== C.avg) pline(this.series, C.lo, hexA('#14b8a6', 0.6), 'Target terendah', L.LineStyle.Dotted);
-      C.rows.slice(0, 4).forEach(function (r) {
+      C.latest.slice(0, 8).forEach(function (r) {
         var t = isoT(r.date); if (t == null || t < B.t[0]) return;
         var i = idxOf(t); if (i < 0) return;
         mk.push({ time: B.t[i], position: 'aboveBar', color: '#14b8a6', shape: 'circle', size: 0.5, text: '🎯 ' + fmtPrice(+r.target_price) });
@@ -1019,14 +1027,14 @@
       a.setMarkers([{ time: fut[11], position: up ? 'aboveBar' : 'belowBar', color: col, shape: up ? 'arrowUp' : 'arrowDown', text: (up ? '↑ ' : '↓ ') + fmtPrice(v) + ' (' + (v >= A.last ? '+' : '') + nf((v / A.last - 1) * 100, 1) + '%) ' + why }]);
       self.anaSeries.push(a);
     }
-    if (anaOn('proj')) {
+    if (on('proj')) {
       if (upV != null) arrow(upV, true, C && upV === C.avg ? 'konsensus' : 'resistance');
       if (dnV != null) arrow(dnV, false, 'support');
       info.up = upV; info.dn = dnV; info.upWhy = C && upV === C.avg ? 'konsensus' : 'resistance';
     }
-    if (anaOn('proj') && (upV != null || dnV != null)) this.anaEnd = fut[15];
+    if (on('proj') && (upV != null || dnV != null)) this.anaEnd = fut[15];
     // Panel indikator: zona RSI & cross MACD
-    if (anaOn('osc')) this.panes.forEach(function (p) {
+    if (on('osc')) this.panes.forEach(function (p) {
       if (p.inst.hide || !p.series.length) return;
       if (p.inst.type === 'rsi') { pline(p.series[0], 70, T.down, 'OVERBOUGHT'); pline(p.series[0], 30, T.up, 'OVERSOLD'); }
       if (p.inst.type === 'macd' && p.series[1]) {
@@ -1050,26 +1058,32 @@
     setMk();
     this.anaInfo = info;
     // Stockpick: segmen entry / TP / SL dari tanggal rilis ke depan (data tracker.json dimuat sekali)
-    if (anaOn('pick')) {
+    if (on('pick')) {
       var code = this.code, ver = this._anaVer = (this._anaVer || 0) + 1;
       loadTracker().then(function (t) {
         if (self._anaVer !== ver || self.code !== code || !self.B) return;
         var list = picksOf(t, code);
         info.picks = list.length;
-        var r = list[0];
+        info.pickList = list;
+        var sel = (S.pickSel || {})[code], r = list.filter(function (x) { return x.id === sel; })[0] || list[0];
+        list.slice(0, 8).forEach(function (x) {   // 8 stockpick terbaru lain: penanda kecil saja
+          if (x === r) return;
+          var t = isoT(x.openDate); if (t == null || t < B.t[0]) return;
+          mk.push({ time: B.t[Math.max(0, idxOf(t))], position: 'belowBar', color: hexA('#60a5fa', 0.7), shape: 'circle', size: 0.4, text: '📈' });
+        });
         if (r) {
           var od = isoT(r.openDate), i = od == null ? n - 1 : Math.max(0, idxOf(od));
-          var span = B.t.slice(i).concat(fut.slice(0, 12)), firm = String(r.firm || '').replace(/^PT\.?\s+/i, '').replace(/\s+Sekuritas\s+Indonesia$/i, ' Sekuritas');
+          var span = B.t.slice(i).concat(fut.slice(0, 12)), firm = firmShort(r.firm);
           var levels = [['Entry', +r.entry, '#60a5fa'], ['TP1', +r.tp1, T.up], ['TP2', +r.tp2, T.up], ['SL', +r.sl, T.down]];
           levels.forEach(function (lv) {
             if (!(lv[1] > 0)) return;
             seg(span.map(function (tt) { return { time: tt, value: lv[1] }; }), lv[2], { w: lv[0] === 'Entry' ? 2 : 1, style: lv[0] === 'Entry' ? L.LineStyle.Solid : L.LineStyle.LargeDashed, title: 'Pick ' + lv[0] });
           });
           mk.push({ time: B.t[i], position: 'belowBar', color: '#60a5fa', shape: 'arrowUp', text: '📈 ' + firm + (r.state === 'PENDING' ? ' · tunggu entry' : '') });
-          setMk();
           info.pick = r; info.pickFirm = firm;
           if (!self.anaEnd) self.anaEnd = fut[11];
         }
+        setMk();
         if (self.idx === S.active) updateSide();
       });
     }
@@ -1080,7 +1094,11 @@
     var minMain = h < 320 ? 100 : 140;
     var ph = Math.max(64, Math.min(150, Math.round(h * (n === 1 ? 0.24 : n === 2 ? 0.2 : 0.16))));
     if (h - ph * n - 26 < minMain) ph = Math.max(36, Math.floor((h - 26 - minMain) / n));
-    this.panes.forEach(function (p, i) { p.el.style.height = (ph + (i === n - 1 ? 26 : 0)) + 'px'; });
+    this.panes.forEach(function (p, i) {
+      p.el.style.height = (ph + (i === n - 1 ? 26 : 0)) + 'px';
+      try { p.chart.applyOptions({ rightPriceScale: { scaleMargins: { top: Math.min(0.45, 24 / Math.max(40, ph)), bottom: 0.06 } } }); } catch (_) {}
+    });
+    this._lgTop = null;
     this.mainEl.style.height = Math.max(80, h - ph * n - 26) + 'px';
     this.resize();
   };
@@ -1136,7 +1154,7 @@
       (name ? '<span class="chx-lg-name">' + esc(name) + '</span>' : '') +
       '<span class="chx-lg-tf">' + ({ D: '1D', W: '1W', M: '1M' })[S.tf] + '</span>' +
       (this.src === 'ohlc' ? '<span class="chx-lg-warn" title="Histori lengkap (Max) belum tersedia untuk saham ini">±18 bln</span>' : '') + '</div>';
-    if (!B || !B.t.length) { this.legendEl.innerHTML = head; this.paneLegends(-1); return; }
+    if (!B || !B.t.length) { this.legendEl.innerHTML = head; this.paneLegends(-1); this.fitLegend(); return; }
     var i = this.indexAt(t), o = B.o[i], h = B.h[i], l = B.l[i], c = B.c[i], pc = i ? B.c[i - 1] : o;
     var ch = c - pc, pct = pc ? ch / pc * 100 : 0, col = ch >= 0 ? T.up : T.down;
     var ohlc = '<div class="chx-lg-row chx-lg-ohlc" style="--c:' + col + '">' +
@@ -1160,6 +1178,7 @@
     }
     var tog = '<button type="button" class="chx-lg-tog" data-act="legend" title="' + (S.legendOpen ? 'Ringkas' : 'Tampilkan indikator') + '">' + (S.legendOpen ? '▴' : '▾') + '</button>';
     this.legendEl.innerHTML = head + ohlc + rows + tog;
+    this.fitLegend();
     this.paneLegends(i);
   };
   // hasil hitung indikator disimpan per render (dipakai legenda saat kursor bergerak)
@@ -1228,7 +1247,18 @@
       this.pending = null; save(); this.drawDrawings(); setTool('cursor');
     }
   };
+  // Ruang kosong di atas candle setinggi legenda (OHLC + daftar indikator), supaya teks tidak menumpuk di atas harga.
+  Cell.prototype.fitLegend = function () {
+    if (!this.main) return;
+    var lh = this.legendEl.offsetHeight, mh = this.mainEl.clientHeight;
+    if (!mh) return;
+    var top = Math.max(0.08, Math.min(0.42, (lh + 14) / mh));
+    if (this._lgTop != null && Math.abs(this._lgTop - top) < 0.01) return;
+    this._lgTop = top;
+    try { this.main.priceScale('right').applyOptions({ scaleMargins: { top: top, bottom: 0.08 } }); } catch (_) {}
+  };
   Cell.prototype.applyTheme = function () {
+    this._lgTop = null;
     var T = theme();
     this.main.applyOptions(chartOpts(T, !this.panes.length));
     this.panes.forEach(function (p, i, a) { p.chart.applyOptions(chartOpts(T, i === a.length - 1)); });
@@ -1331,7 +1361,65 @@
   }
 
   // ── Panel kanan: watchlist + info saham ──
+  // ── Tabel Konsensus & Stockpick di bawah chart (ikut kotak centang) ──
+  function updateRefs() {
+    var el = $('chxRefs'), c = activeCell();
+    if (!el) return;
+    if (!c || (!S.cons && !S.pick)) { el.innerHTML = ''; return; }
+    var I = c.anaInfo || {}, R = c.raw, n = R && R.c ? R.c.length : 0, T = theme();
+    var lv = liveOf(c.code), last = lv && +lv.price ? +lv.price : n ? R.c[n - 1] : null;
+    var pot = function (v) {
+      if (!last || !(v > 0)) return '<td class="r">—</td>';
+      var x = (v / last - 1) * 100;
+      return '<td class="r ' + (x >= 0 ? 'up' : 'dn') + '">' + (x >= 0 ? '+' : '') + nf(x, 1) + '%</td>';
+    };
+    var sg = function (t) { t = String(t || '').toUpperCase(); var k = /BUY|ADD|OUTPERFORM|OVERWEIGHT/.test(t) ? 'b' : /SELL|REDUCE|UNDER/.test(t) ? 's' : 'n'; return '<span class="chx-tag ' + k + '">' + esc(t || '—') + '</span>'; };
+    var h = '';
+    if (S.cons) {
+      var K = I.cons;
+      h += '<section class="chx-rt"><div class="chx-rt-h"><span class="chx-rt-ic cons">🎯</span><div><b>Konsensus analis · ' + esc(c.code) + '</b><small>' +
+        (K ? K.total + ' laporan · ' + K.latest.length + ' sekuritas' : 'Target harga dari laporan riset sekuritas') + '</small></div></div>';
+      if (!K) {
+        h += '<div class="chx-rt-empty">' + (I.consNone ? 'Belum ada target konsensus untuk ' + esc(c.code) + ', atau paketmu belum mencakup data konsensus (paket Full).' : 'Memuat…') + '</div>';
+      } else {
+        var tot = (K.buy + K.neutral + K.sell) || 1;
+        h += '<div class="chx-rt-kpi">' +
+          '<div><span>Target rata-rata</span><b>' + fmtPrice(K.avg) + '</b>' + (last ? '<em class="' + (K.avg >= last ? 'up' : 'dn') + '">' + (K.avg >= last ? '+' : '') + nf((K.avg / last - 1) * 100, 1) + '%</em>' : '') + '</div>' +
+          '<div><span>Terendah – tertinggi</span><b>' + fmtPrice(K.lo) + ' – ' + fmtPrice(K.hi) + '</b></div>' +
+          '<div class="w"><span>Rekomendasi</span><div class="chx-bns"><i class="b" style="width:' + (K.buy / tot * 100).toFixed(1) + '%"></i><i class="n" style="width:' + (K.neutral / tot * 100).toFixed(1) + '%"></i><i class="s" style="width:' + (K.sell / tot * 100).toFixed(1) + '%"></i></div>' +
+          '<small><b class="up">Buy ' + K.buy + '</b> · Neutral ' + K.neutral + ' · <b class="dn">Sell ' + K.sell + '</b></small></div></div>' +
+          '<div class="chx-tw"><table class="chx-t"><thead><tr><th>Sekuritas</th><th>Rek.</th><th class="r">Target</th><th class="r">Potensi</th><th class="r">Tanggal</th></tr></thead><tbody>' +
+          K.latest.map(function (r) {
+            return '<tr><td class="f">' + esc(firmShort(r.firm)) + '</td><td>' + sg(r.suggestion) + '</td><td class="r m">' + fmtPrice(+r.target_price) + '</td>' + pot(+r.target_price) + '<td class="r d">' + fmtDate(isoT(r.date)) + '</td></tr>';
+          }).join('') + '</tbody></table></div><div class="chx-rt-note">Target terbaru tiap sekuritas. Potensi dihitung dari harga ' + (last ? fmtPrice(last) : '—') + '. Penanda 🎯 di chart = tanggal rilis laporan.</div>';
+      }
+      h += '</section>';
+    }
+    if (S.pick) {
+      var L2 = I.pickList;
+      h += '<section class="chx-rt"><div class="chx-rt-h"><span class="chx-rt-ic pick">📈</span><div><b>Stockpick aktif · ' + esc(c.code) + '</b><small>' +
+        (L2 && L2.length ? L2.length + ' rekomendasi trading berjalan · ketuk baris untuk menampilkan garisnya' : 'Rekomendasi trading sekuritas dari Tracker') + '</small></div></div>';
+      if (!L2) h += '<div class="chx-rt-empty">Memuat…</div>';
+      else if (!L2.length) h += '<div class="chx-rt-empty">Tidak ada stockpick aktif untuk ' + esc(c.code) + ', atau paketmu belum mencakup Tracker.</div>';
+      else {
+        h += '<div class="chx-tw"><table class="chx-t"><thead><tr><th>Sekuritas</th><th class="r">Rilis</th><th class="r">Entry</th><th class="r">TP1</th><th class="r">TP2</th><th class="r">SL</th><th class="r">Status</th></tr></thead><tbody>' +
+          L2.map(function (r) {
+            var onp = I.pick && I.pick.id === r.id, fp = r.floatingPct;
+            var st = r.state === 'PENDING' ? '<span class="chx-tag n">Tunggu entry</span>'
+              : fp != null ? '<span class="chx-tag ' + (fp >= 0 ? 'b' : 's') + '">' + (fp >= 0 ? '+' : '') + nf(fp, 1) + '%</span>' : '<span class="chx-tag n">Berjalan</span>';
+            return '<tr class="pk' + (onp ? ' on' : '') + '" data-pick="' + esc(r.id) + '" tabindex="0" role="button" aria-pressed="' + (onp ? 'true' : 'false') + '">' +
+              '<td class="f"><span class="chx-radio"></span>' + esc(firmShort(r.firm)) + '</td><td class="r d">' + fmtDate(isoT(r.openDate)) + '</td>' +
+              '<td class="r m">' + fmtPrice(+r.entry) + '</td><td class="r m up">' + (+r.tp1 > 0 ? fmtPrice(+r.tp1) : '—') + '</td><td class="r m up">' + (+r.tp2 > 0 ? fmtPrice(+r.tp2) : '—') + '</td>' +
+              '<td class="r m dn">' + (+r.sl > 0 ? fmtPrice(+r.sl) : '—') + '</td><td class="r">' + st + '</td></tr>';
+          }).join('') + '</tbody></table></div><div class="chx-rt-note">Garis biru = entry, hijau = TP, merah = stop loss, dari tanggal rilis ke depan. Status = floating terhadap harga entry.</div>';
+      }
+      h += '</section>';
+    }
+    el.innerHTML = '<div class="chx-rt-grid' + (S.cons && S.pick ? ' two' : '') + '">' + h + '</div>';
+  }
+
   function updateSide() {
+    updateRefs();
     updateQuote();
     var wl = $('chxWl');
     if (!wl) return;
@@ -1395,10 +1483,9 @@
           ['Support 60 hari', fmtPrice(A.sup), 0]
         ];
         var AI = S.ana && c.anaInfo;
+        if (AI && !S.ana) AI = null;
         if (AI && AI.smc) ar.push(['Struktur terakhir', AI.smc.kind + (AI.smc.up ? ' naik' : ' turun') + ' · ' + fmtDate(AI.smcT), AI.smc.up ? 1 : -1]);
         if (AI && AI.fvg != null) ar.push(['FVG belum tertutup', String(AI.fvg), 0]);
-        if (AI && AI.cons) ar.push(['Target konsensus', fmtPrice(AI.cons.avg) + ' (' + (AI.cons.avg >= A.last ? '+' : '') + nf((AI.cons.avg / A.last - 1) * 100, 1) + '%) · ' + AI.cons.total + ' laporan', AI.cons.avg >= A.last ? 1 : -1]);
-        if (AI && AI.pick) ar.push(['Stockpick aktif', AI.pickFirm + ' · entry ' + fmtPrice(+AI.pick.entry) + ' · TP1 ' + fmtPrice(+AI.pick.tp1) + ' · SL ' + fmtPrice(+AI.pick.sl) + (AI.picks > 1 ? ' (+' + (AI.picks - 1) + ' lain)' : ''), 0]);
         html += '<div class="chx-ana-h">Analisis teknikal · 1D</div>' + ar.map(function (r) {
           return '<div class="chx-info-row"><span>' + r[0] + '</span><b style="color:' + tcol(r[2]) + '">' + r[1] + '</b></div>';
         }).join('') + '<div class="chx-ana-note">Penanda otomatis untuk membantu membaca chart, bukan rekomendasi jual atau beli.</div>';
@@ -1446,15 +1533,26 @@
       Object.keys(groups).map(function (g) {
         return '<div class="chx-ind-grp">' + esc(g) + '</div>' + groups[g].map(function (k) {
           var d = INDS[k], n = S.inds.filter(function (x) { return x.type === k; }).length;
-          return '<button type="button" class="chx-ind-item" data-add="' + k + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'di harga' : 'panel bawah') + (n ? ' · aktif ' + n : '') + '</small></button>';
+          return '<button type="button" class="chx-ind-item" data-add="' + k + '" data-q="' + esc(d.name + ' ' + d.short + ' ' + k + ' ' + d.grp + (d.grp === 'Lanjutan' ? ' luxalgo smart money' : '')) + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'di harga' : 'panel bawah') + (n ? ' · aktif ' + n : '') + '</small></button>';
         }).join('');
       }).join('') +
-      '</div><div class="chx-modal-foot"><span>Aktif: ' + S.inds.length + ' indikator</span><button type="button" class="chx-btn" data-reset="1">Kembalikan bawaan</button></div></div>';
+      '<div class="chx-ind-none" hidden>Indikator tidak ditemukan</div></div><div class="chx-modal-foot"><span>Aktif: ' + S.inds.length + ' indikator</span><button type="button" class="chx-btn" data-reset="1">Kembalikan bawaan</button></div></div>';
     modalHost().appendChild(bg);
     var q = $('chxIndQ');
     q.addEventListener('input', function () {
       var v = q.value.trim().toLowerCase();
-      bg.querySelectorAll('.chx-ind-item').forEach(function (b) { b.hidden = v && b.textContent.toLowerCase().indexOf(v) < 0; });
+      var any = false;
+      bg.querySelectorAll('.chx-ind-item').forEach(function (b) {
+        var hit = !v || (b.getAttribute('data-q') || b.textContent).toLowerCase().indexOf(v) >= 0;
+        b.hidden = !hit; if (hit) any = true;
+      });
+      // judul grup ikut hilang bila semua isinya tersembunyi
+      bg.querySelectorAll('.chx-ind-grp').forEach(function (g) {
+        var el = g.nextElementSibling, vis = false;
+        while (el && el.classList.contains('chx-ind-item')) { if (!el.hidden) vis = true; el = el.nextElementSibling; }
+        g.hidden = !vis;
+      });
+      var em = bg.querySelector('.chx-ind-none'); if (em) em.hidden = any;
     });
     bg.addEventListener('click', function (e) {
       if (e.target === bg || e.target.closest('[data-close]')) { closeModal(); return; }
@@ -1555,6 +1653,8 @@
         '<select id="chxType" class="chx-sel" aria-label="Jenis chart">' + TYPES.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="chx-btn chx-ana" id="chxAna" title="Analisis otomatis: titik H/L, support & resistance, panah proyeksi, zona RSI, cross MACD">' + ICO.ana + '<span>Analisis</span></button>' +
         '<button type="button" class="chx-ibtn" id="chxAnaSet" title="Pilih lapisan Analisis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>' +
+        '<label class="chx-chk" title="Target konsensus analis (paket Full)"><input type="checkbox" id="chxCons"><i aria-hidden="true"></i>Konsensus</label>' +
+        '<label class="chx-chk" title="Stockpick dari Tracker (paket Tracker / Full)"><input type="checkbox" id="chxPick"><i aria-hidden="true"></i>Stockpick</label>' +
         '<button type="button" class="chx-btn" id="chxIndBtn" title="Indikator">' + ICO.fx + '<span>Indikator</span></button>' +
         '<button type="button" class="chx-ibtn" id="chxZin" title="Perbesar">' + ICO.zin + '</button>' +
         '<button type="button" class="chx-ibtn" id="chxZout" title="Perkecil">' + ICO.zout + '</button>' +
@@ -1592,7 +1692,8 @@
         '<div class="chx-seg" id="chxScale"><button type="button" data-sc="pct" title="Skala persen">%</button><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
       '</div>' +
       '<div class="chx-toast" id="chxToast"></div>' +
-      '</div>';
+      '</div>' +
+      '<div class="chx-refs" id="chxRefs"></div>';
   }
   function syncToolbar() {
     if (!root) return;
@@ -1603,6 +1704,8 @@
     $('chxType').value = S.type;
     $('chxMagnet').classList.toggle('on', !!S.magnet);
     $('chxAna').classList.toggle('on', !!S.ana);
+    $('chxCons').checked = !!S.cons;
+    $('chxPick').checked = !!S.pick;
     $('chxWrap').classList.toggle('side-off', !S.wlOpen);
     $('chxSide').classList.toggle('on', !!S.wlOpen);
     var c = activeCell(); if (c && document.activeElement !== $('chxSym')) $('chxSym').value = c.code;
@@ -1655,6 +1758,11 @@
         var dc = b.getAttribute('data-del');
         S.wl = S.wl.filter(function (x) { return x !== dc; }); save(); updateSide(); return;
       }
+      if ((b = e.target.closest('[data-pick]'))) {
+        var cc = activeCell(); if (!cc) return;
+        S.pickSel = S.pickSel || {}; S.pickSel[cc.code] = b.getAttribute('data-pick'); S.pick = true; save(); syncToolbar();
+        cc.drawAna(); cc.applyRange(S.range); return;
+      }
       if ((b = e.target.closest('.chx-wl-row'))) { pickSymbol(b.getAttribute('data-code')); return; }
     });
     $('chxWl').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = e.target.closest('.chx-wl-row'); if (r) pickSymbol(r.getAttribute('data-code')); } });
@@ -1665,6 +1773,15 @@
       cells.forEach(function (c) { c.drawAna(); c.applyRange(S.range); });
       toast(S.ana ? 'Analisis otomatis aktif' : 'Analisis otomatis mati');
     });
+    function refToggle(k, val) {
+      S[k] = !!val; save(); syncToolbar();
+      cells.forEach(function (c) { c.drawAna(); c.applyRange(S.range); });
+      updateSide();
+      if (S[k]) toast((k === 'cons' ? 'Konsensus' : 'Stockpick') + ' tampil di chart · tabelnya di bawah chart');
+    }
+    $('chxCons').addEventListener('change', function () { refToggle('cons', this.checked); });
+    $('chxPick').addEventListener('change', function () { refToggle('pick', this.checked); });
+    $('chxRefs').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = e.target.closest('[data-pick]'); if (r) r.click(); } });
     $('chxAnaSet').addEventListener('click', function () {
       closeModal();
       if (!S.anaL) S.anaL = {};
@@ -1819,6 +1936,58 @@
     '.chx-q-chips .up b{color:var(--green)}.chx-q-chips .dn b{color:var(--red)}',
     '.chx-ana.on{border-color:var(--accent);color:var(--accent);background:var(--grad-soft,var(--bg2));box-shadow:0 0 0 1px var(--accent) inset,0 0 14px rgba(109,40,217,.22)}',
     '.chx-ana span{display:inline!important}',
+    '.chx-ind-item[hidden],.chx-ind-grp[hidden],.chx-ind-none[hidden]{display:none}',
+    '.chx-ind-none{padding:18px 10px;text-align:center;color:var(--text3);font-size:12.5px}',
+    '.chx-chk{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 8px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font:700 12px inherit;font-family:inherit;cursor:pointer;flex-shrink:0;white-space:nowrap;user-select:none;transition:border-color .15s,background .15s}',
+    '.chx-chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}',
+    '.chx-chk i{width:16px;height:16px;border-radius:5px;border:2px solid var(--text3);display:inline-flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s}',
+    '.chx-chk i:after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}',
+    '.chx-chk:hover{border-color:var(--accent)}',
+    '.chx-chk:has(input:checked){border-color:var(--accent);background:var(--grad-soft,var(--bg2))}',
+    '.chx-chk input:checked+i{background:var(--accent);border-color:var(--accent)}.chx-chk input:checked+i:after{opacity:1}',
+    '[data-theme="dark"] .chx-chk i:after{border-color:#1a0f3c}',
+    '.chx-chk input:focus-visible+i{box-shadow:0 0 0 3px rgba(109,40,217,.3)}',
+    '.chx-refs:empty{display:none}',
+    '.chx-refs{margin-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}',
+    '.chx-rt-grid{display:grid;gap:12px}',
+    '@media (min-width:1025px){.chx-rt-grid.two{grid-template-columns:1fr 1.25fr}}',
+    '.chx-rt{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg,20px);box-shadow:var(--shadow-card);padding:14px;overflow:hidden}',
+    '.chx-rt-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
+    '.chx-rt-h b{display:block;font-size:14px;font-weight:800;color:var(--text)}.chx-rt-h small{font-size:11.5px;color:var(--text2)}',
+    '.chx-rt-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}',
+    '.chx-rt-ic.cons{background:rgba(20,184,166,.15);box-shadow:inset 0 0 0 1px rgba(20,184,166,.4)}',
+    '.chx-rt-ic.pick{background:rgba(96,165,250,.15);box-shadow:inset 0 0 0 1px rgba(96,165,250,.4)}',
+    '.chx-rt-empty{padding:16px 6px;text-align:center;font-size:12.5px;color:var(--text2)}',
+    '.chx-rt-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}',
+    '.chx-rt-kpi>div{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:8px 10px;min-width:0}',
+    '.chx-rt-kpi>div.w{grid-column:1/-1}',
+    '.chx-rt-kpi span{display:block;font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}',
+    '.chx-rt-kpi b{font:700 16px "IBM Plex Mono",monospace;color:var(--text)}.chx-rt-kpi em{font:700 12px "IBM Plex Mono",monospace;font-style:normal;margin-left:6px}',
+    '.chx-rt-kpi small{font-size:11px;color:var(--text2)}.chx-rt-kpi small b{font:inherit;font-weight:800}',
+    '.chx-bns{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--bg3);margin:6px 0 5px}',
+    '.chx-bns i{display:block;height:100%}.chx-bns .b{background:var(--green)}.chx-bns .n{background:#9ca3af}.chx-bns .s{background:var(--red)}',
+    '.chx-tw{max-height:300px;overflow:auto;border:1px solid var(--border2);border-radius:12px;-webkit-overflow-scrolling:touch}',
+    '.chx-t{width:100%;border-collapse:collapse;font-size:12px}',
+    '.chx-t th{position:sticky;top:0;z-index:1;background:var(--bg2);color:var(--text3);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:7px 8px;white-space:nowrap}',
+    '.chx-t td{padding:7px 8px;border-top:1px solid var(--border2);white-space:nowrap;color:var(--text)}',
+    '.chx-t .r{text-align:right}.chx-t .m{font-family:"IBM Plex Mono",monospace;font-weight:600}.chx-t .d{color:var(--text2);font-size:11px}',
+    '.chx-t .f{font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}',
+    '.chx-t .up{color:var(--green)}.chx-t .dn{color:var(--red)}',
+    '.chx-t tbody tr:hover{background:var(--bg2)}',
+    '.chx-t tr.pk{cursor:pointer}.chx-t tr.pk.on{background:var(--grad-soft,var(--bg2))}.chx-t tr.pk.on td:first-child{box-shadow:inset 3px 0 0 #60a5fa}',
+    '.chx-radio{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--text3);margin-right:7px;vertical-align:-1px}',
+    '.chx-t tr.pk.on .chx-radio{border-color:#60a5fa;background:radial-gradient(#60a5fa 0 3px,transparent 3.5px)}',
+    '.chx-tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--bg3);color:var(--text2)}',
+    '.chx-tag.b{background:var(--green-bg);color:var(--green)}.chx-tag.s{background:var(--red-bg);color:var(--red)}',
+    '.chx-rt-note{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--text3)}',
+    '@media (max-width:640px){.chx-rt{padding:12px;border-radius:14px}.chx-t{font-size:11.5px}.chx-t th,.chx-t td{padding:6px}.chx-t .f{max-width:120px}.chx-chk{padding:4px 9px 4px 7px;font-size:11.5px}}',
+    '.chx-sub{font-size:10.5px;color:var(--text3);margin:6px 0 2px}',
+    '.chx-ref{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border2);font-size:11.5px}',
+    '.chx-ref b{display:block;color:var(--text);font-weight:700}.chx-ref small{color:var(--text3);font-size:10.5px}',
+    '.chx-ref span{font:600 11px "IBM Plex Mono",monospace;color:var(--text);text-align:right;white-space:nowrap}.chx-ref em{font-style:normal;margin-left:3px}',
+    '.chx-ref.pick{cursor:pointer;border-radius:8px;padding:6px}.chx-ref.pick:hover{background:var(--bg2)}',
+    '.chx-ref.pick.on{background:var(--grad-soft,var(--bg2));box-shadow:inset 3px 0 0 #60a5fa}',
+    '@media (max-width:640px){.chx-bl{display:none!important}}',
     '.chx-ana-h{margin:14px 0 4px;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}',
     '.chx-ana-note{margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--text3)}',
     '.chx-top,.chx-bot{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;min-width:0;overflow-x:auto;scrollbar-width:none}',
@@ -1866,6 +2035,7 @@
     '.chx-main{position:relative;flex-shrink:0}',
     '.chx-panes{flex-shrink:0}',
     '.chx-pane{position:relative;border-top:1px solid var(--border)}',
+    '.chx-lg-row{width:max-content;max-width:100%;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--card) 72%,transparent)}',
     '.chx-legend{position:absolute;left:8px;top:6px;z-index:3;max-width:calc(100% - 96px);font:500 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--text2);pointer-events:none}',
     '.chx-legend button{pointer-events:auto}',
     '.chx-lg-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;line-height:1.55}',

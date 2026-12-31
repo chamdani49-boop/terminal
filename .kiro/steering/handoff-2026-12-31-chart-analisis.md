@@ -39,3 +39,11 @@ tampilan grafik asli belum dicek di browser sungguhan.
   segmen Entry/TP1/TP2/SL dari tanggal rilis ke depan + penanda nama sekuritas. Panel info menyebut jumlah stockpick lain.
 - Panah proyeksi: hijau ke target konsensus (atau resistance), merah ke support. Penjelasannya ada di dialog ⚙.
 - "Economstock AI" belum dibuat (butuh penyedia model AI & biaya; menunggu keputusan user).
+
+## Revisi 3: Konsensus & Stockpick jadi kotak centang + tabel di bawah chart
+- Toolbar: kotak centang `#chxCons` (S.cons) dan `#chxPick` (S.pick), terpisah dari tombol Analisis (lapisan lain ikut S.ana + ⚙).
+- Tabel `#chxRefs` di bawah `.chx-wrap` (`updateRefs()`): Konsensus (target rata-rata, rentang, bar Buy/Neutral/Sell, tabel target terbaru tiap sekuritas + potensi),
+  Stockpick (semua open/pending untuk kode itu: rilis, Entry, TP1, TP2, SL, status floating). Klik baris stockpick → garisnya digambar (`S.pickSel[KODE]`).
+- Penanda 🎯 di chart hanya harga target; 📈 kecil untuk 8 stockpick terbaru lain.
+- Legenda tidak menimpa candle: `fitLegend()` atur `scaleMargins.top` panel harga sesuai tinggi legenda; panel indikator diberi margin atas 1 baris.
+- Pencarian indikator diperbaiki (`[hidden]` kalah oleh `display:flex`), judul grup ikut tersembunyi, kata kunci tambahan (singkatan, "luxalgo").
