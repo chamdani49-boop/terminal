@@ -1,5 +1,5 @@
 {
-"generated_at": "2026-12-31T10:31:10+00:00",
+"generated_at": "2026-12-31T10:36:58+00:00",
 "count": 300,
 "items": [
 {
@@ -127,6 +127,12 @@
 "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZmlnUTg2cFJEdDNybmxCN0FLV01lMUNjUlFLeW5IQVN3dzdOb3lfMWY5eWhYZzNTXzFQLXRGaHZ4OU0yZVFUNzh2ck1uX21jcTJ1ZXpJZWJNVjZ3czNvZkhrU3BOTENXdmRYNEVwcU5rYVVUcDNzVmRXRFhPcHdvMGRMVzRPXy1DdUhrbUItNThVUld5cVI1MkpoTjhFdGxVb25LbE9pSHAtZTg?oc=5",
 "source": "Kabar Bursa",
 "ts": 1798704891
+},
+{
+"title": "SIG Terima Lisensi BRINlock untuk Perkuat Infrastruktur Pesisir",
+"link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNb01lc2lMb1Y3em9uaVgwcWxGWUVDdU5rLTNqRjlsYlNWNmk5aElfeDlBUjVWb00xMEVtb1NDS19UTE9WbHh6cmlRVjUwVElXekxfQjVBbU4tWHdaM1N4MFZrZUlnOG0zRV95eV9xa01aU2RhNjhFd3BpYmh2R1RWbGkwV3I1SFZVM3JEdmFHNGQ?oc=5",
+"source": "EmitenTrust",
+"ts": 1798704660
 },
 {
 "title": "OJK Bubarkan Dana Pensiun Syariah HIK Parahyangan, Ini Alasannya",
@@ -291,16 +297,22 @@
 "ts": 1798697924
 },
 {
-"title": "Daftar Indeks Saham Global yang Jatuh selama 2026, Indonesia Terparah",
-"link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOMnhmNkJISjhqVGhDZVVaRnNfNE9ObE9WSkJMZWVhdXkwQVpTWDdqZUtXcDhobG1sZkRVamwtTUVGZFUtNlZzMC04TEp4eWxpNUFWck41aTBHdlc5Vmwta1VoTkZ6T3RDcWZvR0Z1YmJHR29DZm55MXZtaUVMb3FwRGd3c2NMUENHUlA5cTBNZHFucmJOMTNEUy1LWTdxbHprNlpiSG0xUUl0RE9WdVlHcWxSa214dDk3S3hwUzNnN1ctbFE2RHZaNVdn?oc=5",
-"source": "Katadata",
-"ts": 1798697460
+"title": "Yield SBN Bertahan Tinggi di Akhir 2026, Intip Prospek Obligasi pada 2027",
+"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOX0Y2UFFOdzJ4XzNpWXJ4VWtvYzFfeGloN082VG1mNWxXdG42TDF3d2FwQXh3WTA3Wno4OUNDZUJhaG16STVqbWwxZjdqWnd4blRoMTlqNjAyNFVub2Z6dnkyOUFNMzk3djItc0FDRU5CbmtsQ1RXNVh6NGMxWWFteXpHamZhdUVEVzl4dTVxVVhCUVRsNGZqV2RXbTFQTXJvYWVmdG43SkZRcW9p0gGkAUFVX3lxTFBEMEY3eWZVb0xvYjFYVkZCQ3lsTTRXT1dFS2dxamJqd2ljNUY4YjFZZFhjdFpnNmJMbDVoLXhVR3Z3YWl1YTliSVkydGw2M29TeUxFejRYT1NQX1NnV0lDb2ktQzJXbUdJYkR5MS1xbi1jc000eXRkaG9STUw1dWkwNG1GTERucjVZaDRQbmc5TVZ0SUU4Ny04d0JSdEs1d1VuTTJP?oc=5",
+"source": "Kontan",
+"ts": 1798697673
 },
 {
 "title": "OJK dan Polri Bongkar Kasus Saham DSSA dan Reksa Dana MPAM, Sita Aset Rp449 Miliar",
 "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQa3FXcG9DQ0tRX2ZaZ3JrTVlfNEJvX2J6YWhBODNNbjJqc181cGl2UklQWmhkTlNfb0xuaUVtZ1F5Q25vX0htZ2taczZFM0k5czdMRHFXRHZ0dGxrZWpmWVpqekZTUGhXNWJZMnBadDhLeEFqY1p0V3haamFXMXNpeUxPMFhUdlB3Und3M0UtT1R0eF9rb3Q1eC1QN2VNUVZCTzhwOFN6OA?oc=5",
 "source": "Stockwatch",
-"ts": 1798697288
+"ts": 1798697542
+},
+{
+"title": "Daftar Indeks Saham Global yang Jatuh selama 2026, Indonesia Terparah",
+"link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOMnhmNkJISjhqVGhDZVVaRnNfNE9ObE9WSkJMZWVhdXkwQVpTWDdqZUtXcDhobG1sZkRVamwtTUVGZFUtNlZzMC04TEp4eWxpNUFWck41aTBHdlc5Vmwta1VoTkZ6T3RDcWZvR0Z1YmJHR29DZm55MXZtaUVMb3FwRGd3c2NMUENHUlA5cTBNZHFucmJOMTNEUy1LWTdxbHprNlpiSG0xUUl0RE9WdVlHcWxSa214dDk3S3hwUzNnN1ctbFE2RHZaNVdn?oc=5",
+"source": "Katadata",
+"ts": 1798697460
 },
 {
 "title": "Pasca Dugaan Fraud, Pemegang Saham ASBI Suntik Pinjaman Rp22,67 Miliar",
@@ -349,6 +361,12 @@
 "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNOFRZYlo0ZmNuVzlrT3Ntbzh3M05fQWNVdXdrM2ZKeXNYXzM3Qkh3dHdERkNrRzE0YVY3SkdLdEI2SFEyNHVienV5bmg2YzhpWVljcEpVT3VoVGxQMy1nTmt1QWVBOU92YWhnaGkyeVBHMlduRFN5Mi1wNTRLZXhYUkVWeEZhUEh2cW0wRHdlanAzLVVHcHI0c0Z3N3d3ZHdmZTZ5cDJVVjlQT0dsdHhuT2lEMNIBuAFBVV95cUxQaUMwam8wWWtyOVNmcGVONW0zTVptWmFLbkJZeWt1eldFZVM3TDJsRjd3dXdYam5MTHBQczN0RmhRc3l5bXBiek9samMwZm5qd2ZhdVF1SV94RUtnYlRsdDBuR0hmYWZ3MzRfYkNjdV9PdktTd1ZkV1pmQnoxd0FPYkEzU0d2YTBGXy1rbmYtd3ZBYUdBdE1YSnh0YXBmRGZKa0tFaWs2MVNXWS1JS0thVWNsbzZzeTAy?oc=5",
 "source": "CNBC Indonesia",
 "ts": 1798693800
+},
+{
+"title": "AS Kenakan Tarif 15 Persen ke Tembaga Olahan pada 2027, Naik Dua Kali Lipat di 2028",
+"link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPWDFrTHMzR3ItQUE1N2RsMjJIRGwzZzBISENGa3pFOG9yVkx3bXdzY0kxTTQxT0F3OFV4WWRVeS1KeThheC1maEpNYjFYTEJYRDFvRjkzRUZaM2RTNkxUUmZ6YnhUdkpOM29aWURHRmk4WUNhXy1RYzlfNkFKVF9VdVlnUVctelBsUWxlOW45QjJiMlRvRkg4MlpEV1NkT0NJTkxEQlNYUGVSZWxwUUZGRTg0RVptdVYtOXE40gHAAUFVX3lxTE92WERCbWFTYWZTLUFENkw1UkZwSjh1UFhPYk5BY19XVVBnV09na3ZWWlZjVllpU1oyRmRnVkI5UURIWXpTS0dYaWxxOEJRdU8tTmdQaGVMTVl4UFliSDJQY0NWalVGd0xYOVkzVy1feG51RjlvcjZUdmtRZWlPRHUzN0YwajdCdlZNNHFGRmk5WXBGR09Qc3pQendueEhITW5CT3EzOTNlaWdOV2pIVkVDNU5HTmZibTJ4MDNHaTlqUg?oc=5",
+"source": "IDX Channel",
+"ts": 1798693080
 },
 {
 "title": "Meneropong Peluang Bullish IHSG di 2027 usai Jatuh Level Terendah dalam 5 Tahun",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQOXEwRThNSUdrQkVmNzctekxHeDVDbVBuM2h3QjZReWhWc2ZzNWZySzZ6NmVPYUxvQ0QtOHk1a01Xc3VsNlFnWWl2VGlzSE9EYzFLVTVNWGc4OUFvTlJtSnVsT2pkdVRLaGExN2JSZ2p1UWdfdElQVWlhdXp3OWFnOEVoMVlCelhyLUZwOGlya0JVTXZHamJoYVIzcTNuMHAwQXRKSkNtTXJ1SzA5?oc=5",
 "source": "Bloomberg Technoz",
 "ts": 1798610258
-},
-{
-"title": "IHSG Sesi I (30/12) Berbalik Naik 0,52% ke 5.147, Asing Net Buy Rp263M",
-"link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNNFVSUTZncE1NczJJOW96Y2ZTcGJFdHVZZVM0czlhMzZYOVlsamh4OXpPTlN5MkJ4UFAxZV9yNU0yV1lMS1NGNVBBa0JkQllvSGs3RXp5TVhtU2F5Y08tMng0TE0ybWVVeVI1bHFvcExmaDlTMWxlaVR3Q0p2S2luTjhFc3dZUWJoTi1oRDBEdE80QlNZRW9DM1huaw?oc=5",
-"source": "EmitenNews",
-"ts": 1798610220
-},
-{
-"title": "Jumlah Investor Pasar Modal Indonesia Kini Capai 35,92 Juta, Tumbuh 76,4% YoY",
-"link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxONGZDVUNLT0pnSDQyM1FpYV9scTVsRjFKZHJTWi1HaWVYTHdidjhPQnUxenU5WGlQd0hBN1lnb3JsREhhVC1rdkJ6Ny1XSEtYVTNHR1I5Mld4VlM5NHpKWnNveW1Va0FUUU5fWkxkQXFpMVVnM1lUMndzZXpzNDJLdU9hZ25FanVRcXY3VEM3UnlITUFXTUxNU0Z0Xy13eENzRmxFaTk5YlZQR3hCUzJjNV9hZVJMa0p3UUctdnV3Q3hWbkU0YmF30gHMAUFVX3lxTE1GekIyZUxwZDJHUzFtQk5mY3dBX3A1WEJJMzRqdWNVb1pWdm0xRS1NT05iQ0U4SUgxNTVRQ2JVYlFpVUctZnpKSURlaFI4MEUzLVJFT1RjY1NYNzBwS0xmQVEzVDgwMFlWLXpIU2hFYXFjQ1VFSlJib0tZNEZ0b2NEMkJNbVppWEMybjBBTm1XRkxkbjFZX0w4bEJ5OHNxZTVYcXZWSjUwdnBWWE9sbkRoZmdUQ2VYVzY2TzE1TTRhbE9RZ2xVdEFydHB3Qw?oc=5",
-"source": "Katadata",
-"ts": 1798609920
-},
-{
-"title": "Pertamina Masih Koordinasi dengan Pemerintah Soal Harga Pertalite pada 2027",
-"link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQb09rakdON0QyTVdVQVNGU05LTG1MRnd6WW40bnBsSUZkb3hoMW55UFlWbHZTY0dicTRudndEb013MWdnbjkybVlja19HTHFmbWM0ZmdUX25lZXZZVVp0VEtjQkh2dlh1al9semlpTG1aNEJvbjYyVzR4MXlXX3BwbVp1am9kd0RtVHpHc0FENWVKVWZPSWs1T1g3ZTRudjIxYk5jRU1ybDlMRzFZb3c40gGoAUFVX3lxTE5ZNW5WN1BsRnZZay0wQ3NJalFZbkdjdWtwdS1tZVRRdVBFMThZVnFDclFRdFRWSl9HS3J3NndTMURwRVliTDZSRXZ0YVlybG9GUXN2X1JEUHRZYVpuNFBuOUFvbUVFanpodXczVmlPU0F3RUFlRG1oMmVpYnZrajNEdW5rZWhlM01jY1J0YmtFYi04aDctemhReW9nZEtvU0ctN3h3RTRwWg?oc=5",
-"source": "Kontan",
-"ts": 1798609866
 }
 ]
 }
