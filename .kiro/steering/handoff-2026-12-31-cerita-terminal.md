@@ -7,6 +7,10 @@ inclusion: manual
 Permintaan user: tombol scrollytelling di kotak menu Home (Akses Cepat) yang menjelaskan Dashboard, Valuasi, dan Tracker.
 Data real-time mengikuti paket (bukan rekaman), langsung di `main`.
 
+## Status: tombol DISEMBUNYIKAN (atas permintaan user)
+- `#storyBtn` di home.html diberi atribut `hidden`. Tampilkan lagi: hapus `hidden` pada tombol itu.
+- Cerita masih bisa dibuka lewat `/home#cerita` untuk pratinjau.
+
 ## File
 - `public/scrolly.js` (baru, mandiri): overlay layar penuh `window.EsScrolly.open()/close()`, juga terbuka lewat `/home#cerita`.
   Struktur: pembuka (paket user + status tiap bab) → 3 bab (sampul + panggung grafik yang menempel + kartu langkah) → penutup.
