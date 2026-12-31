@@ -2094,7 +2094,8 @@
     if (!w.classList.contains('full')) { mid.style.height = ''; return; }
     var used = 0;
     ['.chx-quote', '.chx-top', '.chx-bot'].forEach(function (q) { var e = w.querySelector(q); if (e) used += e.offsetHeight; });
-    mid.style.height = Math.max(260, Math.round(w.clientHeight * 0.6), w.clientHeight - used) + 'px';
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    mid.style.height = Math.max(260, Math.round(vh * 0.6), vh - used) + 'px';
     setTimeout(function () { cells.forEach(function (c) { c._lh = -1; c.resize(); }); }, 30);
   }
   function toggleFull() {
