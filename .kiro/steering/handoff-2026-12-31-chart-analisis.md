@@ -1,0 +1,29 @@
+---
+inclusion: manual
+---
+
+# Handoff 31 Des 2026: Menu Chart, tampilan gaya Theraminal + tombol Analisis
+
+Permintaan user: chart di menu Chart (`public/chart.js`) meniru tata letak referensi Theraminal, tema tetap Economstock, boleh di-improve.
+Hanya `public/chart.js` yang diubah (bukan area terkunci). `index.html` tidak disentuh (versi `?v=` pada `<script src="/chart.js?v=…">` tidak di-bump).
+
+## Yang ditambahkan
+- **Kartu harga** (`#chxQuote`, di atas toolbar): logo `/logos/KODE.png` (cadangan inisial), kode, sektor, nama, harga live (`DATA.live`) + perubahan,
+  OHLC & volume bar harian terakhir, bilah RSI 14 (zona 30/70), chip Tren / MACD / Resistance / Support. Bisa diringkas (`S.qOpen`).
+- **Tombol Analisis** (`S.ana`, bawaan aktif) → `Cell.drawAna()`:
+  - pivot H/L (puncak/lembah vs 5 bar kiri-kanan, H dan L bergantian) sebagai marker + garis zigzag;
+  - garis Support / Resistance = terendah / tertinggi 60 bar terakhir;
+  - panah proyeksi putus-putus: naik ke **target analis** (`DATA.consensus_summary[KODE].target`, tidak dipakai untuk paket Tracker)
+    atau ke resistance bila tidak ada target; turun ke support. Ruang ke depan dibuat dengan bar kosong (`futureTimes`), `applyRange` ikut (`anaEnd`);
+  - panel RSI: garis OVERBOUGHT 70 / OVERSOLD 30; panel MACD: marker 4 cross terakhir ("Cross naik/turun").
+- Panel info kanan: bagian "Analisis teknikal · 1D" (RSI, MACD, cross terakhir, tren EMA 20/50, S/R) + catatan bukan rekomendasi.
+- Tombol zoom +/− (barSpacing), disembunyikan di HP (≤ 640px, pakai cubit).
+- Grid titik-titik. Bawaan baru (user baru / "Kembalikan bawaan"): EMA 20, EMA 50, RSI, MACD; rentang 6B. Setelan user lama tidak diubah.
+
+## Perhitungan (`anaCalc`)
+RSI 14 dan MACD 12-26-9 memakai rumus INDS yang sama dengan indikator menu Chart. Tren: harga di atas EMA20 & EMA50 = condong naik,
+di bawah keduanya = condong turun, selain itu sideways.
+
+## Uji
+Headless Chromium, library lightweight-charts diganti stub (CDN tidak terjangkau dari sandbox) untuk memeriksa urutan data, marker, dan price line;
+tampilan grafik asli belum dicek di browser sungguhan.
