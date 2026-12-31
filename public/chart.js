@@ -218,7 +218,7 @@
       if (hi && !hi.x && B.c[j] > hi.v) { ev.push({ from: hi.i, i: j, v: hi.v, up: true, kind: tr < 0 ? 'CHoCH' : 'BOS' }); tr = 1; hi.x = 1; }
       if (lo && !lo.x && B.c[j] < lo.v) { ev.push({ from: lo.i, i: j, v: lo.v, up: false, kind: tr > 0 ? 'CHoCH' : 'BOS' }); tr = -1; lo.x = 1; }
     }
-    return { ev: ev, trend: tr };
+    return { ev: ev, trend: tr, piv: piv };
   }
   // Fair Value Gap: celah 3 candle (low candle ke-3 > high candle ke-1 → bullish, sebaliknya bearish) yang belum tertutup.
   function fvgCalc(B, maxEach) {
@@ -533,6 +533,173 @@
         }
         return o;
       } },
+    // ── Smart Money & struktur: hasilnya berupa segmen (_seg) dan label (_mk), digambar oleh rebuildInds ──
+    smc: { name: 'Smart Money Concepts (BOS / CHoCH)', short: 'SMC', overlay: true, grp: 'Smart Money', kw: 'smc smart money concept structure struktur market structure bos choch break of structure change of character luxalgo hh hl lh ll swing',
+      params: [{ k: 'n', label: 'Panjang swing', def: 5, min: 2, max: 50 }, { k: 'max', label: 'Jumlah struktur', def: 8, min: 1, max: 40 }],
+      out: [],
+      calc: function (B, p) {
+        var r = smcCalc(B, p.n), seg = [], mk = [], ph = null, pl = null;
+        r.ev.slice(-p.max).forEach(function (e) {
+          seg.push({ a: e.from, b: e.i, v: e.v, col: e.up ? '#22c55e' : '#ef4444', style: 1 });
+          mk.push({ i: e.i, up: !e.up, text: e.kind, col: e.up ? '#22c55e' : '#ef4444', shape: 'square' });
+        });
+        // label swing HH / HL / LH / LL (puncak & lembah dibanding sebelumnya)
+        r.piv.forEach(function (q) {
+          if (q.i < B.c.length - 250) { if (q.h) ph = q.v; else pl = q.v; return; }
+          if (q.h) { if (ph != null) mk.push({ i: q.i, up: false, text: q.v > ph ? 'HH' : 'LH', col: '#f59e0b', shape: 'circle' }); ph = q.v; }
+          else { if (pl != null) mk.push({ i: q.i, up: true, text: q.v > pl ? 'HL' : 'LL', col: '#8b5cf6', shape: 'circle' }); pl = q.v; }
+        });
+        return { _seg: seg, _mk: mk };
+      } },
+    ob: { name: 'Order Block', short: 'OB', overlay: true, grp: 'Smart Money', kw: 'smc smart money order block ob demand supply zona luxalgo',
+      params: [{ k: 'n', label: 'Panjang swing', def: 5, min: 2, max: 50 }, { k: 'max', label: 'Maks per arah', def: 2, min: 1, max: 6 }],
+      out: [],
+      // Candle berlawanan terakhir sebelum BOS/CHoCH. Ditampilkan selama belum ditembus penutupan (belum termitigasi).
+      calc: function (B, p) {
+        var r = smcCalc(B, p.n), n = B.c.length, seg = [], mk = [], cu = 0, cd = 0;
+        for (var x = r.ev.length - 1; x >= 0 && (cu < p.max || cd < p.max); x--) {
+          var e = r.ev[x], k = -1, j;
+          for (j = e.i - 1; j >= e.from; j--) if (e.up ? B.c[j] < B.o[j] : B.c[j] > B.o[j]) { k = j; break; }
+          if (k < 0) continue;
+          var top = B.h[k], bot = B.l[k], gone = false;
+          for (j = e.i + 1; j < n; j++) if (e.up ? B.c[j] < bot : B.c[j] > top) { gone = true; break; }
+          if (gone || (e.up ? cu >= p.max : cd >= p.max)) continue;
+          if (e.up) cu++; else cd++;
+          var col = e.up ? '#22c55e' : '#ef4444';
+          seg.push({ a: k, b: n - 1, v: top, col: col, w: 1 }); seg.push({ a: k, b: n - 1, v: bot, col: col, w: 1 });
+          mk.push({ i: k, up: e.up, text: e.up ? 'Bull OB' : 'Bear OB', col: col, shape: 'square' });
+        }
+        return { _seg: seg, _mk: mk };
+      } },
+    fvg: { name: 'Fair Value Gap (FVG)', short: 'FVG', overlay: true, grp: 'Smart Money', kw: 'smc smart money fvg fair value gap imbalance celah luxalgo',
+      params: [{ k: 'max', label: 'Maks per arah', def: 3, min: 1, max: 10 }],
+      out: [],
+      calc: function (B, p) {
+        var n = B.c.length, seg = [], mk = [];
+        fvgCalc(B, p.max).forEach(function (g) {
+          var col = g.up ? '#22c55e' : '#ef4444';
+          seg.push({ a: g.i, b: n - 1, v: g.top, col: col, w: 1 }); seg.push({ a: g.i, b: n - 1, v: g.bot, col: col, w: 1 });
+          mk.push({ i: g.i, up: g.up, text: g.up ? 'Bull FVG' : 'Bear FVG', col: col, shape: 'square' });
+        });
+        return { _seg: seg, _mk: mk };
+      } },
+    sr: { name: 'Support & Resistance (pivot)', short: 'S/R', overlay: true, grp: 'Smart Money', kw: 'support resistance sr level pivot zona luxalgo breaks',
+      params: [{ k: 'n', label: 'Panjang pivot', def: 10, min: 2, max: 50 }, { k: 'max', label: 'Level per sisi', def: 3, min: 1, max: 8 }],
+      out: [],
+      // Level puncak/lembah pivot yang belum ditembus penutupan; ditampilkan yang terdekat dengan harga.
+      calc: function (B, p) {
+        var r = smcCalc(B, p.n), n = B.c.length, last = B.c[n - 1], up = [], dn = [];
+        r.piv.forEach(function (q) {
+          for (var j = q.i + 1; j < n; j++) if (q.h ? B.c[j] > q.v : B.c[j] < q.v) return;
+          (q.v >= last ? up : dn).push(q);
+        });
+        up.sort(function (a, b) { return a.v - b.v; }); dn.sort(function (a, b) { return b.v - a.v; });
+        var seg = up.slice(0, p.max).map(function (q) { return { a: q.i, b: n - 1, v: q.v, col: '#ef4444', w: 2, title: 'R' }; })
+          .concat(dn.slice(0, p.max).map(function (q) { return { a: q.i, b: n - 1, v: q.v, col: '#22c55e', w: 2, title: 'S' }; }));
+        return { _seg: seg, _mk: [] };
+      } },
+    zz: { name: 'ZigZag', short: 'ZigZag', overlay: true, grp: 'Smart Money', kw: 'zigzag swing pivot struktur',
+      params: [{ k: 'n', label: 'Panjang swing', def: 5, min: 2, max: 50 }],
+      out: [],
+      calc: function (B, p) {
+        var r = smcCalc(B, p.n), z = [];
+        r.piv.forEach(function (q) { var t = z[z.length - 1]; if (t && t.h === q.h) { if (q.h ? q.v > t.v : q.v < t.v) z[z.length - 1] = q; } else z.push(q); });
+        var seg = [];
+        for (var i = 1; i < z.length; i++) seg.push({ a: z[i - 1].i, b: z[i].i, v: z[i - 1].v, v2: z[i].v, col: '#c4b5fd', w: 2 });
+        return { _seg: seg, _mk: z.map(function (q) { return { i: q.i, up: !q.h, text: q.h ? 'H' : 'L', col: q.h ? '#f59e0b' : '#8b5cf6', shape: 'circle' }; }) };
+      } },
+    fib: { name: 'Fibonacci Retracement (otomatis)', short: 'Fib', overlay: true, grp: 'Smart Money', kw: 'fibonacci fibo retracement golden 0.618 level',
+      params: [{ k: 'n', label: 'Jangkauan bar', def: 120, min: 20, max: 1000 }],
+      out: [],
+      calc: function (B, p) {
+        var n = B.c.length, st = Math.max(0, n - p.n), hi = st, lo = st;
+        for (var i = st; i < n; i++) { if (B.h[i] > B.h[hi]) hi = i; if (B.l[i] < B.l[lo]) lo = i; }
+        var H = B.h[hi], Lw = B.l[lo], upMove = lo < hi, a = Math.min(hi, lo);
+        var cols = { 0: '#9ca3af', 0.236: '#ef4444', 0.382: '#f59e0b', 0.5: '#22c55e', 0.618: '#14b8a6', 0.786: '#3b82f6', 1: '#9ca3af' };
+        return { _seg: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].map(function (r) {
+          return { a: a, b: n - 1, v: upMove ? H - (H - Lw) * r : Lw + (H - Lw) * r, col: cols[r], w: r === 0.618 ? 2 : 1, title: String(r) };
+        }), _mk: [] };
+      } },
+    ut: { name: 'UT Bot (ATR trailing stop)', short: 'UT Bot', overlay: true, grp: 'Smart Money', kw: 'ut bot alert atr trailing stop buy sell signal sinyal',
+      params: [{ k: 'k', label: 'Sensitivitas', def: 2, min: 0.5, max: 10, step: 0.1 }, { k: 'n', label: 'Periode ATR', def: 10, min: 1, max: 100 }],
+      out: [{ k: 'v', label: 'Stop', color: '#f59e0b' }],
+      calc: function (B, p) {
+        var a = rma(trueRange(B), p.n), c = B.c, n = c.length, st = new Array(n).fill(null), mk = [];
+        for (var i = 1; i < n; i++) {
+          if (a[i] == null) continue;
+          var l = p.k * a[i], pv = st[i - 1] == null ? c[i] - l : st[i - 1];
+          st[i] = c[i] > pv && c[i - 1] > pv ? Math.max(pv, c[i] - l) : c[i] < pv && c[i - 1] < pv ? Math.min(pv, c[i] + l) : c[i] > pv ? c[i] - l : c[i] + l;
+          if (st[i - 1] != null) {
+            if (c[i - 1] <= st[i - 1] && c[i] > st[i]) mk.push({ i: i, up: true, text: 'Buy', col: '#22c55e', shape: 'arrowUp' });
+            else if (c[i - 1] >= st[i - 1] && c[i] < st[i]) mk.push({ i: i, up: false, text: 'Sell', col: '#ef4444', shape: 'arrowDown' });
+          }
+        }
+        return { v: st, _mk: mk.slice(-30) };
+      } },
+    ce: { name: 'Chandelier Exit', short: 'CE', overlay: true, grp: 'Tren', kw: 'chandelier exit atr stop',
+      params: [{ k: 'n', label: 'Periode', def: 22, min: 1, max: 200 }, { k: 'k', label: 'Pengali ATR', def: 3, min: 0.5, max: 10, step: 0.1 }],
+      out: [{ k: 'l', label: 'Long stop', color: '#22c55e' }, { k: 's', label: 'Short stop', color: '#ef4444' }],
+      calc: function (B, p) {
+        var a = rma(trueRange(B), p.n), hh = highest(B.h, p.n), ll = lowest(B.l, p.n);
+        return { l: hh.map(function (h, i) { return h == null || a[i] == null ? null : h - p.k * a[i]; }), s: ll.map(function (x, i) { return x == null || a[i] == null ? null : x + p.k * a[i]; }) };
+      } },
+    vwapm: { name: 'VWAP (reset bulanan)', short: 'VWAP', overlay: true, grp: 'Volume', kw: 'vwap volume weighted average price anchored',
+      params: [],
+      out: [{ k: 'v', label: 'VWAP', color: '#ec4899' }],
+      calc: function (B) {
+        var out = [], pv = 0, vv = 0, key = null;
+        for (var i = 0; i < B.c.length; i++) {
+          var d = new Date(B.t[i] * 1000), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+          if (k !== key) { key = k; pv = 0; vv = 0; }
+          pv += (B.h[i] + B.l[i] + B.c[i]) / 3 * B.v[i]; vv += B.v[i];
+          out.push(vv > 0 ? pv / vv : null);
+        }
+        return { v: out };
+      } },
+    dema: { name: 'Double EMA (DEMA)', short: 'DEMA', overlay: true, grp: 'Tren', kw: 'dema double exponential',
+      params: [{ k: 'n', label: 'Periode', def: 21, min: 1, max: 500 }],
+      out: [{ k: 'v', label: 'DEMA', color: '#14b8a6' }],
+      calc: function (B, p) { var e = ema(B.c, p.n), e2 = ema(e, p.n); return { v: zip(e, e2, function (a, b) { return 2 * a - b; }) }; } },
+    tema: { name: 'Triple EMA (TEMA)', short: 'TEMA', overlay: true, grp: 'Tren', kw: 'tema triple exponential',
+      params: [{ k: 'n', label: 'Periode', def: 21, min: 1, max: 500 }],
+      out: [{ k: 'v', label: 'TEMA', color: '#a855f7' }],
+      calc: function (B, p) { var e = ema(B.c, p.n), e2 = ema(e, p.n), e3 = ema(e2, p.n); return { v: e.map(function (x, i) { return x == null || e2[i] == null || e3[i] == null ? null : 3 * x - 3 * e2[i] + e3[i]; }) }; } },
+    alma: { name: 'Arnaud Legoux MA (ALMA)', short: 'ALMA', overlay: true, grp: 'Tren', kw: 'alma arnaud legoux',
+      params: [{ k: 'n', label: 'Periode', def: 21, min: 2, max: 500 }, { k: 'off', label: 'Offset', def: 0.85, min: 0, max: 1, step: 0.05 }, { k: 'sg', label: 'Sigma', def: 6, min: 1, max: 20, step: 0.5 }],
+      out: [{ k: 'v', label: 'ALMA', color: '#eab308' }],
+      calc: function (B, p) {
+        var n = p.n, m = p.off * (n - 1), sd = n / p.sg, w = [], ws = 0, out = new Array(B.c.length).fill(null);
+        for (var j = 0; j < n; j++) { var x = Math.exp(-((j - m) * (j - m)) / (2 * sd * sd)); w.push(x); ws += x; }
+        for (var i = n - 1; i < B.c.length; i++) { var sum = 0; for (j = 0; j < n; j++) sum += w[j] * B.c[i - n + 1 + j]; out[i] = sum / ws; }
+        return { v: out };
+      } },
+    ao: { name: 'Awesome Oscillator', short: 'AO', overlay: false, grp: 'Momentum', kw: 'awesome oscillator ao bill williams',
+      params: [],
+      out: [{ k: 'v', label: 'AO', color: '#22c55e', hist: true }],
+      levels: [0],
+      calc: function (B) { var m = B.h.map(function (h, i) { return (h + B.l[i]) / 2; }); return { v: zip(sma(m, 5), sma(m, 34), function (a, b) { return a - b; }) }; } },
+    aroon: { name: 'Aroon', short: 'Aroon', overlay: false, grp: 'Tren', kw: 'aroon up down',
+      params: [{ k: 'n', label: 'Periode', def: 25, min: 2, max: 200 }],
+      out: [{ k: 'u', label: 'Up', color: '#22c55e' }, { k: 'd', label: 'Down', color: '#ef4444' }],
+      levels: [70, 30], range: [0, 100],
+      calc: function (B, p) {
+        var n = B.c.length, u = new Array(n).fill(null), d = new Array(n).fill(null);
+        for (var i = p.n; i < n; i++) {
+          var hi = i, lo = i;
+          for (var j = i - p.n; j <= i; j++) { if (B.h[j] >= B.h[hi]) hi = j; if (B.l[j] <= B.l[lo]) lo = j; }
+          u[i] = 100 * (p.n - (i - hi)) / p.n; d[i] = 100 * (p.n - (i - lo)) / p.n;
+        }
+        return { u: u, d: d };
+      } },
+    cmf: { name: 'Chaikin Money Flow (CMF)', short: 'CMF', overlay: false, grp: 'Volume', vol: false, kw: 'cmf chaikin money flow akumulasi distribusi',
+      params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 200 }],
+      out: [{ k: 'v', label: 'CMF', color: '#06b6d4' }],
+      levels: [0],
+      calc: function (B, p) {
+        var mfv = B.c.map(function (c, i) { var r = B.h[i] - B.l[i]; return r > 0 ? ((c - B.l[i]) - (B.h[i] - c)) / r * B.v[i] : 0; });
+        var a = sma(mfv, p.n), b = sma(B.v, p.n);
+        return { v: zip(a, b, function (x, y) { return y > 0 ? x / y : null; }) };
+      } },
     sqz: { name: 'Squeeze Momentum', short: 'Squeeze', overlay: false, grp: 'Lanjutan',
       params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 200 }, { k: 'bb', label: 'Pengali BB', def: 2, min: 0.5, max: 5, step: 0.1 }, { k: 'kc', label: 'Pengali KC', def: 1.5, min: 0.5, max: 5, step: 0.1 }],
       out: [{ k: 'v', label: 'Momentum', color: '#22c55e', hist: true }, { k: 'q', label: 'Squeeze', color: '#f59e0b' }],
@@ -568,7 +735,7 @@
       out: [{ k: 'v', label: 'Volume', color: '#22c55e', hist: true, volColor: true }, { k: 's', label: 'MA', color: '#f59e0b' }],
       calc: function (B, p) { return { v: B.v.slice(), s: p.ma > 0 ? sma(B.v, p.ma) : B.v.map(function () { return null; }) }; } }
   };
-  var IND_ORDER = ['sma', 'ema', 'wma', 'vwma', 'hma', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'nwe', 'pivot', 'sqz', 'wt', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'adx', 'atr', 'obv', 'mfi', 'vol'];
+  var IND_ORDER = ['smc', 'ob', 'fvg', 'sr', 'zz', 'fib', 'ut', 'sma', 'ema', 'wma', 'vwma', 'hma', 'dema', 'tema', 'alma', 'vwapm', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'ce', 'aroon', 'nwe', 'pivot', 'sqz', 'wt', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'ao', 'adx', 'atr', 'obv', 'mfi', 'cmf', 'vol'];
 
   function newInst(type, extra) {
     var d = INDS[type], p = {};
@@ -872,7 +1039,7 @@
     // panel lama
     this.panes.forEach(function (p) { try { p.chart.remove(); } catch (_) {} p.el.remove(); });
     this.panes = [];
-    var paneInsts = [];
+    var paneInsts = [], indMk = [];
     S.inds.forEach(function (inst) {
       var d = INDS[inst.type];
       if (d.overlay) {
@@ -885,6 +1052,18 @@
           });
           s.setData(lineData(B, res[o.k]));
           return s;
+        });
+        (res._seg || []).forEach(function (g) {
+          if (g.a == null || g.b == null || g.b <= g.a) return;
+          var s = self.main.addLineSeries({ color: g.col, lineWidth: g.w || 1, lineStyle: g.style || 0, priceLineVisible: false,
+            lastValueVisible: !!g.title, title: g.title || '', crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } });
+          var v2 = g.v2 == null ? g.v : g.v2;
+          s.setData(v2 === g.v ? B.t.slice(g.a, g.b + 1).map(function (t) { return { time: t, value: g.v }; }) : [{ time: B.t[g.a], value: g.v }, { time: B.t[g.b], value: v2 }]);
+          self.ovl[inst.id].push(s);
+        });
+        (res._mk || []).forEach(function (m) {
+          if (B.t[m.i] == null) return;
+          indMk.push({ time: B.t[m.i], position: m.up ? 'belowBar' : 'aboveBar', color: m.col, shape: m.shape || 'circle', size: m.shape === 'circle' ? 0.4 : 0.6, text: m.text });
         });
       } else paneInsts.push(inst);
     });
@@ -937,6 +1116,7 @@
       self.panes.push(pane);
     });
     this.main.applyOptions({ timeScale: { visible: !paneInsts.length } });
+    this.indMk = indMk;
     this.drawAna();
     this.layoutPanes();
     // samakan rentang panel dengan panel harga
@@ -949,7 +1129,7 @@
     (this.anaSeries || []).forEach(function (s) { try { self.main.removeSeries(s); } catch (_) {} });
     (this.anaLines || []).forEach(function (x) { try { x.s.removePriceLine(x.l); } catch (_) {} });
     this.anaSeries = []; this.anaLines = []; this.anaEnd = null; this._anaVer = (this._anaVer || 0) + 1;
-    try { if (this.series) this.series.setMarkers([]); } catch (_) {}
+    try { if (this.series) this.series.setMarkers((this.indMk || []).slice().sort(function (a, b) { return a.time - b.time; })); } catch (_) {}
     this.panes.forEach(function (p) { p.series.forEach(function (s) { try { s.setMarkers([]); } catch (_) {} }); });
   };
   // Tombol "Analisis": lapisan bisa dipilih di ⚙ (S.anaL). Semua penanda dihitung dari bar timeframe aktif.
@@ -1060,8 +1240,9 @@
       }
     });
     function setMk() {
-      mk.sort(function (a, b) { return a.time - b.time; });
-      try { self.series.setMarkers(mk); } catch (_) {}
+      var all = mk.concat(self.indMk || []);
+      all.sort(function (a, b) { return a.time - b.time; });
+      try { self.series.setMarkers(all); } catch (_) {}
     }
     setMk();
     this.anaInfo = info;
@@ -1531,13 +1712,13 @@
     bg.className = 'chx-modal-bg'; bg.id = 'chxModal';
     var groups = {};
     IND_ORDER.forEach(function (k) { var g = INDS[k].grp; (groups[g] = groups[g] || []).push(k); });
-    bg.innerHTML = '<div class="chx-modal" role="dialog" aria-label="Indikator"><div class="chx-modal-head"><b>Indikator</b>' +
+    bg.innerHTML = '<div class="chx-modal chx-modal-ind" role="dialog" aria-label="Indikator"><div class="chx-modal-head"><b>Indikator</b>' +
       '<input type="search" id="chxIndQ" placeholder="Cari indikator…" autocomplete="off"><button type="button" class="chx-x" data-close="1" aria-label="Tutup">✕</button></div>' +
       '<div class="chx-modal-body" id="chxIndList">' +
       Object.keys(groups).map(function (g) {
         return '<div class="chx-ind-grp">' + esc(g) + '</div>' + groups[g].map(function (k) {
           var d = INDS[k], n = S.inds.filter(function (x) { return x.type === k; }).length;
-          return '<button type="button" class="chx-ind-item" data-add="' + k + '" data-q="' + esc(d.name + ' ' + d.short + ' ' + k + ' ' + d.grp + (d.grp === 'Lanjutan' ? ' luxalgo smart money' : '')) + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'di harga' : 'panel bawah') + (n ? ' · aktif ' + n : '') + '</small></button>';
+          return '<button type="button" class="chx-ind-item" data-add="' + k + '" data-q="' + esc(d.name + ' ' + d.short + ' ' + k + ' ' + d.grp + ' ' + (d.kw || '') + (d.grp === 'Lanjutan' ? ' luxalgo' : '')) + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'di harga' : 'panel bawah') + (n ? ' · aktif ' + n : '') + '</small></button>';
         }).join('');
       }).join('') +
       '<div class="chx-ind-none" hidden>Indikator tidak ditemukan</div></div><div class="chx-modal-foot"><span>Aktif: ' + S.inds.length + ' indikator</span><button type="button" class="chx-btn" data-reset="1">Kembalikan bawaan</button></div></div>';
@@ -1577,7 +1758,8 @@
         S.vol = true; save(); rerenderAll(false); closeModal(); toast('Indikator kembali ke bawaan');
       }
     });
-    setTimeout(function () { q.focus(); }, 30);
+    sheetFit(bg);
+    setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (_) { q.focus(); } }, 30);
   }
   function openSettings(id) {
     var inst = S.inds.find(function (x) { return x.id === id; });
@@ -1617,7 +1799,19 @@
     });
   }
   function modalHost() { return document.fullscreenElement || document.body; }
-  function closeModal() { var m = $('chxModal'); if (m) m.remove(); }
+  function closeModal() { var m = $('chxModal'); if (m) { if (m._unfit) m._unfit(); m.remove(); } }
+  // HP: latar pop-up = area layar yang terlihat (visualViewport), jadi pop-up selalu di atas keyboard dan tidak ikut naik-turun.
+  function sheetFit(bg) {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    function f() {
+      if (window.innerWidth > 640) { bg.style.top = bg.style.height = bg.style.bottom = ''; return; }
+      bg.style.top = vv.offsetTop + 'px'; bg.style.bottom = 'auto'; bg.style.height = vv.height + 'px';
+    }
+    f();
+    vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+    bg._unfit = function () { vv.removeEventListener('resize', f); vv.removeEventListener('scroll', f); };
+  }
 
   // ── Kerangka halaman ──
   var LAYOUTS = [
@@ -2100,7 +2294,7 @@
     '.chx-modal-head input{flex:1;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font:inherit;font-size:13px;outline:none}',
     '.chx-modal-head input:focus{border-color:var(--accent)}',
     '.chx-x{margin-left:auto;border:0;background:none;color:var(--text2);font-size:15px;cursor:pointer;padding:4px}',
-    '.chx-modal-body{overflow:auto;padding:6px 8px 10px}',
+    '.chx-modal-body{flex:1;min-height:0;overflow:auto;padding:6px 8px 10px;overscroll-behavior:contain}',
     '.chx-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}',
     '.chx-ind-grp{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);padding:10px 8px 4px}',
     '.chx-ind-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--text);font:600 13px inherit;font-family:inherit;text-align:left;cursor:pointer}',
@@ -2142,6 +2336,7 @@
       '.chx-lg-name,.chx-lg-date{display:none}' +
       '.chx-lg-ohlc{gap:0 7px}' +
       '.chx-modal-bg{align-items:flex-end;padding:0}.chx-modal{width:100%;max-height:82vh;border-radius:16px 16px 0 0}' +
+      '.chx-modal-ind{height:min(560px,calc(100% - 8px));max-height:none}' +
       '.chx-quote{padding:8px 10px 6px}.chx-q-logo{width:30px;height:30px}.chx-q-code{font-size:14px}.chx-q-px b{font-size:17px}' +
       '#chxZin,#chxZout{display:none}' +
       '.chx-q-ohlc{gap:2px 10px;font-size:10.5px}.chx-q-chips span{font-size:10.5px;padding:2px 7px}' +

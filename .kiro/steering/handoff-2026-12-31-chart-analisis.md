@@ -54,3 +54,11 @@ tampilan grafik asli belum dicek di browser sungguhan.
 - Stockpick: penanda 📈 stockpick lain dihapus; hanya yang terpilih di tabel.
 - Panah proyeksi (Analisis) tidak lagi memakai konsensus: naik ke resistance terdekat (puncak H / tertinggi 60 bar) dan turun ke support terdekat
   (lembah L / terendah 60 bar) yang berjarak ≥ max(1×ATR14, 1%); bila tidak ada → ±2×ATR14 (label "2×ATR").
+
+## Revisi 5: indikator Smart Money + pop-up pencarian di HP
+- Indikator baru: grup "Smart Money" (SMC BOS/CHoCH + label HH/HL/LH/LL, Order Block, FVG, Support & Resistance pivot, ZigZag,
+  Fibonacci otomatis, UT Bot), plus DEMA, TEMA, ALMA, Chandelier Exit, VWAP bulanan, Aroon, Awesome Oscillator, CMF. Total 42 indikator.
+- Indikator overlay boleh mengembalikan `_seg` (segmen garis {a,b,v,v2,col,w,style,title}) dan `_mk` (label {i,up,text,col,shape});
+  `rebuildInds` menggambarnya, label digabung dengan marker Analisis (`this.indMk`).
+- Pencarian memakai `kw` (kata kunci, mis. "smc", "struktur", "order block").
+- Pop-up Indikator di HP: tinggi tetap (`.chx-modal-ind`) dan latarnya mengikuti `visualViewport` (`sheetFit`), jadi tidak naik-turun dan tidak tertutup keyboard.
