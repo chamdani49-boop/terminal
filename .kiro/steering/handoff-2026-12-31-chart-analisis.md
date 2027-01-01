@@ -74,3 +74,6 @@ tampilan grafik asli belum dicek di browser sungguhan.
   Memakai `autoscaleInfoProvider` seri harga (`Cell.pz`); tombol "Reset tampilan" & ganti saham juga reset.
 - Stockpick digambar sebagai zona HTML (`.chx-zones`, gaya sama dengan `.tr-recmodal-zone` di menu Tracker): hijau entry→TP1, hijau muda TP1→TP2,
   merah entry→SL, garis biru Entry, label harga + %. Posisi dari `priceToCoordinate`/`timeToCoordinate`, diperbarui saat geser/zoom/resize (`zoneSoon`).
+- Geser bebas (`bindPan`): tahan & geser di area chart → atas/bawah menggeser rentang harga (memakai `Cell.pz`), kiri/kanan tetap oleh library
+  (`handleScroll` aktif, vertTouchDrag dipakai chart). Aktif setelah gerak vertikal ≥ 6px; 2 jari = cubit; alat gambar aktif → tidak dipakai.
+  Ketuk 2× area chart = harga kembali otomatis.

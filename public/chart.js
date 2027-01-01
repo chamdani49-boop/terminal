@@ -913,6 +913,7 @@
         horzLine: { color: T.cross, labelBackgroundColor: T.accent, style: L.LineStyle.Dashed } },
       localization: { locale: 'id-ID', priceFormatter: fmtPrice, timeFormatter: function (t) { return fmtDate(t, true); } },
       handleScale: { axisPressedMouseMove: { time: true, price: true } },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
       kineticScroll: { touch: true, mouse: false }
     };
   }
@@ -949,6 +950,7 @@
     this.main.timeScale().subscribeVisibleLogicalRangeChange(function (r) { self.syncRange(self.main, r); });
     this.zonesEl = this.mainEl.querySelector('.chx-zones');
     this.bindPriceZoom(this.mainEl.querySelector('.chx-pz'));
+    this.bindPan();
     this.main.timeScale().subscribeVisibleLogicalRangeChange(function () { self.zoneSoon(); });
     this.ro = new ResizeObserver(function () { self.resize(); });
     this.ro.observe(this.el);
@@ -1001,6 +1003,36 @@
     function end(e) { if (st && e.pointerId === st.id) st = null; }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('dblclick', function () { self.resetPriceZoom(); });
+  };
+  // ── Geser bebas: tahan & geser di area chart → kiri/kanan (waktu, oleh library) dan atas/bawah (harga) mengikuti jari ──
+  Cell.prototype.bindPan = function () {
+    var self = this, el = this.mainEl, st = null, ptrs = {};
+    function range() {
+      var h = el.clientHeight, a = self.series.coordinateToPrice(0), b = self.series.coordinateToPrice(h);
+      return a != null && b != null && isFinite(a) && isFinite(b) ? { hi: Math.max(a, b), lo: Math.min(a, b), h: h } : null;
+    }
+    el.addEventListener('pointerdown', function (e) {
+      ptrs[e.pointerId] = 1;
+      if (Object.keys(ptrs).length > 1) { st = null; return; }   // 2 jari = cubit (zoom waktu oleh library)
+      if (tool !== 'cursor' || !self.series || e.button > 0) return;
+      if (e.target.closest && e.target.closest('.chx-pz,.chx-legend button,.chx-lg-tog')) return;
+      var r = range(); if (!r) return;
+      st = { y: e.clientY, x: e.clientX, r: r, id: e.pointerId, on: false };
+    }, true);
+    el.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var dy = e.clientY - st.y;
+      if (!st.on) { if (Math.abs(dy) < 6) return; st.on = true; st.y = e.clientY; dy = 0; }
+      var k = (st.r.hi - st.r.lo) / st.r.h, lo = st.r.lo + dy * k, hi = st.r.hi + dy * k;
+      self.pz = { lo: lo, hi: hi };
+      self.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
+      self.zoneSoon();
+    }, true);
+    function end(e) { delete ptrs[e.pointerId]; if (st && e.pointerId === st.id) st = null; }
+    el.addEventListener('pointerup', end, true); el.addEventListener('pointercancel', end, true);
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') end(e); }, true);
+    // ketuk 2× di area chart → harga kembali otomatis
+    el.addEventListener('dblclick', function (e) { if (!(e.target.closest && e.target.closest('.chx-pz'))) self.resetPriceZoom(); });
   };
   Cell.prototype.resetPriceZoom = function () {
     this.pz = null;
