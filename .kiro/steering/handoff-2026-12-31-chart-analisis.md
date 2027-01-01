@@ -67,3 +67,10 @@ tampilan grafik asli belum dicek di browser sungguhan.
 - Tombol ✕ (`#chxExit`) di kanan atas, hanya tampil saat `.chx-wrap.full`; Esc tetap berfungsi.
 - `placeRefs()`: saat layar penuh, `#chxRefs` dipindah ke dalam `.chx-wrap` (panel bawah, maks 34% tinggi, bisa digulir); keluar → kembali ke bawah kotak.
 - Layar penuh sekarang bisa digulir (`.chx-wrap.full{overflow-y:auto}`): `fitFull()` memberi chart tinggi = sisa layar, minimal 60% layar; tabel penuh di bawahnya (tanpa batas tinggi). Tombol ✕ `position:fixed`.
+
+## Revisi 7: sumbu harga, zoom satu jari, zona stockpick
+- Skala % dihapus (tombol & setelan lama `scale:'pct'` → `auto`); sumbu kanan selalu harga.
+- `.chx-pz` (strip 72px di atas sumbu harga, `touch-action:none`): geser ke atas = perbesar harga, ke bawah = perkecil; ketuk 2× / dobel klik = reset.
+  Memakai `autoscaleInfoProvider` seri harga (`Cell.pz`); tombol "Reset tampilan" & ganti saham juga reset.
+- Stockpick digambar sebagai zona HTML (`.chx-zones`, gaya sama dengan `.tr-recmodal-zone` di menu Tracker): hijau entry→TP1, hijau muda TP1→TP2,
+  merah entry→SL, garis biru Entry, label harga + %. Posisi dari `priceToCoordinate`/`timeToCoordinate`, diperbarui saat geser/zoom/resize (`zoneSoon`).

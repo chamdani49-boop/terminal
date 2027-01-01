@@ -768,6 +768,7 @@
       INDS[x.type].params.forEach(function (pp) { if (!(pp.k in x.p)) x.p[pp.k] = pp.def; });
       INDS[x.type].out.forEach(function (o, i) { if (!x.c[i]) x.c[i] = o.color; });
     });
+    if (s.scale === 'pct') s.scale = 'auto';   // skala % dihapus: sumbu kanan selalu harga
     if (!Array.isArray(s.cells) || s.cells.length < 4) s.cells = DEF.cells.slice();
     if (!s.draw || typeof s.draw !== 'object') s.draw = {};
     return s;
@@ -930,7 +931,7 @@
     this.el = document.createElement('div');
     this.el.className = 'chx-cell';
     this.el.innerHTML =
-      '<div class="chx-main"><div class="chx-legend"></div><div class="chx-msg" hidden></div></div><div class="chx-panes"></div>';
+      '<div class="chx-main"><div class="chx-legend"></div><div class="chx-zones"></div><div class="chx-pz" title="Geser ke atas / bawah untuk zoom harga · ketuk 2× untuk reset"></div><div class="chx-msg" hidden></div></div><div class="chx-panes"></div>';
     this.mainEl = this.el.querySelector('.chx-main');
     this.legendEl = this.el.querySelector('.chx-legend');
     this.msgEl = this.el.querySelector('.chx-msg');
@@ -946,6 +947,9 @@
     this.main.subscribeCrosshairMove(function (p) { self.onCross(self.main, p); });
     this.main.subscribeClick(function (p) { self.onClick(p); });
     this.main.timeScale().subscribeVisibleLogicalRangeChange(function (r) { self.syncRange(self.main, r); });
+    this.zonesEl = this.mainEl.querySelector('.chx-zones');
+    this.bindPriceZoom(this.mainEl.querySelector('.chx-pz'));
+    this.main.timeScale().subscribeVisibleLogicalRangeChange(function () { self.zoneSoon(); });
     this.ro = new ResizeObserver(function () { self.resize(); });
     this.ro.observe(this.el);
   };
@@ -967,7 +971,76 @@
       this.main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 }, visible: false });
     }
   };
+  // ── Zoom harga satu jari: geser sumbu harga (kanan) ke atas = perbesar, ke bawah = perkecil. Ketuk 2× = kembali otomatis. ──
+  Cell.prototype.bindPriceZoom = function (el) {
+    var self = this, st = null, lastTap = 0;
+    function range() {
+      var h = self.mainEl.clientHeight, a = self.series.coordinateToPrice(0), b = self.series.coordinateToPrice(h);
+      return a != null && b != null && isFinite(a) && isFinite(b) ? { hi: Math.max(a, b), lo: Math.min(a, b) } : null;
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (!self.series) return;
+      var now = Date.now();
+      if (now - lastTap < 320) { self.resetPriceZoom(); lastTap = 0; return; }
+      lastTap = now;
+      var r = range(); if (!r) return;
+      st = { y: e.clientY, r: r, id: e.pointerId };
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var f = Math.exp((e.clientY - st.y) * 0.006), mid = (st.r.hi + st.r.lo) / 2, half = (st.r.hi - st.r.lo) / 2 * f;
+      if (!(half > 0)) return;
+      var lo = mid - half, hi = mid + half;
+      self.pz = { lo: lo, hi: hi };
+      self.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
+      self.zoneSoon();
+      e.preventDefault();
+    });
+    function end(e) { if (st && e.pointerId === st.id) st = null; }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('dblclick', function () { self.resetPriceZoom(); });
+  };
+  Cell.prototype.resetPriceZoom = function () {
+    this.pz = null;
+    if (this.series) this.series.applyOptions({ autoscaleInfoProvider: function (orig) { return orig(); } });
+    this.zoneSoon();
+  };
+  // ── Zona stockpick (seperti pop-up chart menu Tracker): hijau entry→TP1, hijau muda TP1→TP2, merah entry→SL ──
+  Cell.prototype.zoneSoon = function () {
+    var self = this;
+    if (this._zq) return;
+    this._zq = requestAnimationFrame(function () { self._zq = 0; self.placeZones(); });
+  };
+  Cell.prototype.placeZones = function () {
+    var el = this.zonesEl, z = this.pickZone;
+    if (!el) return;
+    if (!z || !this.series || !this.main) { el.innerHTML = ''; return; }
+    var ts = this.main.timeScale(), W = ts.width ? ts.width() : this.mainEl.clientWidth - 72;
+    var x0 = ts.timeToCoordinate(z.t);
+    if (x0 == null) { var vr = ts.getVisibleRange && ts.getVisibleRange(); x0 = vr && z.t < vr.from ? 0 : null; }
+    if (x0 == null || x0 > W) { el.innerHTML = ''; return; }
+    x0 = Math.max(0, x0);
+    var self = this, y = function (v) { return v > 0 ? self.series.priceToCoordinate(v) : null; }, ye = y(z.e);
+    if (ye == null) { el.innerHTML = ''; return; }
+    var pct = function (v) { var x = (v / z.e - 1) * 100; return (x >= 0 ? '+' : '') + nf(x, 1) + '%'; };
+    function box(cls, a, b, lbl) {
+      if (a == null || b == null) return '';
+      var top = Math.min(a, b), h = Math.abs(a - b);
+      if (h < 1) return '';
+      return '<div class="chx-zone ' + cls + '" style="left:' + x0.toFixed(1) + 'px;width:' + Math.max(8, W - x0).toFixed(1) + 'px;top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px">' +
+        '<span class="chx-zone-lbl">' + lbl + '</span></div>';
+    }
+    var y1 = y(z.tp1), y2 = y(z.tp2), ys = y(z.sl);
+    el.innerHTML = box('tp', ye, y1, '<b>TP1</b> ' + fmtPrice(z.tp1) + ' <i>' + pct(z.tp1) + '</i>') +
+      (z.tp2 > 0 && y1 != null ? box('tp2', y1, y2, '<b>TP2</b> ' + fmtPrice(z.tp2) + ' <i>' + pct(z.tp2) + '</i>') : '') +
+      box('sl', ye, ys, '<b>SL</b> ' + fmtPrice(z.sl) + ' <i>' + pct(z.sl) + '</i>') +
+      '<div class="chx-zone-entry" style="left:' + x0.toFixed(1) + 'px;width:' + Math.max(8, W - x0).toFixed(1) + 'px;top:' + ye.toFixed(1) + 'px"><span>Entry ' + fmtPrice(z.e) + '</span></div>';
+  };
   Cell.prototype.setCode = function (code) {
+    this.pz = null; this.pickZone = null;
+    if (this.series) this.series.applyOptions({ autoscaleInfoProvider: function (orig) { return orig(); } });
     var self = this;
     code = String(code || '').toUpperCase();
     if (!code) return;
@@ -1015,6 +1088,7 @@
     this.legend(null);
   };
   Cell.prototype.applyScale = function () {
+    if (this.pz && this.series) { var z = this.pz; this.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: z.lo, maxValue: z.hi } }; } }); }
     var mode = S.scale === 'log' ? 1 : S.scale === 'pct' ? 2 : 0;
     this.main.priceScale('right').applyOptions({ mode: mode, autoScale: true });
   };
@@ -1128,7 +1202,7 @@
     var self = this;
     (this.anaSeries || []).forEach(function (s) { try { self.main.removeSeries(s); } catch (_) {} });
     (this.anaLines || []).forEach(function (x) { try { x.s.removePriceLine(x.l); } catch (_) {} });
-    this.anaSeries = []; this.anaLines = []; this.anaEnd = null; this._anaVer = (this._anaVer || 0) + 1;
+    this.anaSeries = []; this.anaLines = []; this.anaEnd = null; this.pickZone = null; this.zoneSoon && this.zoneSoon(); this._anaVer = (this._anaVer || 0) + 1;
     try { if (this.series) this.series.setMarkers((this.indMk || []).slice().sort(function (a, b) { return a.time - b.time; })); } catch (_) {}
     this.panes.forEach(function (p) { p.series.forEach(function (s) { try { s.setMarkers([]); } catch (_) {} }); });
   };
@@ -1259,10 +1333,12 @@
           var od = isoT(r.openDate), i = od == null ? n - 1 : Math.max(0, idxOf(od));
           var span = B.t.slice(i).concat(fut.slice(0, 12)), firm = firmShort(r.firm);
           var levels = [['Entry', +r.entry, '#60a5fa'], ['TP1', +r.tp1, T.up], ['TP2', +r.tp2, T.up], ['SL', +r.sl, T.down]];
-          levels.forEach(function (lv) {
+          levels.forEach(function (lv) {   // garis tipis + label harga di sumbu kanan; area diwarnai zona
             if (!(lv[1] > 0)) return;
-            seg(span.map(function (tt) { return { time: tt, value: lv[1] }; }), lv[2], { w: lv[0] === 'Entry' ? 2 : 1, style: lv[0] === 'Entry' ? L.LineStyle.Solid : L.LineStyle.LargeDashed, title: 'Pick ' + lv[0] });
+            seg(span.map(function (tt) { return { time: tt, value: lv[1] }; }), lv[2], { w: 1, style: lv[0] === 'Entry' ? L.LineStyle.Solid : L.LineStyle.Dotted, title: lv[0] });
           });
+          self.pickZone = { t: B.t[i], e: +r.entry, tp1: +r.tp1, tp2: +r.tp2, sl: +r.sl };
+          self.zoneSoon();
           mk.push({ time: B.t[i], position: 'belowBar', color: '#60a5fa', shape: 'arrowUp', text: '📈 ' + firm + (r.state === 'PENDING' ? ' · tunggu entry' : '') });
           info.pick = r; info.pickFirm = firm;
           if (!self.anaEnd) self.anaEnd = fut[11];
@@ -1292,6 +1368,7 @@
     if (!w || !h) return;
     if (this._lh !== h) { this._lh = h; this.layoutPanes(); return; }
     this.main.resize(w, this.mainEl.clientHeight);
+    this.zoneSoon();
     this.panes.forEach(function (p) { p.chart.resize(w, p.el.clientHeight); });
   };
   Cell.prototype.syncRange = function (src, r) {
@@ -1887,7 +1964,7 @@
         '<div class="chx-seg chx-rng" id="chxRng">' + RANGES.map(function (x) { return '<button type="button" data-rg="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<span class="chx-grow"></span>' +
         '<a class="chx-attr" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" title="Library chart: Lightweight Charts™ oleh TradingView">Lightweight Charts™</a>' +
-        '<div class="chx-seg" id="chxScale"><button type="button" data-sc="pct" title="Skala persen">%</button><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
+        '<div class="chx-seg" id="chxScale"><button type="button" data-sc="log" title="Skala logaritmik">log</button><button type="button" data-sc="auto" title="Skala normal">auto</button></div>' +
       '</div>' +
       '<button type="button" class="chx-exit" id="chxExit" aria-label="Keluar layar penuh" title="Keluar layar penuh (Esc)">✕</button>' +
       '<div class="chx-toast" id="chxToast"></div>' +
@@ -2026,7 +2103,7 @@
     });
     $('chxUndo').addEventListener('click', function () { var c = activeCell(); if (!c) return; var d = c.drawings(); if (d.length) { d.pop(); save(); c.drawDrawings(); } });
     $('chxClear').addEventListener('click', function () { var c = activeCell(); if (!c) return; if (!c.drawings().length) return; S.draw[c.code] = []; save(); c.drawDrawings(); toast('Gambar ' + c.code + ' dihapus'); });
-    $('chxFit').addEventListener('click', function () { cells.forEach(function (c) { c.main.priceScale('right').applyOptions({ autoScale: true }); c.applyRange(S.range); }); });
+    $('chxFit').addEventListener('click', function () { cells.forEach(function (c) { c.resetPriceZoom(); c.main.priceScale('right').applyOptions({ autoScale: true }); c.applyRange(S.range); }); });
     $('chxSide').addEventListener('click', function () { S.wlOpen = !S.wlOpen; save(); syncToolbar(); setTimeout(function () { cells.forEach(function (c) { c.resize(); }); }, 30); });
     $('chxFull').addEventListener('click', toggleFull);
     $('chxExit').addEventListener('click', function () { if ($('chxWrap').classList.contains('full')) toggleFull(); });
@@ -2271,6 +2348,21 @@
     '.chx-cell.on{box-shadow:inset 0 0 0 2px var(--accent)}',
     '.chx-cell.drawing .chx-main{cursor:crosshair}',
     '.chx-main{position:relative;flex-shrink:0}',
+    '.chx-pz{position:absolute;top:0;right:0;bottom:0;width:72px;z-index:4;cursor:ns-resize;touch-action:none}',
+    '.chx-zones{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}',
+    '.chx-zone{position:absolute;box-sizing:border-box}',
+    '.chx-zone.tp{background:rgba(5,150,105,.28);border-top:2px solid rgba(5,150,105,.85)}',
+    '.chx-zone.tp2{background:rgba(5,150,105,.14);border-top:1px dashed rgba(5,150,105,.7)}',
+    '.chx-zone.sl{background:rgba(225,29,72,.24);border-bottom:2px solid rgba(225,29,72,.85)}',
+    '[data-theme="dark"] .chx-zone.tp{background:rgba(45,212,150,.24);border-top-color:rgba(74,222,128,.9)}',
+    '[data-theme="dark"] .chx-zone.tp2{background:rgba(45,212,150,.12);border-top-color:rgba(74,222,128,.6)}',
+    '[data-theme="dark"] .chx-zone.sl{background:rgba(251,113,133,.22);border-bottom-color:rgba(251,113,133,.9)}',
+    '.chx-zone-lbl{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:5px;color:#fff;font:600 10px "IBM Plex Mono",monospace;white-space:nowrap}',
+    '.chx-zone-lbl b{font-weight:800}.chx-zone-lbl i{font-style:normal;opacity:.9;margin-left:2px}',
+    '.chx-zone.tp .chx-zone-lbl{background:rgba(5,150,105,.92)}.chx-zone.tp2 .chx-zone-lbl{background:rgba(5,150,105,.72)}',
+    '.chx-zone.sl .chx-zone-lbl{top:auto;bottom:4px;background:rgba(225,29,72,.92)}',
+    '.chx-zone-entry{position:absolute;height:0;border-top:2px solid #60a5fa}',
+    '.chx-zone-entry span{position:absolute;left:4px;top:-17px;padding:0 6px;border-radius:5px;background:#3b82f6;color:#fff;font:700 10px "IBM Plex Mono",monospace;white-space:nowrap}',
     '.chx-panes{flex-shrink:0}',
     '.chx-pane{position:relative;border-top:1px solid var(--border)}',
     '.chx-lg-row{width:max-content;max-width:100%;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--card) 72%,transparent)}',
