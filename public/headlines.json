@@ -1,5 +1,5 @@
 {
-"generated_at": "2027-01-01T15:01:02+00:00",
+"generated_at": "2027-01-01T15:15:50+00:00",
 "count": 300,
 "items": [
 {
@@ -1389,6 +1389,12 @@
 "ts": 1798697349
 },
 {
+"title": "BMKG: Waspada Hujan Lebat Disertai Petir di Banten Malam Ini, Mulai Pukul 20.00 WIB",
+"link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQWkhMdGU2V1dlZzRhYi1vVGRiSTN6eXhmYmdDc2FZSWJ4Zm5hbmVYSnI2TnZZS0FZaHpNZGEwZzVOVmx0YktIaExXa1QtVEtQczN2UW1XUnR6dGQtNmIzU3pvM0c3MXczZmNzVUJ1Z1pjaV9FZkZLbjVnNmhqTmRrWThlYWVRaEloS3pGQlZUMHJOV1RvREZRWWpYd2YzRlIzTTNtTUhhdUgtZE5XNUFSTUJxMFY5Qkhtak11bmpkQU5FN3RVODI1VURReU8xV1dOX0wyXzdZZE9vdU5RYmdTXzgyRFc?oc=5",
+"source": "Katadata",
+"ts": 1798697180
+},
+{
 "title": "Peringatan Dini Cuaca Papua: Hujan Lebat Disertai Petir Malam Ini, Mulai Pukul 20.00 WIB",
 "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOblZOUlNlUWZuVVJWdk96TzZtc0hYZVFReVJXTTBmLXh3SmFxMjFCY3BjbkJyc1ZBdmI1MzFzeVhtb1RTV2pWTTVFdGpiWmpCQXVYSDUyMlZpZmtDX3hTUHJ2YjR4SzROcGJTRXMxRExQWUZaX3FoZUMtb0lhVTQ5cFhBQ3VJcmZjNUoyaHBxaEw3U1U4UGFhd0pTY3o1UldwM2I1UFlmZVR6Y21PeE9CQTI3RjljbUJVYWdzOWVtX0tOMVRiUVAxME9neGVlZkpzNDY1OExCdkptUFBhbFVfamhINlBza0NOd1ZB?oc=5",
 "source": "Katadata",
@@ -1453,6 +1459,12 @@
 "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOd0hsOGRRVzFnWjd6MGFCWDRpdXhNMndRdFBTZXotQVBhTmVQdE5jb01HckNVRmVqdDFUdmhmWTRFTTBXVldrWFoyWlRyODlxcE9jd1VsbGZIcmJXdUFsXzNERjJvNjl0ZEszVFZ0eHVHMUVTNkg2cmNBSnpBbjd1OXE3YVdxMkZHc1IwOWtvVlExOTdlXy1xR0JuSmk2NDRiNVI3cmZyZHV0Ujg1dXFYUHB0QjQ0WFZEZTREZzRTeEFZYmQ2YlM5RlBvY2hTUVRreS1fTGI0NFdYajhTREwxbVgxdGNIaWEwdTNaZG53bEhuMmh0R21N?oc=5",
 "source": "Katadata",
 "ts": 1798695385
+},
+{
+"title": "Kabupaten Cirebon dan Kabupaten Indramayu Akan Diguyur Hujan Lebat Disertai Petir Malam Ini, BMKG Terbitkan Peringatan Dini, Mulai Pukul 19.37 WIB",
+"link": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxOR3RWSU9VYld5TTNnc1JaTmhMeF9RRVdXSGFuSG83YW0xUTlOdXBHQlhNWjJUR1puNWwtT3VCQzNxU2VwaXJVWGRHeGhXb2Y3WWstN3VmQmRFR05kSGhtWTFRT2VjNmRINzE2MjNYXzdkUjJ0elpiTFF6VWUwQnZEU3dlUmdXQmNLQUxreDVMaGhsYk1ldF8xcUlQSGNVX2RQZXNONGRGVW0zU1ptTGFqWmtzWGJuelYxSHBfR216OG5oMXB6d2FvTnVLaF9Sc0RoYXloMmF1cDhpQk9aTWVfNnVIRHBjcWRjbm5GclluMkd0WERKbVVDY1dDN3lQQnl6d0tLOThmTTRCWllVNzAxSS1naE1yc015d1BMOVhjeWxJV0pVWWdnbjUwbW1HVkZxdHZqSmpxUl8?oc=5",
+"source": "Katadata",
+"ts": 1798695375
 },
 {
 "title": "Kaleidoskop 2026: Mendanai APBN dari Pengetatan Restitusi, Pajak E-Commerce, dan Panda Bond - Bisnis.com",
@@ -1789,18 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNdFAxUTNJTlpaSnZEUGFCUHZfNGdzSEVsbmlwUnZST3BZZm1RcGh1WXFyOHplUGtoT1B0OTdJREZadlVDbjRwU3ZxQW9WeWc4WjB2QUJSMHc5eHpqekkyMXJ3VEZxNGR6dUhRN1hvazZoVXFTbnVSRE9wNmdLLWtaMDJYUUcwREc5RnAxVGtBeElPX0tMek83TEs2VGVfeWFsdWFHQWlZNlp1LWhSNE9zRjhKdmpMSmM?oc=5",
 "source": "Kabar Bursa",
 "ts": 1798684680
-},
-{
-"title": "OJK Restui Pengalihan Portofolio UUS Generali, Pemegang Polis Bisa Ajukan Keberatan",
-"link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOZTlVdVUyaUE2Qnc5NWNVcXh6bHJSNGZsTEtjck1PVUljNWpCMFllZHFQZ3FseHkwVG55SUpDUy1iZG8wdG9XR1JQb1J3b2dNQVltRnRaR0lIeW5kRTZ1SUtMd0VYOXNhd3Q3SnNvcENwNzlnZy1BS1ZSYUx0NkJGVkNtUDVuR0pOcDlvemdpeEtUdzJlWkVYbXNMNFlrRWtiMDJ1NzZqZEtxS2xTVF94UGFfbmw0bWhm0gGyAUFVX3lxTE1tT3d0OVRiLWhsSkh0dXM5WlV3U2JSVmZlUGswQmdIOTRMTlBQdDJGVnlISi04eUkwcDNQQWhUOThueWlkVDQxa1c0LW9PWHR3MW9KS2xQNk1IRXkwZEdPUk5kZkZjbFBaV1hLZVdTXzdGVHBIeFpsQjE2eHp0R2djMXpaX3Y3S3JLWnd0WWdYR1V2VWhKTC11NEJnSGYtRUZsUFc0T1U4cU9wX2ktaVd1R0E?oc=5",
-"source": "Kontan",
-"ts": 1798684607
-},
-{
-"title": "Astro Diretas Hacker, Pengguna Diminta Segera Lakukan Ini",
-"link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOVGxWQVlLWnhLY2VTT3FrQS1lSkFjUGpFaUZ4SnFmRy0zdDR3eDE1b3pNSlNCY2xjMnF1b3dLdXlDdDdaSWVhcU1rdXRnOUFPVVNDWktfX2Eyd0x0MWRzV1g2YzRxcDVLcUt1NVlYcl8tMDEwS0F6ektEckYzRE12cVFMYXZrS0dtaGJ6cUdKY2JzNVRySy0tRnF2SjUwYUhJcHNaaExvMUpBeFhHZUROS01yRDNteHc?oc=5",
-"source": "CNBC Indonesia",
-"ts": 1798684200
 }
 ]
 }
