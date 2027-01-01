@@ -974,43 +974,54 @@
     }
   };
   // ── Zoom harga satu jari: geser sumbu harga (kanan) ke atas = perbesar, ke bawah = perkecil. Ketuk 2× = kembali otomatis. ──
+  Cell.prototype.visRange = function () {
+    if (this.pz) return { hi: this.pz.hi, lo: this.pz.lo, h: this.mainEl.clientHeight * (1 - (this._lgTop || 0.08) - 0.08) };
+    var h = this.mainEl.clientHeight, t = this._lgTop || 0.08, y0 = h * t, y1 = h * (1 - 0.08);
+    var a = this.series.coordinateToPrice(y0), b = this.series.coordinateToPrice(y1);
+    return a != null && b != null && isFinite(a) && isFinite(b) && a !== b ? { hi: Math.max(a, b), lo: Math.min(a, b), h: y1 - y0 } : null;
+  };
+  Cell.prototype.setPz = function (lo, hi) {
+    if (!(hi > lo)) return;
+    this.pz = { lo: lo, hi: hi };
+    var self = this;
+    if (!this._pzq) this._pzq = requestAnimationFrame(function () {
+      self._pzq = 0;
+      var z = self.pz; if (!z || !self.series) return;
+      self.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: z.lo, maxValue: z.hi } }; } });
+      self.zoneSoon();
+    });
+  };
+  // Geser sumbu harga: ke atas = perbesar (rentang harga menyempit), ke bawah = perkecil. Ketuk 2× tanpa geser = reset.
   Cell.prototype.bindPriceZoom = function (el) {
     var self = this, st = null, lastTap = 0;
-    function range() {
-      var h = self.mainEl.clientHeight, a = self.series.coordinateToPrice(0), b = self.series.coordinateToPrice(h);
-      return a != null && b != null && isFinite(a) && isFinite(b) ? { hi: Math.max(a, b), lo: Math.min(a, b) } : null;
-    }
     el.addEventListener('pointerdown', function (e) {
       if (!self.series) return;
-      var now = Date.now();
-      if (now - lastTap < 320) { self.resetPriceZoom(); lastTap = 0; return; }
-      lastTap = now;
-      var r = range(); if (!r) return;
-      st = { y: e.clientY, r: r, id: e.pointerId };
+      var r = self.visRange(); if (!r) return;
+      st = { y: e.clientY, r: r, id: e.pointerId, moved: false };
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       e.preventDefault();
     });
     el.addEventListener('pointermove', function (e) {
       if (!st || e.pointerId !== st.id) return;
-      var f = Math.exp((e.clientY - st.y) * 0.006), mid = (st.r.hi + st.r.lo) / 2, half = (st.r.hi - st.r.lo) / 2 * f;
-      if (!(half > 0)) return;
-      var lo = mid - half, hi = mid + half;
-      self.pz = { lo: lo, hi: hi };
-      self.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
-      self.zoneSoon();
+      var dy = e.clientY - st.y;
+      if (Math.abs(dy) > 3) st.moved = true;
+      var f = Math.exp(dy * 0.012), mid = (st.r.hi + st.r.lo) / 2, half = (st.r.hi - st.r.lo) / 2 * f;
+      if (half > 0) self.setPz(mid - half, mid + half);
       e.preventDefault();
     });
-    function end(e) { if (st && e.pointerId === st.id) st = null; }
-    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-    el.addEventListener('dblclick', function () { self.resetPriceZoom(); });
+    function end(e) {
+      if (!st || e.pointerId !== st.id) return;
+      var tap = !st.moved, now = Date.now();
+      st = null;
+      if (!tap) { lastTap = 0; return; }
+      if (now - lastTap < 350) { self.resetPriceZoom(); lastTap = 0; } else lastTap = now;
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', function () { st = null; });
   };
   // ── Geser bebas: tahan & geser di area chart → kiri/kanan (waktu, oleh library) dan atas/bawah (harga) mengikuti jari ──
   Cell.prototype.bindPan = function () {
     var self = this, el = this.mainEl, st = null, ptrs = {};
-    function range() {
-      var h = el.clientHeight, a = self.series.coordinateToPrice(0), b = self.series.coordinateToPrice(h);
-      return a != null && b != null && isFinite(a) && isFinite(b) ? { hi: Math.max(a, b), lo: Math.min(a, b), h: h } : null;
-    }
+    function range() { return self.visRange(); }
     el.addEventListener('pointerdown', function (e) {
       ptrs[e.pointerId] = 1;
       if (Object.keys(ptrs).length > 1) { st = null; return; }   // 2 jari = cubit (zoom waktu oleh library)
@@ -1023,10 +1034,8 @@
       if (!st || e.pointerId !== st.id) return;
       var dy = e.clientY - st.y;
       if (!st.on) { if (Math.abs(dy) < 6) return; st.on = true; st.y = e.clientY; dy = 0; }
-      var k = (st.r.hi - st.r.lo) / st.r.h, lo = st.r.lo + dy * k, hi = st.r.hi + dy * k;
-      self.pz = { lo: lo, hi: hi };
-      self.series.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: lo, maxValue: hi } }; } });
-      self.zoneSoon();
+      var k = (st.r.hi - st.r.lo) / st.r.h;
+      self.setPz(st.r.lo + dy * k, st.r.hi + dy * k);
     }, true);
     function end(e) { delete ptrs[e.pointerId]; if (st && e.pointerId === st.id) st = null; }
     el.addEventListener('pointerup', end, true); el.addEventListener('pointercancel', end, true);
@@ -1036,6 +1045,7 @@
   };
   Cell.prototype.resetPriceZoom = function () {
     this.pz = null;
+    if (this._pzq) { cancelAnimationFrame(this._pzq); this._pzq = 0; }
     if (this.series) this.series.applyOptions({ autoscaleInfoProvider: function (orig) { return orig(); } });
     this.zoneSoon();
   };
@@ -1974,7 +1984,8 @@
       '</div>' +
       '<div class="chx-mid">' +
         '<div class="chx-left" aria-label="Alat gambar">' +
-          '<button type="button" class="chx-ibtn" data-tool="cursor" title="Kursor">' + ICO.cursor + '</button>' +
+          '<button type="button" class="chx-ibtn" data-zoom="in" title="Perbesar chart">' + ICO.zin + '</button>' +
+          '<button type="button" class="chx-ibtn" data-zoom="out" title="Perkecil chart">' + ICO.zout + '</button>' +
           '<button type="button" class="chx-ibtn" id="chxMagnet" title="Magnet: kursor menempel ke harga">' + ICO.magnet + '</button>' +
           '<span class="chx-hsep"></span>' +
           '<button type="button" class="chx-ibtn" data-tool="h" title="Garis horizontal">' + ICO.h + '</button>' +
@@ -2122,6 +2133,7 @@
       });
     }
     $('chxZin').addEventListener('click', function () { zoom(1.3); });
+    root.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoom(b.getAttribute('data-zoom') === 'in' ? 1.35 : 1 / 1.35); }); });
     $('chxZout').addEventListener('click', function () { zoom(1 / 1.3); });
     $('chxQuote').addEventListener('click', function (e) {
       if (!e.target.closest('[data-act="quote"]')) return;

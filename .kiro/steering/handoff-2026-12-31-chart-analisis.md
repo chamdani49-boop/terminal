@@ -77,3 +77,6 @@ tampilan grafik asli belum dicek di browser sungguhan.
 - Geser bebas (`bindPan`): tahan & geser di area chart → atas/bawah menggeser rentang harga (memakai `Cell.pz`), kiri/kanan tetap oleh library
   (`handleScroll` aktif, vertTouchDrag dipakai chart). Aktif setelah gerak vertikal ≥ 6px; 2 jari = cubit; alat gambar aktif → tidak dipakai.
   Ketuk 2× area chart = harga kembali otomatis.
+- Revisi 8: zoom harga sumbu kanan 2× lebih peka (exp(dy·0.012)), dihitung dari rentang yang benar-benar terlihat (`visRange`, tanpa margin),
+  digambar per frame (`setPz` + rAF). Ketuk 2× hanya reset bila ketukan tanpa geser (sebelumnya geser cepat berturut-turut ikut mereset).
+  Tombol "+" (kursor) di bilah kiri diganti tombol Perbesar / Perkecil (`data-zoom`) yang juga tampil di HP.
