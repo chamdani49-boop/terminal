@@ -80,3 +80,11 @@ tampilan grafik asli belum dicek di browser sungguhan.
 - Revisi 8: zoom harga sumbu kanan 2× lebih peka (exp(dy·0.012)), dihitung dari rentang yang benar-benar terlihat (`visRange`, tanpa margin),
   digambar per frame (`setPz` + rAF). Ketuk 2× hanya reset bila ketukan tanpa geser (sebelumnya geser cepat berturut-turut ikut mereset).
   Tombol "+" (kursor) di bilah kiri diganti tombol Perbesar / Perkecil (`data-zoom`) yang juga tampil di HP.
+
+## Revisi 9: grup "Strategi" (rumus publik dari daftar quantleak.zip yang dikirim user)
+- 7 rumus di screenshot user (Ichimoku, Williams %R, OBV, MFI, Fibonacci, Floor pivots, Heikin-Ashi) sudah ada sebagai indikator/jenis chart.
+  Ditambahkan aturan tradingnya sebagai indikator grup "Strategi": `sx_ichi` (close di atas awan & Tenkan > Kijun), `sx_ha` (HA close > HA open,
+  konfirmasi 2 bar), `sx_wr` (%R naik dari < −80, keluar > −20), `sx_mfi` (MFI naik dari < 20, keluar > 80), `sx_obv` (OBV di atas MA20 + penanda divergensi).
+- `stratOut(B, pos)` → marker Beli / Jual ±% + `_stat` (legenda) + `_st` (tabel "Hasil uji strategi" di `#chxRefs`). Long only, harga penutupan, tanpa biaya.
+- Pivot: parameter sesi harian / mingguan / bulanan ("Floor Pivot Points").
+- Situs quantleak.zip tidak bisa diakses dari sandbox (403 / jaringan diblokir). Strategi lain menunggu screenshot/rumus dari user.

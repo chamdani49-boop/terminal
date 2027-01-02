@@ -286,6 +286,24 @@
     try { var c = typeof DATA !== 'undefined' && DATA && DATA.consensus_summary && DATA.consensus_summary[code]; return c && +c.target > 0 ? +c.target : null; } catch (_) { return null; }
   }
 
+  // ─────────────────────────── Strategi (aturan trading dari rumus publik) ───────────────────────────
+  // pos[i] = 1 (pegang) / 0 (keluar). Beli & jual di harga penutupan bar saat posisi berubah.
+  // Hasil uji: tanpa biaya transaksi & tanpa short, hanya untuk membandingkan aturan di saham yang sedang dibuka.
+  function stratOut(B, pos, extra) {
+    var n = B.c.length, mk = [], tr = [], e = null, i;
+    for (i = 1; i < n; i++) {
+      if (pos[i] === 1 && pos[i - 1] !== 1) { e = { i: i, p: B.c[i] }; mk.push({ i: i, up: true, text: 'Beli', col: '#22c55e', shape: 'arrowUp' }); }
+      else if (pos[i] !== 1 && pos[i - 1] === 1 && e) { var r = (B.c[i] / e.p - 1) * 100; tr.push(r); mk.push({ i: i, up: false, text: 'Jual ' + (r >= 0 ? '+' : '') + nf(r, 1) + '%', col: '#ef4444', shape: 'arrowDown' }); e = null; }
+    }
+    var w = tr.filter(function (x) { return x > 0; }).length, tot = tr.reduce(function (a, x) { return a * (1 + x / 100); }, 1);
+    var st = tr.length ? tr.length + ' trade · WR ' + nf(w / tr.length * 100, 0) + '% · total ' + (tot >= 1 ? '+' : '') + nf((tot - 1) * 100, 1) + '%' : 'belum ada trade selesai';
+    if (e) { var f = (B.c[n - 1] / e.p - 1) * 100; st += ' · posisi jalan ' + (f >= 0 ? '+' : '') + nf(f, 1) + '%'; }
+    var o = { _mk: mk.slice(-40).concat((extra && extra._mk) || []), _stat: st,
+      _st: { n: tr.length, wr: tr.length ? w / tr.length * 100 : null, total: tr.length ? (tot - 1) * 100 : null, open: e ? (B.c[n - 1] / e.p - 1) * 100 : null } };
+    if (extra) for (var k in extra) if (k !== '_mk') o[k] = extra[k];
+    return o;
+  }
+
   // ─────────────────────────── Daftar indikator ───────────────────────────
   // overlay: true → digambar di panel harga · false → panel sendiri di bawah.
   // params: angka yang bisa diubah user · out: garis keluaran (warna bisa diubah).
@@ -518,14 +536,14 @@
         var h = Math.max(1, Math.round(p.n / 2)), a = wma(B.c, h), b = wma(B.c, p.n);
         return { v: wma(zip(a, b, function (x, y) { return 2 * x - y; }), Math.max(1, Math.round(Math.sqrt(p.n)))) };
       } },
-    pivot: { name: 'Pivot Points (bulanan)', short: 'Pivot', overlay: true, grp: 'Lanjutan',
-      params: [],
+    pivot: { name: 'Floor Pivot Points', short: 'Pivot', overlay: true, grp: 'Lanjutan', kw: 'floor pivot points r1 s1 harian mingguan bulanan',
+      params: [{ k: 'sess', label: 'Sesi acuan', def: 'bulanan', opt: ['harian', 'mingguan', 'bulanan'] }],
       out: [{ k: 'r2', label: 'R2', color: '#ef4444' }, { k: 'r1', label: 'R1', color: '#f87171' }, { k: 'p', label: 'P', color: '#a3a3a3' }, { k: 's1', label: 'S1', color: '#4ade80' }, { k: 's2', label: 'S2', color: '#22c55e' }],
-      // Pivot klasik dari high/low/close bulan sebelumnya, berlaku sepanjang bulan berjalan.
-      calc: function (B) {
-        var n = B.c.length, o = { p: [], r1: [], r2: [], s1: [], s2: [] }, cur = null, prev = null, key = null;
+      // Pivot klasik dari high/low/close sesi sebelumnya (hari / minggu / bulan), berlaku sepanjang sesi berjalan.
+      calc: function (B, p) {
+        var n = B.c.length, o = { p: [], r1: [], r2: [], s1: [], s2: [] }, cur = null, prev = null, key = null, ss = (p && p.sess) || 'bulanan';
         for (var i = 0; i < n; i++) {
-          var d = new Date(B.t[i] * 1000), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+          var d = new Date(B.t[i] * 1000), k = ss === 'harian' ? Math.floor(B.t[i] / DAY) : ss === 'mingguan' ? Math.floor(B.t[i] / DAY) - (d.getUTCDay() + 6) % 7 : d.getUTCFullYear() * 12 + d.getUTCMonth();
           if (k !== key) { prev = cur; cur = { h: B.h[i], l: B.l[i], c: B.c[i] }; key = k; } else { cur.h = Math.max(cur.h, B.h[i]); cur.l = Math.min(cur.l, B.l[i]); cur.c = B.c[i]; }
           if (!prev) { ['p', 'r1', 'r2', 's1', 's2'].forEach(function (x) { o[x].push(null); }); continue; }
           var P = (prev.h + prev.l + prev.c) / 3;
@@ -700,6 +718,66 @@
         var a = sma(mfv, p.n), b = sma(B.v, p.n);
         return { v: zip(a, b, function (x, y) { return y > 0 ? x / y : null; }) };
       } },
+    sx_ichi: { name: 'Strategi Ichimoku: di atas awan', short: 'Strat Ichimoku', overlay: true, grp: 'Strategi', kw: 'strategi strategy ichimoku cloud awan tenkan kijun trend quantleak',
+      params: [{ k: 't', label: 'Tenkan', def: 9, min: 1, max: 100 }, { k: 'k', label: 'Kijun', def: 26, min: 1, max: 200 }, { k: 'b', label: 'Span B', def: 52, min: 1, max: 300 }],
+      out: [],
+      // Pegang selama penutupan di atas awan (Span A & B yang digeser 26 bar) dan Tenkan di atas Kijun.
+      calc: function (B, p) {
+        var mid = function (n) { var h = highest(B.h, n), l = lowest(B.l, n); return h.map(function (x, i) { return x == null ? null : (x + l[i]) / 2; }); };
+        var t = mid(p.t), k = mid(p.k), sb = mid(p.b), sa = zip(t, k, function (a, b) { return (a + b) / 2; });
+        var A = shift(sa, p.k), Bb = shift(sb, p.k);
+        return stratOut(B, B.c.map(function (c, i) { return A[i] != null && Bb[i] != null && t[i] != null && c > Math.max(A[i], Bb[i]) && t[i] > k[i] ? 1 : 0; }));
+      } },
+    sx_ha: { name: 'Strategi Heikin-Ashi trend', short: 'Strat HA', overlay: true, grp: 'Strategi', kw: 'strategi strategy heikin ashi ha trend candle quantleak',
+      params: [{ k: 'c', label: 'Konfirmasi (bar)', def: 2, min: 1, max: 10 }],
+      out: [],
+      // Pegang selama HA close > HA open berturut-turut sebanyak konfirmasi; keluar saat HA close < HA open.
+      calc: function (B, p) {
+        var H = heikin(B), n = B.c.length, pos = new Array(n).fill(0), run = 0;
+        for (var i = 0; i < n; i++) {
+          var up = H.c[i] > H.o[i];
+          run = up ? run + 1 : 0;
+          pos[i] = up && (run >= p.c || (i && pos[i - 1] === 1)) ? 1 : 0;
+        }
+        return stratOut(B, pos);
+      } },
+    sx_wr: { name: 'Strategi Williams %R (fade)', short: 'Strat %R', overlay: true, grp: 'Strategi', kw: 'strategi strategy williams %r wr fade oversold mean reversion quantleak',
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 2, max: 200 }, { k: 'lo', label: 'Masuk di bawah', def: -80, min: -100, max: 0 }, { k: 'hi', label: 'Keluar di atas', def: -20, min: -100, max: 0 }],
+      out: [],
+      // Beli saat %R naik kembali dari bawah batas bawah (jenuh jual); jual saat %R melewati batas atas.
+      calc: function (B, p) {
+        var r = INDS.wr.calc(B, { n: p.n }).v, n = B.c.length, pos = new Array(n).fill(0);
+        for (var i = 1; i < n; i++) {
+          var h = pos[i - 1];
+          if (!h && r[i - 1] != null && r[i - 1] < p.lo && r[i] >= p.lo) h = 1;
+          else if (h && r[i] != null && r[i] > p.hi) h = 0;
+          pos[i] = h;
+        }
+        return stratOut(B, pos);
+      } },
+    sx_mfi: { name: 'Strategi Money Flow Index', short: 'Strat MFI', overlay: true, grp: 'Strategi', kw: 'strategi strategy mfi money flow index volume mean reversion quantleak',
+      params: [{ k: 'n', label: 'Periode', def: 14, min: 2, max: 200 }, { k: 'lo', label: 'Masuk dari bawah', def: 20, min: 1, max: 50 }, { k: 'hi', label: 'Keluar di atas', def: 80, min: 50, max: 99 }],
+      out: [],
+      calc: function (B, p) {
+        var m = INDS.mfi.calc(B, { n: p.n }).v, n = B.c.length, pos = new Array(n).fill(0);
+        for (var i = 1; i < n; i++) {
+          var h = pos[i - 1];
+          if (!h && m[i - 1] != null && m[i - 1] < p.lo && m[i] >= p.lo) h = 1;
+          else if (h && m[i] != null && m[i] > p.hi) h = 0;
+          pos[i] = h;
+        }
+        return stratOut(B, pos);
+      } },
+    sx_obv: { name: 'Strategi OBV + divergensi', short: 'Strat OBV', overlay: true, grp: 'Strategi', kw: 'strategi strategy obv on balance volume divergence divergensi quantleak',
+      params: [{ k: 'ma', label: 'MA OBV', def: 20, min: 2, max: 200 }, { k: 'n', label: 'Jendela puncak', def: 20, min: 5, max: 200 }],
+      out: [],
+      // Pegang selama OBV di atas rata-ratanya. Tandai divergensi: harga cetak puncak baru n bar tetapi OBV tidak (konfirmasi gagal).
+      calc: function (B, p) {
+        var o = INDS.obv.calc(B, { ma: p.ma }), v = o.v, m = o.s, n = B.c.length, mk = [], last = -99;
+        var hh = highest(B.h, p.n), ho = highest(v, p.n);
+        for (var i = p.n; i < n; i++) if (B.h[i] >= hh[i] && v[i] < ho[i - 1] && i - last > p.n / 2) { mk.push({ i: i, up: false, text: 'Divergensi', col: '#f59e0b', shape: 'circle' }); last = i; }
+        return stratOut(B, v.map(function (x, i) { return m[i] != null && x > m[i] ? 1 : 0; }), { _mk: mk.slice(-10) });
+      } },
     sqz: { name: 'Squeeze Momentum', short: 'Squeeze', overlay: false, grp: 'Lanjutan',
       params: [{ k: 'n', label: 'Periode', def: 20, min: 2, max: 200 }, { k: 'bb', label: 'Pengali BB', def: 2, min: 0.5, max: 5, step: 0.1 }, { k: 'kc', label: 'Pengali KC', def: 1.5, min: 0.5, max: 5, step: 0.1 }],
       out: [{ k: 'v', label: 'Momentum', color: '#22c55e', hist: true }, { k: 'q', label: 'Squeeze', color: '#f59e0b' }],
@@ -735,7 +813,7 @@
       out: [{ k: 'v', label: 'Volume', color: '#22c55e', hist: true, volColor: true }, { k: 's', label: 'MA', color: '#f59e0b' }],
       calc: function (B, p) { return { v: B.v.slice(), s: p.ma > 0 ? sma(B.v, p.ma) : B.v.map(function () { return null; }) }; } }
   };
-  var IND_ORDER = ['smc', 'ob', 'fvg', 'sr', 'zz', 'fib', 'ut', 'sma', 'ema', 'wma', 'vwma', 'hma', 'dema', 'tema', 'alma', 'vwapm', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'ce', 'aroon', 'nwe', 'pivot', 'sqz', 'wt', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'ao', 'adx', 'atr', 'obv', 'mfi', 'cmf', 'vol'];
+  var IND_ORDER = ['sx_ichi', 'sx_ha', 'sx_wr', 'sx_mfi', 'sx_obv', 'smc', 'ob', 'fvg', 'sr', 'zz', 'fib', 'ut', 'sma', 'ema', 'wma', 'vwma', 'hma', 'dema', 'tema', 'alma', 'vwapm', 'bb', 'kc', 'dc', 'ichi', 'psar', 'st', 'ce', 'aroon', 'nwe', 'pivot', 'sqz', 'wt', 'rsi', 'macd', 'stoch', 'srsi', 'cci', 'wr', 'roc', 'ao', 'adx', 'atr', 'obv', 'mfi', 'cmf', 'vol'];
 
   function newInst(type, extra) {
     var d = INDS[type], p = {};
@@ -1234,6 +1312,7 @@
     this.main.applyOptions({ timeScale: { visible: !paneInsts.length } });
     this.indMk = indMk;
     this.drawAna();
+    if (this.idx === S.active) setTimeout(updateRefs, 0);
     this.layoutPanes();
     // samakan rentang panel dengan panel harga
     var r = this.main.timeScale().getVisibleLogicalRange();
@@ -1474,6 +1553,7 @@
         if (!inst.hide) {
           var res = self._res(inst);
           vals = d.out.map(function (o2, k) { var v = res[o2.k] && res[o2.k][i]; return '<i style="color:' + (inst.c[k] || o2.color) + '">' + fmtPrice(v) + '</i>'; }).join(' ');
+          if (res._stat) vals += '<i class="chx-lg-stat">' + esc(res._stat) + '</i>';
         }
         rows += indRow(inst, vals);
       });
@@ -1668,7 +1748,8 @@
   function updateRefs() {
     var el = $('chxRefs'), c = activeCell();
     if (!el) return;
-    if (!c || (!S.cons && !S.pick)) { el.innerHTML = ''; return; }
+    var strats = c && c.B ? S.inds.filter(function (x) { return INDS[x.type] && INDS[x.type].grp === 'Strategi' && !x.hide; }) : [];
+    if (!c || (!S.cons && !S.pick && !strats.length)) { el.innerHTML = ''; return; }
     var I = c.anaInfo || {}, R = c.raw, n = R && R.c ? R.c.length : 0, T = theme();
     var lv = liveOf(c.code), last = lv && +lv.price ? +lv.price : n ? R.c[n - 1] : null;
     var pot = function (v) {
@@ -1718,6 +1799,16 @@
           }).join('') + '</tbody></table></div><div class="chx-rt-note">Garis biru = entry, hijau = TP, merah = stop loss, dari tanggal rilis ke depan. Status = floating terhadap harga entry.</div>';
       }
       h += '</section>';
+    }
+    if (strats.length) {
+      h += '<section class="chx-rt"><div class="chx-rt-h"><span class="chx-rt-ic pick">🧪</span><div><b>Hasil uji strategi · ' + esc(c.code) + ' · ' + ({ D: '1D', W: '1W', M: '1M' })[S.tf] + '</b><small>Seluruh data chart, beli &amp; jual di harga penutupan, tanpa biaya transaksi</small></div></div>' +
+        '<div class="chx-tw"><table class="chx-t"><thead><tr><th>Strategi</th><th class="r">Trade</th><th class="r">Winrate</th><th class="r">Total</th><th class="r">Posisi</th></tr></thead><tbody>' +
+        strats.map(function (x) {
+          var r = c._res(x), st = r._st || {};
+          var tot = st.total == null ? '—' : '<span class="' + (st.total >= 0 ? 'up' : 'dn') + '">' + (st.total >= 0 ? '+' : '') + nf(st.total, 1) + '%</span>';
+          var op = st.open == null ? '<span class="chx-tag n">Keluar</span>' : '<span class="chx-tag ' + (st.open >= 0 ? 'b' : 's') + '">Pegang ' + (st.open >= 0 ? '+' : '') + nf(st.open, 1) + '%</span>';
+          return '<tr><td class="f">' + esc(INDS[x.type].name.replace(/^Strategi /, '')) + '</td><td class="r m">' + (st.n || 0) + '</td><td class="r m">' + (st.n ? nf(st.wr, 0) + '%' : '—') + '</td><td class="r m">' + tot + '</td><td class="r">' + op + '</td></tr>';
+        }).join('') + '</tbody></table></div><div class="chx-rt-note">Hasil masa lalu, bukan jaminan. Aturan memakai rumus publik (Ichimoku, Heikin-Ashi, Williams %R, MFI, OBV) dan hanya posisi beli.</div></section>';
     }
     el.innerHTML = '<div class="chx-rt-grid' + (S.cons && S.pick ? ' two' : '') + '">' + h + '</div>';
   }
@@ -2423,6 +2514,7 @@
     '.chx-lg-ind{gap:6px}.chx-lg-ind.off{opacity:.5}',
     '.chx-lg-iname{color:var(--text)}',
     '.chx-lg-vals i{font-style:normal;margin-right:5px}',
+    '.chx-lg-stat{color:var(--text)!important;font-weight:600}',
     '.chx-lg-btns{display:inline-flex;gap:1px;opacity:0;transition:opacity .15s}',
     '.chx-lg-ind:hover .chx-lg-btns,.chx-plegend .chx-lg-btns{opacity:1}',
     '@media (hover:none){.chx-lg-btns{opacity:1}}',
