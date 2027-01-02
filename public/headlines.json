@@ -1,5 +1,5 @@
 {
-"generated_at": "2027-01-02T05:45:49+00:00",
+"generated_at": "2027-01-02T06:01:17+00:00",
 "count": 300,
 "items": [
 {
@@ -103,6 +103,12 @@
 "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQcEdtZjJwcGcybmhoY3ZjSkQ0d09uR25uWm9rc1Fab0Z0Njk4RU9WbVc3aEluOUQtMFlFMjNWMXptb2k3VEtoanJkREFoZF9sdXdRS0ZJTjdqZ2p2YUhrT0pBMU1XWjhSYUNETzJXNWJQSG51bmIxbENPZndYc1Y1V29mbjQxOXI0c3hYNFZZY0F0b1NFN1U5MGROd3J1cmsyUmFNQVdvalhMQmVoam8xWWd5T0NseHRHRVFYa0gzVnM0TnY3WHhCOVQzRHlDUQ?oc=5",
 "source": "CNBC Indonesia",
 "ts": 1798853422
+},
+{
+"title": "Hero Global (HGII) Ubah Kepemilikan Anak Usaha, Ini Rincian dan Dampaknya",
+"link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOSnhtdHdSZnZOd1pHQ0E4OWdxSjRuNEZMaTY5Y2VSR3B0bXB2amxndDVnZ2NhY3NlT285U0phaWp6YkFORjFTMXFKNkV0dHR3UURrdXFVNTVEWUttWHRSOHROTktETkVQMjRMQzZ6MktKMTNkLWRLTDk0b3FiQk1ReUZxNWVoUTZMeHAzWTN4VlNhLWl0dGdXTw?oc=5",
+"source": "Stockwatch",
+"ts": 1798853212
 },
 {
 "title": "Minyak Naik 48 Persen pada 2026, Emas dan Perak Suram",
@@ -1539,6 +1545,18 @@
 "ts": 1798707600
 },
 {
+"title": "ARMY Tak Kuorum, 5 Agenda RUPSLB Gagal Diputuskan",
+"link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5BeXpDU1M0UWIxc0I5SEVselFla1k0UEFLTnJjNk4wMlNfeU5GTDlYanNPTnY4V0pRdjFfY2VlN0FubWlHUnRIcGMwSEpYY0hqVExKQV9NbW5OZ2dDcFRVZlVxODU3YWlmQUJleUR1cmZaaWNxMFVVZnpHbWs?oc=5",
+"source": "EmitenTrust",
+"ts": 1798707600
+},
+{
+"title": "Nine Proptech Finalists Named for 2026 Edge Pitch Battle",
+"link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQRkRkcUFEMXc3QzVvY3dZclpyQXNBc1FQMlhjaHBSTGdyR2xCaHlfMGJXN3hoTjM1S0c1UGRta1VaVGxGb2lOTnJyQmJIb21lN1hvbUg4S2U3R19XeVV5aFhsclF1U0RBaG9EZ3JJbnl0UlNLRU5hTVAxX0tOZzBGeVNDb0dFcW8?oc=5",
+"source": "EmitenTrust",
+"ts": 1798707600
+},
+{
 "title": "Bos Ritel Sebut Beras Premium Jadi Barang Gaib, Mendag Buka Suara",
 "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPaEg5aG9LQ0hodEg1V1FDOTRBWHJ1X2x5X1pTdXY3dlVpdWFmaXQwUEJEU2FKRmpCWGE2d0ZITll3dWI3Tzc1MHlFbm1Dbl9yQkVGLWVsZko5U05LVnVaQmpzR3owZFFkVHhQRzRKX0ZDVXMtMGZScUFscng3c3p1MDFJb0hHTEhDYlg2NHZWRHFCeHhaSmlYTzV5OXhac3p0aTBzdTBadTA3R1R0bExmQWgzVE92U3k2aTkzTnZQZzLSAcYBQVVfeXFMTVc1R3BoRGR3VUJYV2FfZXZGX2NMbV9NVkpEQTlDN0ZndkZYd0hFN0pvWnpOQ3o3ek1EZi1qdEFZdjNvbE5IUG5rOGhucVcxZTF4d09lR2lUMmd4endwMFZaR28xaFowblF0ZGxZUWRRWEV0STR5OEVyM3lzVTBhWTc5NDJJZkZDNW9id28xNS1ONktTdTBSckFOQ1U1TGZKQnJNcEJ4bUFwaThqdTJOdzdhQ3AyN2hnenZ6U0l5TzVHY0NQZm5n?oc=5",
 "source": "CNBC Indonesia",
@@ -1783,24 +1801,6 @@
 "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaHRzQ2RablBKd1Fra1ZRUi1abWZUVWdlLWhXRU4wc0lta2RLNUpHbVhhTnlNd0xuT00telNwMzV5U04wN3ctUjJRVEtWeVlNWFpaYXpEenAzc0NqRE5FZDRDR1VuZUtQOEQ1RzBUQlREVVE4ZEREbTZKY0UwX0VwS0cyUzJ6dlpkZGVHVFNEWkRFT1hlU2ZFcW5jQlBQWHE0UmloU2dUNUlRazNWclZB0gGoAUFVX3lxTFBpM0xxcWdGYkVFSzNXN3ItdGliY2k4Unk3REl0aWpIb0wyYkJNdWZxRHg2WWRsUkplZlA4NnRjNERjUUtFNF92MllzaDctWm0tSG02dUhUNmxfUzhIM2ZKMzFfRnVrb0xRZFhMejQ3U2hpcjZGaG54NjlxMFRsWjJfdm5DLUt3NkpPWWlMbElESWlfZ2g4Y0pMeFlTMVdpZC1PRW9aVE1Ncw?oc=5",
 "source": "Kontan",
 "ts": 1798703085
-},
-{
-"title": "El Nino Ancam Daya Beli dan Bebani Ekonomi Rp 136,8 Triliun, Ini Respons Bappenas",
-"link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeUIwWExXWkF2SGZQTGszUGRNRWlycEJjMHppTlJxenRGc2NEWng2dV9hV2ZET2ZZQVdGNkh2Vmd3alFOSlNlQldIeC0yMElna1cxdzd3dW84cUVLV1NwZHNvbko2Wl9fSFpuN0NOdEdSWVB1ZnI3QjI5VThJWmJDYkRpYkRwaTVzaURwT0NmMzBKR1BYdjNaRkQ4bHJ2ZVpjb2JfTnNuanMxNXhGblZjUGhEb2_SAa4BQVVfeXFMUEN3VjdLUWFscmsxOHo1QXJ4bEZUVWJ5NUFvMjl4LVp1YTZsa2lTUDB4d19JSVRWaGdOWkw0MlpQQjJ2UGtsQ2VPbXBxbEVWSmRvbGpRS3hNZmM2dDlqNTdXQWdiM21OdmJPU282d1BiSS1yLTNZa0ZaTnNTeEZnWThJYVdQSkVTbUdFemlqcUV4SHVtMUVqV1htVjZvS09lVUxCeVdzMm5sT2EzNU5n?oc=5",
-"source": "Kontan",
-"ts": 1798702842
-},
-{
-"title": "RUPS PLN Putuskan Rombak Jajaran Direksi dan Komisaris, Ini Susunan Pengurus Terbaru",
-"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNSW81MVYyWGdaTzFQT2tGcTFDRGxLWkFLMTFZWGowTklfYS04QjhvTE1Jdk5PTXdET2YzSmE4ZlV1OVB2dHBtbzU5eGQ1cTlGY2N0ODd2bU5WUUpORTJlZjh5X3k0MXZzUm5jbFA2NmtDdmR1c3RIRDZheEdWdnoxZS1WeFRXaWZ4OWItQ2lNVWpnd3pfLUY3Yk1va3MwREV0cVBiX3IyVFZCeEZQYnRCTHRWb3F0YlVRRUHSAbMBQVVfeXFMUHMzczZBX0RKN1ZxT1BUc0p4Mi1xMFN1YlYyWVVJR0d4bWNLN2RzWlVsR0hUcXhaSS1QLWVpOWVjajBHY04tX2tibDVXMFpZdjhReEFOcElLakZZUzh2aDhMV0d0U1pTWDhVaXFfcmJZWjd5S2dnTm50QXR5QS1aWTVNYUtBWk8tQkE2QkQwdncwTWNBa2FiRFA0dWNJelg4T2RIblROajgyRDFvMWl1NXFSY28?oc=5",
-"source": "Kontan",
-"ts": 1798702579
-},
-{
-"title": "Harga Referensi CPO Januari 2027 Ditetapkan US$ 885,06 per Ton",
-"link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQa2c2UjNkWU1ucExRZjJxUXpITnJOaXVEWjFXU1QtQXNQcGlVZXROQmZzUGZYcFFpaGEwR05Na3ZvNklNTXpOVE5SaXRQbHZwLUN0cnhiNFIzV3Q1ODhkOG5BTC1WQzVmUmVrR0c2SmM4YTVQLURpT0ZtTTk4c290LVJxdHdGZXJoaVBJbFRpSDdYS3QybzE5M1gwQdIBlAFBVV95cUxPb2gxb09wanZieUZTT0tPcHl4SFJmOWx2UlYxWkFSMG5kOTVqQ3lUSEZRTVo5NzdYUHJ6cHNJcm1CcVBIZmlhTDk1ckZfeTQyY29GSEN5UVlSTXlIMXVpcVFKWVUteklVM0pTY0JBNDRVVGhtaFRVTWpnR0tWX2tFUVMzZTB3OS1ETk9JNDJISXFRZXNy?oc=5",
-"source": "Kontan",
-"ts": 1798702080
 }
 ]
 }
